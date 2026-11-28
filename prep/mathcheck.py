@@ -23,6 +23,16 @@ Kinds and their fields:
     antiderivative answer: one primitive function F(x) (string). The student's G is accepted when
                 G - F is constant on "domain" ([a, b], default [0.3, 1.7]; must lie inside ONE interval
                 where F is continuous). "+ C" at the end is ignored, ln(x-2) vs ln|x-2| both pass.
+    trail       edges, exists, start (optional): a sequence of vertices that uses every edge exactly once
+                (an Euler circuit or trail), or "no such trail"
+    graph       degrees {vertex: deg}, exists, simple, connected: an edge list (AB, BC, CC = loop)
+                realising the degrees, or "no such graph"
+    boolexpr    vars, answer: truth vector ("01x1...", row i = binary i, first variable highest, x = don't care);
+                optional form (dnf | knf | udnf | uknf | bdnf | nand | nor), max_literals, max_terms.
+                The student gives a Boolean expression (syntax in boolcheck.py).
+    bits        answer: string of 0/1; spaces, commas and | in the input are ignored
+    cpu4        tests: [{"memory": [m0..m3], "expect": {"adr": value}}]: a program for the 4-bit CPU
+                (LDA/ADD/STA/JMP adr, at most 4 words) that leaves the expected values in data memory
 
 Optional per part: "vars" (names the student may use, e.g. ["a", "b"]).
 
@@ -37,6 +47,10 @@ import random
 import re
 from fractions import Fraction
 
+from . import boolcheck as bc
+from . import cpusim
+from .i18n import t
+
 FUNCS = {
     "sqrt": cmath.sqrt, "sin": cmath.sin, "cos": cmath.cos, "tan": cmath.tan, "exp": cmath.exp,
     "ln": cmath.log, "log": cmath.log, "sinh": cmath.sinh, "cosh": cmath.cosh, "abs": lambda z: complex(abs(z)),
@@ -49,21 +63,32 @@ CONSTS = {"pi": cmath.pi, "e": cmath.e, "i": 1j}
 PARAMS = ["t", "s", "u", "r", "p", "q", "t1", "t2", "t3", "t4"]  # free parameters of a solution set
 
 KINDS = {"number", "matrix", "vector", "dims", "choice", "multi", "set", "multiset", "system", "eigbasis",
-         "diagonalize", "elem_product", "row_equiv", "power_identity", "pair_not_diff_squares", "antiderivative"}
+         "diagonalize", "elem_product", "row_equiv", "power_identity", "pair_not_diff_squares", "trail", "graph",
+         "boolexpr", "bits", "cpu4", "cpusim", "antiderivative"}
 NONE_LABELS = {
-    "number": "nedá sa vypočítať / нельзя вычислить",
-    "matrix": "nedá sa vypočítať / нельзя вычислить",
-    "vector": "nedá sa vypočítať / нельзя вычислить",
-    "dims": "nedá sa vypočítať / нельзя вычислить",
-    "set": "žiadna hodnota / нет таких значений",
-    "system": "systém nemá riešenie / нет решений",
-    "diagonalize": "nie je diagonalizovateľná / не диагонализуема",
+    "number": "nedá sa vypočítať",
+    "matrix": "nedá sa vypočítať",
+    "vector": "nedá sa vypočítať",
+    "dims": "nedá sa vypočítať",
+    "set": "žiadna hodnota",
+    "system": "systém nemá riešenie",
+    "diagonalize": "nie je diagonalizovateľná",
+    "trail": "taký ťah neexistuje",
+    "graph": "taký graf neexistuje",
 }
 MAX_INPUT = 4000
+MAX_PROGRAM = 60000
 
 
 class ParseError(ValueError):
-    pass
+    """Message is a Slovak UI string (translated by i18n when shown)."""
+
+    def __init__(self, message, **args):
+        super().__init__(message)
+        self.message, self.args_ = message, args
+
+    def text(self, lang=None):
+        return t(self.message, lang, **self.args_)
 
 
 class EvalError(ArithmeticError):
@@ -95,7 +120,7 @@ def _split_ident(word, names):
             continue
         head = next((word[:n] for n in range(len(word), 0, -1) if word[:n] in names), None)
         if head is None:
-            raise ParseError(f"neznámy symbol „{word}“")
+            raise ParseError("neznámy symbol „{x}“", x=word)
         out.append(("id", head))
         word = word[len(head):]
     return out
@@ -125,7 +150,7 @@ def tokenize(text, names):
                 tokens.append(("op", "|<" if _opens_bar(tokens[-1] if tokens else None) else "|>"))
                 continue
             if op not in "+-*/^()":
-                raise ParseError(f"neznámy znak „{op}“")
+                raise ParseError("neznámy znak „{x}“", x=op)
             tokens.append(("op", op))
     return tokens
 
@@ -144,7 +169,7 @@ class _Parser:
 
     def expect(self, op):
         if self.take() != ("op", op):
-            raise ParseError(f"chýba „{op}“")
+            raise ParseError("chýba „{x}“", x=op)
 
     def parse(self):
         if not self.t:
@@ -451,13 +476,16 @@ OK, WRONG, INVALID = "ok", "wrong", "invalid"
 
 def public_part(part):
     """What the page may show: everything except the key."""
-    return {k: v for k, v in part.items() if k in ("id", "prompt", "kind", "options", "vars", "hint")}
+    out = {k: v for k, v in part.items() if k in ("id", "prompt", "kind", "options", "vars", "hint")}
+    if part.get("kind") == "cpusim" and part.get("tests"):
+        out["data"] = cpusim.data_text(part["tests"][0]["memory"])   # the example input, shown in the statement
+    return out
 
 
-def _text(value):
+def _text(value, limit=MAX_INPUT):
     if not isinstance(value, str):
         raise ParseError("chýba odpoveď")
-    if len(value) > MAX_INPUT:
+    if len(value) > limit:
         raise ParseError("príliš dlhá odpoveď")
     if not value.strip():
         raise ParseError("chýba odpoveď")
@@ -640,6 +668,170 @@ def _check_antiderivative(part, text):
     return OK if all(abs(d - d0) <= tol * scale for d, scale in diffs) else WRONG
 
 
+# --- graphs ----------------------------------------------------------------------
+
+_VERTEX = re.compile(r"[A-Za-z][0-9]*")
+
+
+def _vertices(text, known):
+    """'A B C', 'A-B-C', 'A → B → C' and 'ABC' all give [A, B, C]."""
+    names = _VERTEX.findall(text)
+    for v in names:
+        if v not in known:
+            raise ParseError("neznámy vrchol „{x}“", x=v)
+    return names
+
+
+def _edge_key(u, v):
+    return (u, v) if u <= v else (v, u)
+
+
+def _check_trail(part, ans):
+    if ans.get("none"):
+        return OK if not part["exists"] else WRONG
+    edges = [_edge_key(u, v) for u, v in part["edges"]]
+    known = {x for e in edges for x in e}
+    seq = _vertices(_text(ans.get("value")), known)
+    if len(seq) < 2:
+        raise ParseError("zapíšte postupnosť vrcholov, napr. A B C A")
+    if not part["exists"] or len(seq) != len(edges) + 1:
+        return WRONG
+    if part.get("start") and seq[0] not in part["start"]:
+        return WRONG
+    left = list(edges)
+    for u, v in zip(seq, seq[1:]):
+        k = _edge_key(u, v)
+        if k not in left:
+            return WRONG
+        left.remove(k)
+    return OK
+
+
+def _check_graph(part, ans):
+    if ans.get("none"):
+        return OK if not part["exists"] else WRONG
+    degrees = part["degrees"]
+    items = [x for x in re.split(r"[,;\s]+", _text(ans.get("value")).strip()) if x]
+    edges = []
+    for item in items:
+        ends = _vertices(item, degrees)
+        if len(ends) != 2:
+            raise ParseError("hrana „{x}“ nemá dva konce", x=item)
+        edges.append(ends)
+    if not part["exists"]:
+        return WRONG
+    got = {v: 0 for v in degrees}
+    for u, v in edges:
+        got[u] += 1
+        got[v] += 1                      # a loop counts twice
+    if got != degrees:
+        return WRONG
+    if part.get("simple"):
+        keys = [_edge_key(u, v) for u, v in edges]
+        if any(u == v for u, v in edges) or len(keys) != len(set(keys)):
+            return WRONG
+    if part.get("connected"):
+        seen, todo = set(), [next(iter(degrees))]
+        while todo:
+            x = todo.pop()
+            if x not in seen:
+                seen.add(x)
+                todo += [b if a == x else a for a, b in edges if x in (a, b)]
+        if len(seen) != len(degrees):
+            return WRONG
+    return OK
+
+
+FORM_MESSAGES = {
+    "dnf": "Funkcia je správna, ale výraz nie je v tvare DNF (súčet súčinov).",
+    "bdnf": "Funkcia je správna, ale výraz nie je v tvare DNF (súčet súčinov).",
+    "knf": "Funkcia je správna, ale výraz nie je v tvare KNF (súčin súčtov).",
+    "udnf": "Funkcia je správna, ale v UDNF musí byť každý súčin úplný (všetky premenné) a žiadny dvakrát.",
+    "uknf": "Funkcia je správna, ale v UKNF musí byť každý súčet úplný (všetky premenné) a žiadny dvakrát.",
+    "nand": "Funkcia je správna, ale použite iba členy NAND (↑) a premenné s negáciou alebo bez nej.",
+    "nor": "Funkcia je správna, ale použite iba členy NOR (↓) a premenné s negáciou alebo bez nej.",
+}
+
+
+def _form_ok(form, node, variables, expected):
+    if node[0] == "const":          # a constant function: 0 or 1 is its normal form
+        return True
+    if form in ("dnf", "bdnf", "udnf", "knf", "uknf"):
+        outer = "and" if form in ("knf", "uknf") else "or"
+        tms = bc.terms(node, outer)
+        if tms is None:
+            return False
+        if form in ("udnf", "uknf"):
+            keys = [frozenset(bc._lit(x) for x in lits) for lits in tms]
+            if any(len({v for v, _ in k}) != len(variables) or len(k) != len(variables) for k in keys):
+                return False
+            if len(set(keys)) != len(keys):
+                return False
+        return True
+    if form in ("nand", "nor"):
+        return bc.only_gate(node, form)
+    return True
+
+
+def _check_boolexpr(part, text):
+    variables = part["vars"]
+    node = bc.parse(text, variables)
+    if not bc.matches(bc.vector(node, variables), part["answer"]):
+        return WRONG, ""
+    form = part.get("form")
+    if form and not _form_ok(form, node, variables, part["answer"]):
+        return WRONG, t(FORM_MESSAGES[form])
+    if form == "bdnf" and not bc.hazard_free(node, variables, part["answer"]):
+        return WRONG, t("Funkcia je správna, ale dve susedné jednotky nepokrýva spoločný súčin (hazard).")
+    if part.get("max_terms") and form in ("dnf", "knf", "bdnf") and node[0] != "const" and len(bc.terms(node, "and" if form == "knf" else "or")) > part["max_terms"]:
+        return WRONG, t("Funkcia je správna, ale dá sa zapísať s menším počtom členov ({n}).", n=part["max_terms"])
+    if part.get("max_literals") and bc.literal_count(node) > part["max_literals"]:
+        return WRONG, t("Funkcia je správna, ale výraz nie je minimálny (minimálny tvar má {n} písmen).", n=part["max_literals"])
+    return OK, ""
+
+
+def _check_bits(part, text):
+    bits = re.sub(r"[\s,|_;]+", "", text)
+    if not re.fullmatch(r"[01]+", bits):
+        raise ParseError("zapíšte iba 0 a 1")
+    if len(bits) != len(part["answer"]):
+        return WRONG, t("Počet bitov má byť {n}.", n=len(part["answer"]))
+    return (OK if bits == part["answer"] else WRONG), ""
+
+
+def _check_cpu4(part, text):
+    words = bc.parse_program(text)
+    for case in part["tests"]:
+        mem = bc.run_program(words, case["memory"])
+        if any(mem[int(a)] != v for a, v in case["expect"].items()):
+            return WRONG
+    return OK
+
+
+def _check_cpusim(part, text):
+    try:
+        program, data = cpusim.split_answer(text)
+        words = cpusim.assemble(program, data)
+    except cpusim.AsmError as exc:
+        return INVALID, t("Chyba v programe: {detail}.", detail=exc.text())
+    if not any(a < cpusim.INSTR_SIZE for a in words):
+        return INVALID, t("Program je prázdny.")
+    for i, case in enumerate(part["tests"], 1):
+        memory = dict(words)                     # own data first, the test input is written over it
+        memory.update({int(a): v for a, v in case["memory"].items()})
+        res = cpusim.run(memory)
+        if res.status == "error":
+            return WRONG, t("Test {i}: simulácia skončila chybou – {detail}.", i=i, detail=res.error.text())
+        if res.status == "budget":
+            return WRONG, t("Test {i}: program sa nezastavil ani po {n} mikroinštrukciách (nekonečný cyklus?).",
+                            i=i, n="1 000 000")
+        for addr, want in case["expect"].items():
+            got = res.get(int(addr))
+            if got != want:
+                return WRONG, t("Test {i}: na adrese {addr} je {got}, má byť {want}.", i=i, addr=addr, got=got, want=want)
+    return OK, t("Prešlo všetkých {n} testov.", n=len(part["tests"]))
+
+
 def check_part(part, ans):
     """Return (status, message). ans = {"value": ..., "none": bool}."""
     ans = ans if isinstance(ans, dict) else {}
@@ -657,6 +849,23 @@ def check_part(part, ans):
             return _check_system(part, ans), ""
         if kind == "diagonalize":
             return _check_diagonalize(part, ans), ""
+        if kind == "trail":
+            return _check_trail(part, ans), ""
+        if kind == "graph":
+            return _check_graph(part, ans), ""
+        if kind == "cpusim":
+            if ans.get("none"):
+                return WRONG, ""
+            return _check_cpusim(part, _text(ans.get("value"), MAX_PROGRAM))
+        if kind in ("boolexpr", "bits", "cpu4"):
+            if ans.get("none"):
+                return WRONG, ""
+            text = _text(ans.get("value"))
+            if kind == "boolexpr":
+                return _check_boolexpr(part, text)
+            if kind == "bits":
+                return _check_bits(part, text)
+            return _check_cpu4(part, text), ""
         expected = part.get("answer")
         if ans.get("none"):
             if kind == "set":
@@ -707,12 +916,12 @@ def check_part(part, ans):
         if kind == "antiderivative":
             status = _check_antiderivative(part, text)
             if status == INVALID:
-                return INVALID, "Výraz sa nedá vyhodnotiť na definičnom obore. / Выражение не вычисляется."
+                return INVALID, t("Výraz sa nedá vyhodnotiť na definičnom obore.")
             return status, ""
-    except ParseError as exc:
-        return INVALID, f"Nerozumiem zápisu: {exc}. / Не понимаю запись."
+    except (ParseError, bc.BoolParseError) as exc:
+        return INVALID, t("Nerozumiem zápisu: {detail}.", detail=exc.text())
     except (EvalError, TypeError, ValueError):
-        return INVALID, "Nerozumiem zápisu. / Не понимаю запись."
+        return INVALID, t("Nerozumiem zápisu.")
     return INVALID, "Neznámy typ úlohy."
 
 

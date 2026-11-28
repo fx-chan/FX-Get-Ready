@@ -105,14 +105,89 @@
     if (none && input) input.disabled = none.checked;
   }
 
+  // CPUSim-like editor: two fields (instructions from 0, data from 1024) with a gutter of cell addresses.
+  // The answer sent to the server is "PROGRAM\n…\nDATA\n…\nEND", the format of the CPUSim export.
+  function splitCpusim(text) {
+    var m = /^[ \t]*PROGRAM[ \t]*\r?\n([\s\S]*?)(?:^[ \t]*DATA[ \t]*\r?\n([\s\S]*?))?^[ \t]*END[ \t]*$/im.exec(text || "");
+    if (!m) return null;
+    return { prog: (m[1] || "").replace(/\n+$/, ""), data: (m[2] || "").replace(/\n+$/, "") };
+  }
+
+  function gutterText(text, start) {
+    var addr = start;
+    return text.replace(/\r/g, "").split("\n").map(function (row) {
+      return /^\s*;/.test(row) ? "" : String(addr++);
+    }).join("\n");
+  }
+
+  function setupCpusim(part) {
+    var editor = part.querySelector(".cpusim-editor");
+    if (!editor) return;
+    var value = part.querySelector(".js-value");
+    var prog = editor.querySelector(".cs-prog");
+    var data = editor.querySelector(".cs-data");
+    var parts = splitCpusim(value.value);
+    prog.value = parts ? parts.prog : value.value;
+    data.value = parts ? parts.data : "";
+    if (!data.value) data.value = editor.dataset.example || "";
+
+    function gutter(area, start) {
+      var g = area.parentNode.querySelector(".cs-gutter");
+      g.textContent = gutterText(area.value, start) + "\n";
+      g.scrollTop = area.scrollTop;
+    }
+    function compose() {
+      value.value = "PROGRAM\n" + prog.value + "\nDATA\n" + data.value + "\nEND";
+    }
+    [[prog, 0], [data, 1024]].forEach(function (pair) {
+      var area = pair[0], start = pair[1];
+      area.addEventListener("input", function () {
+        if (area === prog) {
+          var pasted = splitCpusim(prog.value);      // a whole export pasted into the program field
+          if (pasted) { prog.value = pasted.prog; if (pasted.data) data.value = pasted.data; gutter(data, 1024); }
+        }
+        gutter(area, start);
+        compose();
+      });
+      area.addEventListener("scroll", function () { area.parentNode.querySelector(".cs-gutter").scrollTop = area.scrollTop; });
+      area.addEventListener("keydown", function (e) {
+        if (e.key !== "Tab" || e.ctrlKey || e.altKey || e.metaKey) return;
+        e.preventDefault();                          // Tab indents like in the CPUSim editor
+        var s = area.selectionStart;
+        area.setRangeText("\t", s, area.selectionEnd, "end");
+        area.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      gutter(area, start);
+    });
+    compose();
+  }
+
+  function startTimer(onEnd) {
+    var el = document.getElementById("exam-timer");
+    if (!el) return;
+    var end = Date.now() + Number(el.dataset.remaining) * 1000;
+    function pad(n) { return (n < 10 ? "0" : "") + n; }
+    function tick() {
+      var left = Math.max(0, Math.round((end - Date.now()) / 1000));
+      el.textContent = pad(Math.floor(left / 3600)) + ":" + pad(Math.floor(left / 60) % 60) + ":" + pad(left % 60);
+      el.classList.toggle("soon", left <= 600);
+      el.classList.toggle("last", left <= 60);
+      if (left === 0) { clearInterval(timer); onEnd(); }
+    }
+    var timer = setInterval(tick, 1000);
+    tick();
+  }
+
   function init(root) {
     var draftKey = "answers:" + root.dataset.key;
     var resultEl = root.querySelector(".js-result");
     var button = root.querySelector(".js-check");
+    var finishUrl = root.dataset.finishUrl;
 
     try { restore(root, JSON.parse(store("get", draftKey) || "{}")); } catch (e) { /* bad draft */ }
 
     root.querySelectorAll(".ans-part").forEach(function (part) {
+      setupCpusim(part);
       updatePreview(part);
       part.addEventListener("input", function () {
         updatePreview(part);
@@ -126,14 +201,43 @@
       syncNone(part);
     });
 
+    if (finishUrl) {
+      // Timed exam: one submit, nothing is graded before it. It also runs by itself at 00:00.
+      var sent = false;
+      var finish = function () {
+        if (sent) return;
+        sent = true;
+        button.disabled = true;
+        resultEl.innerHTML = '<p class="pending"><span class="spinner"></span>' + esc(t("Kontrolujem…")) + "</p>";
+        fetch(finishUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-CSRF-Token": CSRF },
+          body: JSON.stringify({ answers: collect(root) })
+        }).then(function (r) {
+          if (!r.ok && r.status !== 409) throw new Error("HTTP " + r.status);
+          try { localStorage.removeItem(draftKey); } catch (e) { /* nothing to clear */ }
+          location.reload();
+        }).catch(function (err) {
+          sent = false;
+          button.disabled = false;
+          resultEl.innerHTML = '<div class="verdict IE">' + esc(err.message) + "</div>";
+        });
+      };
+      button.addEventListener("click", function () {
+        if (confirm(t("Naozaj odovzdať písomku?"))) finish();
+      });
+      startTimer(finish);
+      return;
+    }
+
     button.addEventListener("click", function () {
       if (root.dataset.loggedIn !== "1") {
-        resultEl.innerHTML = '<div class="verdict INFO">Na kontrolu odpovedí sa prihláste. / Войдите, чтобы проверять ответы.' +
-          ' <a class="btn primary sm" href="' + esc(root.dataset.loginUrl) + '">Prihlásiť</a></div>';
+        resultEl.innerHTML = '<div class="verdict INFO">' + esc(t("Na kontrolu odpovedí sa prihláste.")) +
+          ' <a class="btn primary sm" href="' + esc(root.dataset.loginUrl) + '">' + esc(t("Prihlásiť")) + "</a></div>";
         return;
       }
       button.disabled = true;
-      resultEl.innerHTML = '<p class="pending"><span class="spinner"></span>Kontrolujem… / Проверяю…</p>';
+      resultEl.innerHTML = '<p class="pending"><span class="spinner"></span>' + esc(t("Kontrolujem…")) + "</p>";
       fetch(root.dataset.checkUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-CSRF-Token": CSRF },
@@ -159,8 +263,7 @@
       });
       var ac = data.verdict === "AC";
       resultEl.innerHTML = '<div class="verdict ' + (ac ? "AC" : "WA") + '">' +
-        (ac ? "✓ Všetko správne! / Всё верно!" : "Správne " + data.passed + " z " + data.total +
-          ". Opravte červené časti. / Верно " + data.passed + " из " + data.total + ".") + "</div>";
+        esc(ac ? "✓ " + t("Všetko správne!") : t("Správne {a} z {b}. Opravte červené časti.", { a: data.passed, b: data.total })) + "</div>";
       if (ac) {
         var drill = root.closest(".drill");
         if (drill) drill.classList.add("solved");
@@ -170,4 +273,13 @@
 
   renderMath(document);
   document.querySelectorAll(".answer-widget").forEach(init);
+
+  var startBtn = document.getElementById("exam-start");
+  if (startBtn) {
+    startBtn.addEventListener("click", function () {
+      if (!confirm(t("Spustiť písomku? Čas sa začne odpočítavať a nedá sa zastaviť."))) return;
+      startBtn.disabled = true;
+      fetch(startBtn.dataset.url, { method: "POST", headers: { "X-CSRF-Token": CSRF } }).then(function () { location.reload(); });
+    });
+  }
 })();

@@ -1,4 +1,6 @@
-## Vektory / Векторы
+> Zdroj: Anton, Rorres, *Elementary Linear Algebra*, 11. vydanie, kapitoly 1.3, 1.4, 1.7, 3.1 a 3.2. Čísla viet sú z tejto knihy.
+
+## Vektory
 
 **Vektor** v $\mathbb{R}^n$ je usporiadaná $n$-tica čísel. Zapisujeme ho ako **riadkový** vektor
 $(v_1, v_2, \dots, v_n)$ alebo ako **stĺpcový** vektor (matica $n\times 1$). Vektor je špeciálny prípad matice.
@@ -12,8 +14,10 @@ $(v_1, v_2, \dots, v_n)$ alebo ako **stĺpcový** vektor (matica $n\times 1$). V
 
 Ak $\mathbf{u}\cdot\mathbf{v} = 0$, vektory sú **kolmé (ortogonálne)**. Sčítať sa dajú len vektory rovnakej dĺžky.
 
+**Lineárna kombinácia** vektorov je $k_1\mathbf{v}_1 + \dots + k_r\mathbf{v}_r$. **Jednotkový vektor** má dĺžku 1; z nenulového $\mathbf{v}$ ho dostaneme ako $\frac{1}{\lVert\mathbf{v}\rVert}\mathbf{v}$. Vzdialenosť bodov je $d(\mathbf{u}, \mathbf{v}) = \lVert\mathbf{u} - \mathbf{v}\rVert$ a platí $\lVert k\mathbf{v}\rVert = |k|\,\lVert\mathbf{v}\rVert$.
+
 ::: quiz
-Aký je skalárny súčin $\mathbf{u} = (2, -1, 3)$ a $\mathbf{v} = (1, 4, 2)$? / Скалярное произведение?
+Aký je skalárny súčin $\mathbf{u} = (2, -1, 3)$ a $\mathbf{v} = (1, 4, 2)$?
 - [ ] $(2, -4, 6)$
 - [x] $4$
 - [ ] $12$
@@ -21,7 +25,7 @@ Aký je skalárny súčin $\mathbf{u} = (2, -1, 3)$ a $\mathbf{v} = (1, 4, 2)$? 
 > $2\cdot1 + (-1)\cdot4 + 3\cdot2 = 2 - 4 + 6 = 4$. Skalárny súčin je číslo, nie vektor.
 :::
 
-## Matica — základné pojmy / Матрица — основные понятия
+## Matica — základné pojmy
 
 **Matica rozmeru $m\times n$** má $m$ riadkov a $n$ stĺpcov. Prvok v $i$-tom riadku a $j$-tom stĺpci je $a_{ij}$
 (najprv **riadok**, potom **stĺpec**).
@@ -40,7 +44,7 @@ Matica $\mathbf{A}$ má rozmer $3\times 4$. Koľko má prvkov a ktorý prvok **n
 > 3 riadky × 4 stĺpce = 12 prvkov. $a_{43}$ by bol 4. riadok — ten matica nemá.
 :::
 
-## Špeciálne štvorcové matice / Специальные матрицы
+## Špeciálne štvorcové matice
 
 | typ | podmienka | príklad |
 |---|---|---|
@@ -49,6 +53,10 @@ Matica $\mathbf{A}$ má rozmer $3\times 4$. Koľko má prvkov a ktorý prvok **n
 | dolná trojuholníková | $a_{ij} = 0$ pre $i < j$ (nad diagonálou nuly) | $\begin{bmatrix}0&0&0\\1&0&0\\1&1&0\end{bmatrix}$ |
 | symetrická | $\mathbf{A}^{\top} = \mathbf{A}$, t.j. $a_{ij} = a_{ji}$ | $\begin{bmatrix}1&5\\5&3\end{bmatrix}$ |
 | skoseno-symetrická | $\mathbf{A}^{\top} = -\mathbf{A}$, t.j. $a_{ij} = -a_{ji}$, na diagonále 0 | $\begin{bmatrix}0&2\\-2&0\end{bmatrix}$ |
+
+Násobenie diagonálnou maticou je jednoduché: $\mathbf{DA}$ vynásobí **riadky** $\mathbf{A}$ prvkami diagonály, $\mathbf{AD}$ jej **stĺpce**, a $\mathbf{D}^k$ umocní prvky diagonály.
+
+Z viet 1.7.1 až 1.7.5: súčin dolných (horných) trojuholníkových matíc je dolný (horný) trojuholníkový; trojuholníková matica je invertibilná práve vtedy, keď má na diagonále nenulové prvky; súčin symetrických matíc je symetrický práve vtedy, keď komutujú; $\mathbf{AA}^{\top}$ a $\mathbf{A}^{\top}\mathbf{A}$ sú vždy symetrické.
 
 > Diagonálna matica je **zároveň** horná aj dolná trojuholníková a je symetrická. Nulová štvorcová matica
 > je jediná, ktorá je symetrická aj skoseno-symetrická. Nečtvorcová matica nemá žiadny z týchto typov.
@@ -63,7 +71,7 @@ Je matica $\begin{bmatrix}0&0&6\\0&-6&0\\-6&0&0\end{bmatrix}$ skoseno-symetrick�
 
 ::: drill d1-typ
 
-## Sčítanie a násobenie skalárom / Сложение и умножение на число
+## Sčítanie a násobenie skalárom
 
 - $\mathbf{A}+\mathbf{B}$ — sčítame prvky na rovnakých pozíciách. **Iba pre matice rovnakého rozmeru.**
 - $k\mathbf{A}$ — každý prvok vynásobíme číslom $k$. Rozdiel: $\mathbf{A}-\mathbf{B} = \mathbf{A}+(-1)\mathbf{B}$.
@@ -76,7 +84,7 @@ $k(\mathbf{A}+\mathbf{B}) = k\mathbf{A}+k\mathbf{B}$, $\mathbf{A}-\mathbf{A} = \
 
 ::: drill d1-scitanie
 
-## Transponovaná matica / Транспонирование
+## Transponovaná matica
 
 $\mathbf{A}^{\top}$ vznikne výmenou riadkov a stĺpcov: $(\mathbf{A}^{\top})_{ij} = a_{ji}$. Matica $m\times n$ sa zmení na $n\times m$.
 
@@ -99,7 +107,7 @@ $\mathbf{C}$ má rozmer $2\times 2$ a $\mathbf{F}$ rozmer $3\times 2$. Dá sa vy
 
 ::: drill d1-transpozicia
 
-## Stopa matice / След матрицы
+## Stopa matice
 
 **Stopa** štvorcovej matice je súčet prvkov hlavnej diagonály: $\operatorname{tr}(\mathbf{A}) = a_{11} + a_{22} + \dots + a_{nn}$.
 Pre nečtvorcovú maticu stopa **nie je definovaná**.
@@ -113,7 +121,7 @@ Pre nečtvorcovú maticu stopa **nie je definovaná**.
 
 ::: drill d1-stopa
 
-## Násobenie matíc / Умножение матриц
+## Násobenie matíc
 
 Súčin $\mathbf{AB}$ existuje, iba ak **počet stĺpcov $\mathbf{A}$ = počet riadkov $\mathbf{B}$**:
 
@@ -134,6 +142,10 @@ $$\begin{bmatrix}1&2\\3&4\end{bmatrix}\begin{bmatrix}0&1\\-1&2\end{bmatrix} =
 - $i$-ty riadok $\mathbf{AB}$ = ($i$-ty riadok $\mathbf{A}$) $\cdot\,\mathbf{B}$,
 - $j$-ty stĺpec $\mathbf{AB}$ = $\mathbf{A}\,\cdot$ ($j$-ty stĺpec $\mathbf{B}$).
 
+**Súčin ako lineárna kombinácia (veta 1.3.1):** $\mathbf{Ax}$ je lineárna kombinácia stĺpcov $\mathbf{A}$ s koeficientmi zo $\mathbf{x}$:
+$$\begin{bmatrix}1&2\\3&4\end{bmatrix}\begin{bmatrix}5\\6\end{bmatrix} = 5\begin{bmatrix}1\\3\end{bmatrix} + 6\begin{bmatrix}2\\4\end{bmatrix}$$
+Preto je $j$-ty stĺpec $\mathbf{AB}$ lineárnou kombináciou stĺpcov $\mathbf{A}$. Celý systém rovníc sa dá zapísať jednou maticovou rovnicou $\mathbf{Ax} = \mathbf{b}$.
+
 **Mocnina** $\mathbf{A}^k = \mathbf{A}\mathbf{A}\cdots\mathbf{A}$ existuje len pre **štvorcovú** maticu; $\mathbf{A}^0 = \mathbf{I}$.
 Súčin riadkového vektora $1\times n$ a stĺpcového $n\times1$ je matica $1\times1$ (číslo), v opačnom poradí $n\times n$.
 
@@ -145,7 +157,7 @@ $\mathbf{R}$ je $1\times3$ a $\mathbf{J}$ je $3\times1$. Aké rozmery majú $\ma
 > $(1\times\underline{3})(\underline{3}\times1) = 1\times1$ a $(3\times\underline{1})(\underline{1}\times3) = 3\times3$ — vnútorné čísla sa rovnajú v oboch prípadoch.
 :::
 
-## Vlastnosti násobenia / Свойства умножения
+## Vlastnosti násobenia
 
 | platí ✓ | neplatí ✗ (vo všeobecnosti) |
 |---|---|
@@ -154,6 +166,8 @@ $\mathbf{R}$ je $1\times3$ a $\mathbf{J}$ je $3\times1$. Aké rozmery majú $\ma
 | $(\mathbf{B}+\mathbf{C})\mathbf{A} = \mathbf{BA}+\mathbf{CA}$ — pravý distributívny zákon | $\mathbf{AB} = \mathbf{0} \Rightarrow \mathbf{A}=\mathbf{0}$ alebo $\mathbf{B}=\mathbf{0}$ |
 | $k(\mathbf{AB}) = (k\mathbf{A})\mathbf{B} = \mathbf{A}(k\mathbf{B})$ | $(\mathbf{A}+\mathbf{B})^2 = \mathbf{A}^2+2\mathbf{AB}+\mathbf{B}^2$ |
 | $\mathbf{AI} = \mathbf{IA} = \mathbf{A}$, $(\mathbf{AB})^{\top} = \mathbf{B}^{\top}\mathbf{A}^{\top}$ | $(\mathbf{AB})^{\top} = \mathbf{A}^{\top}\mathbf{B}^{\top}$ |
+
+Tabuľka zhŕňa vety 1.4.1 (aritmetika matíc), 1.4.2 (nulová matica) a 1.4.8 (transpozícia). Nulová matica sa správa inak než číslo 0: z $\mathbf{AB} = \mathbf{0}$ nevyplýva, že niektorá matica je nulová.
 
 Matice sú **komutatívne**, ak $\mathbf{AB} = \mathbf{BA}$ (napr. každá matica s $\mathbf{I}$, s $\mathbf{0}$ alebo so sebou samou).
 Ak $\mathbf{AB}$ a $\mathbf{BA}$ majú rôzny rozmer, rovnať sa nemôžu.
@@ -174,7 +188,7 @@ $\mathbf{A} = \begin{bmatrix}0&1\\0&0\end{bmatrix}$. Čomu sa rovná $\mathbf{A}
 > $\mathbf{A}^2 = \begin{bmatrix}0\cdot0+1\cdot0 & 0\cdot1+1\cdot0\\0&0\end{bmatrix} = \mathbf{0}$. Súčin nenulových matíc môže byť nulový.
 :::
 
-## Na písomke / На контрольной
+## Na písomke
 
 1. Pred každým výpočtom **skontrolujte rozmery** — časť úloh sa zámerne vypočítať nedá.
 2. Transpozíciu súčinu rozpíšte: $(\mathbf{CD})^{\top} = \mathbf{D}^{\top}\mathbf{C}^{\top}$.

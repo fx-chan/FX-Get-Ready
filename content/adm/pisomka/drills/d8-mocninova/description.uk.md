@@ -1,0 +1,1 @@
+Степеневий метод із масштабуванням за максимумом: $\mathbf{x}_k = \mathbf{A}\mathbf{x}_{k-1} / \max(\mathbf{A}\mathbf{x}_{k-1})$, де $\max$ — найбільший модуль компоненти. Оцінка числа: відношення Релея $\dfrac{\mathbf{A}\mathbf{x}\cdot\mathbf{x}}{\mathbf{x}\cdot\mathbf{x}}$. Для $\mathbf{A} = \begin{bmatrix}4 & 1 \\ 1 & 4\end{bmatrix}$ і $\mathbf{x}_0 = (1, 0)$:

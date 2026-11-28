@@ -16,6 +16,9 @@ Subjects: **PRPR** (procedural programming in C), **ADM** (algebra and discrete 
 
 - lessons with formulas (KaTeX), quizzes and mini exercises, practice tasks taken from the homework sheets,
 - every block has a separate **A++** section with the advanced tasks (`"level": "A++"`),
+- block `pisomka` prepares for the written test and ends with a **timed mock exam** (`"exam_minutes": 100` in
+  metadata.json): the clock runs on the server, the statement is hidden until start, answers are graded once
+  on submit (automatically at 00:00), then points per problem and `solution.md` are shown,
 - answers (numbers, matrices, vectors, solution sets of systems, eigenvectors, …) are checked on the
   server by `prep/mathcheck.py`: a small safe expression parser plus numeric comparison, so equivalent
   forms (`1/2`, `0.5`, `sqrt(2)/2`, any parametrization of a solution set) are accepted.
@@ -26,6 +29,23 @@ Subjects: **PRPR** (procedural programming in C), **ADM** (algebra and discrete 
   definite integrals and applications, sequences and series, with worked solutions in collapsible blocks,
 - a final **Písomka 2** block: the four groups A–D of the second test, training sets per task type and two mock tests,
 - integral answers use the `antiderivative` kind: any primitive function is accepted (difference must be constant).
+
+## Languages
+
+The site is available in **Slovak** and **Ukrainian** (switch in the top bar, stored in the `lang` cookie;
+the default follows the browser's `Accept-Language`). Slovak is the source language.
+
+- interface: `prep/i18n.py` (a Slovak string is its own key; `_()` in templates, `t()` in Python and JS),
+- content: `theory.uk.md`, `description.uk.md` next to the Slovak files and `<subject>/strings.uk.json`
+  for titles, prompts and options; anything missing falls back to Slovak,
+- code stays as it is: `template.c`, expected program output and names in code are the same in both languages.
+
+After changing Slovak content, update the translations (local tooling, not committed):
+
+```bash
+.venv/Scripts/python -X utf8 tools/i18n/units.py extract   # numbered units, math and code masked as @0@
+.venv/Scripts/python -X utf8 tools/i18n/units.py apply     # rebuild *.uk.md and strings.uk.json
+```
 
 ## Run locally
 

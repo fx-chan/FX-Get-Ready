@@ -1,0 +1,1 @@
+Mocninová metóda s maximálnym škálovaním: $\mathbf{x}_k = \mathbf{A}\mathbf{x}_{k-1} / \max(\mathbf{A}\mathbf{x}_{k-1})$, kde $\max$ je najväčšia absolútna hodnota zložky. Odhad čísla: Rayleighov podiel $\dfrac{\mathbf{A}\mathbf{x}\cdot\mathbf{x}}{\mathbf{x}\cdot\mathbf{x}}$. Pre $\mathbf{A} = \begin{bmatrix}4 & 1 \\ 1 & 4\end{bmatrix}$ a $\mathbf{x}_0 = (1, 0)$:
