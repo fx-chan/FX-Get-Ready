@@ -1,0 +1,1 @@
+Mocninová metóda s maximálnym škálovaním: $\mathbf{x}_k = \mathbf{A}\mathbf{x}_{k-1} / \max(\mathbf{A}\mathbf{x}_{k-1})$, kde $\max$ je najväčšia absolútna hodnota zložky. Odhad čísla: Rayleighov podiel $\dfrac{\mathbf{A}\mathbf{x}\cdot\mathbf{x}}{\mathbf{x}\cdot\mathbf{x}}$. Hľadajte, čo sa s postupnosťou naozaj stane.
