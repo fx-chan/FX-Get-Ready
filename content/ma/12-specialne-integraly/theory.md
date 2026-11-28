@@ -1,13 +1,13 @@
-## Spojenie všetkých metód / Объединение методов
+## Spojenie všetkých metód
 
 Základné vzorce, substitúciu, per partes a racionálne funkcie už vieme. Teraz ich použijeme na integrály, ktoré
 treba najprv **vhodne transformovať**: rozpoznať štruktúru → zvoliť transformáciu → integrovať.
 
 <div class="tip" markdown="1">
-**RU:** цель любой подстановки здесь — превратить интеграл в **рациональный** (тот, что из урока 11) или в табличный.
+**Cieľ:** každá substitúcia v tejto lekcii má previesť integrál na **racionálny** (z lekcie 11) alebo na tabuľkový.
 </div>
 
-## Mocniny sínusu a kosínusu / Степени синуса и косинуса
+## Mocniny sínusu a kosínusu
 
 Pri $\int\sin^m x\cos^n x\,dx$ rozhoduje **parita exponentov**:
 
@@ -31,7 +31,7 @@ Ako začať $\int\sin^4 x\cos^2 x\,dx$?
 > Pri párnych exponentoch by substitúcia nechala odmocninu: $\cos x\,dx$ nie je k dispozícii celé.
 :::
 
-## Mocniny tangensu a súčiny rôznych uhlov / Тангенс и произведения
+## Mocniny tangensu a súčiny rôznych uhlov
 
 Kľúčová identita: $1 + \operatorname{tg}^2 x = \frac{1}{\cos^2 x} = (\operatorname{tg} x)'$. Z nej
 $\int\operatorname{tg}^2 x\,dx = \operatorname{tg} x - x + C$ a
@@ -45,7 +45,7 @@ $$\sin\alpha\cos\beta = \tfrac12\big(\sin(\alpha+\beta) + \sin(\alpha-\beta)\big
 \sin\alpha\sin\beta = \tfrac12\big(\cos(\alpha-\beta) - \cos(\alpha+\beta)\big).$$
 $$\int\sin 2x\cos 5x\,dx = \frac12\int(\sin 7x - \sin 3x)\,dx = -\frac{\cos 7x}{14} + \frac{\cos 3x}{6} + C.$$
 
-## Univerzálna goniometrická substitúcia / Универсальная подстановка
+## Univerzálna goniometrická substitúcia
 
 Pre $t = \operatorname{tg}\frac x2$ (na $(-\pi, \pi)$) platí
 $$\sin x = \frac{2t}{1+t^2}, \qquad \cos x = \frac{1-t^2}{1+t^2}, \qquad dx = \frac{2\,dt}{1+t^2}.$$
@@ -53,7 +53,7 @@ $$\sin x = \frac{2t}{1+t^2}, \qquad \cos x = \frac{1-t^2}{1+t^2}, \qquad dx = \f
 výpočtovo ťažké — použite ju, keď nič jednoduchšie nefunguje.
 
 <details class="solution" markdown="1">
-<summary>Odvodenie vzorcov / Откуда формулы</summary>
+<summary>Odvodenie vzorcov</summary>
 
 $\sin x = 2\sin\frac x2\cos\frac x2 = \frac{2\operatorname{tg}\frac x2}{1 + \operatorname{tg}^2\frac x2}$ (vydelíme $1 = \sin^2\frac x2 + \cos^2\frac x2$),
 podobne $\cos x = \cos^2\frac x2 - \sin^2\frac x2 = \frac{1 - t^2}{1 + t^2}$. Z $x = 2\operatorname{arctg} t$ je $dx = \frac{2\,dt}{1+t^2}$.
@@ -68,7 +68,7 @@ $\sin^2 x = \frac{t^2}{1+t^2}$, $\cos^2 x = \frac{1}{1+t^2}$, $dx = \frac{dt}{1+
 
 ::: drill d12-univerzalna
 
-## Odmocniny z lineárnych výrazov / Корни из линейных выражений
+## Odmocniny z lineárnych výrazov
 
 Ak integrand obsahuje $\sqrt[n]{ax+b}$, položíme $t = \sqrt[n]{ax+b}$. Potom $x = \frac{t^n - b}{a}$, $dx = \frac na t^{n-1}dt$ a vznikne
 racionálna funkcia $t$.
@@ -94,7 +94,7 @@ $$I = 12\left(\frac{t^9}{9} - \frac{t^7}{7} + \frac{t^5}{5} - \frac{t^3}{3} + t 
 Lineárna lomená funkcia $\sqrt[n]{\frac{ax+b}{cx+d}}$: položíme $t^n = \frac{ax+b}{cx+d}$, **najprv vyjadríme** $x = \frac{b - dt^n}{ct^n - a}$
 a až potom derivujeme.
 
-## Odmocniny z kvadratických výrazov / Корни из квадратичных выражений
+## Odmocniny z kvadratických výrazov
 
 Výraz pod odmocninou **doplníme na štvorec**; vznikne jeden z troch tvarov:
 
@@ -121,7 +121,7 @@ $$I = \frac92\arcsin\frac{x-1}{3} - \frac{x-1}{2}\sqrt{8+2x-x^2} + C.$$
 Pre $\sqrt{x^2+4}$ (substitúcia $x = 2\operatorname{tg} t$) vyjde $\int\sqrt{x^2+4}\,dx = \frac x2\sqrt{x^2+4} + 2\ln\left|x + \sqrt{x^2+4}\right| + C$.
 Alternatívou sú **Eulerove substitúcie** ($\sqrt{ax^2+bx+c} = \sqrt a\,x + t$ pre $a > 0$), ktoré vedú priamo na racionálnu funkciu.
 
-## Transcendentné a kombinované integrály / Комбинированные интегралы
+## Transcendentné a kombinované integrály
 
 Neexistuje jediný postup; typická skladba je **úprava → substitúcia → per partes → racionálny rozklad**:
 
@@ -140,7 +140,7 @@ Ktorá substitúcia sa hodí pre $\int\frac{e^x}{1+e^{2x}}\,dx$?
 > $dt = e^x dx$ a $e^{2x} = t^2$: $\int\frac{dt}{1+t^2} = \operatorname{arctg} e^x + C$.
 :::
 
-## Ako vybrať metódu / Как выбрать метод
+## Ako vybrať metódu
 
 1. Dá sa integrand zjednodušiť alebo rozložiť na súčet?
 2. Zodpovedá základnému vzorcu?
@@ -163,5 +163,5 @@ Niektoré integrály ($\int e^{-x^2}dx$, $\int\frac{\sin x}{x}dx$, $\int\frac{dx
 rozpoznať hranice metód je tiež súčasť integrálneho počtu.
 
 <div class="tip" markdown="1">
-**RU — главное:** интегрирование — не угадывание, а распознавание структуры, сведение к известному типу и проверка производной.
+**Hlavná myšlienka:** integrovanie nie je hádanie, ale rozpoznanie štruktúry, prevod na známy typ a skúška derivovaním.
 </div>

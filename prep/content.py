@@ -18,6 +18,7 @@ An answer task (math: "type": "answer" in metadata.json) holds instead:
 "level": "A++" in metadata.json puts a task into the block's advanced section.
 "exam_minutes": N in metadata.json makes an answer task a timed exam: its statement is shown only after
 the student starts, answers are graded once on submit, solution.md is shown only afterwards.
+"exam_points": {"1": 8, "2": 6} gives each problem its own points (default: 100 split evenly).
 "math": true in subject.json renders $...$ and $$...$$ with KaTeX.
 
 Slovak is the source language. A translation lives next to it: theory.uk.md, description.uk.md and
@@ -69,6 +70,7 @@ class Task:
     type: str = "code"  # code | answer
     level: str = ""  # "" | "A++"
     exam_minutes: int = 0  # > 0: timed exam
+    exam_points: dict = field(default_factory=dict)  # problem number -> points
     lang: str = "sk"
     strings: dict = field(default_factory=dict)
 
@@ -213,6 +215,7 @@ def load_task(path, kind="task", lang="sk", strings=None):
         type=meta.get("type", "code"),
         level=meta.get("level", ""),
         exam_minutes=int(meta.get("exam_minutes", 0)),
+        exam_points={str(k): float(v) for k, v in meta.get("exam_points", {}).items()},
         lang=lang,
         strings=strings,
     )

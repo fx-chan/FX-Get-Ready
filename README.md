@@ -17,7 +17,7 @@ Subjects: **PRPR** (procedural programming in C), **ADM** (algebra and discrete 
 - lessons with formulas (KaTeX), quizzes and mini exercises, practice tasks taken from the homework sheets,
 - every block has a separate **A++** section with the advanced tasks (`"level": "A++"`),
 - block `pisomka` prepares for the written test and ends with a **timed mock exam** (`"exam_minutes": 100` in
-  metadata.json): the clock runs on the server, the statement is hidden until start, answers are graded once
+  metadata.json; optional `"exam_points": {"1": 8, ...}` per problem, default 100 split evenly): the clock runs on the server, the statement is hidden until start, answers are graded once
   on submit (automatically at 00:00), then points per problem and `solution.md` are shown,
 - answers (numbers, matrices, vectors, solution sets of systems, eigenvectors, …) are checked on the
   server by `prep/mathcheck.py`: a small safe expression parser plus numeric comparison, so equivalent
@@ -28,6 +28,9 @@ Subjects: **PRPR** (procedural programming in C), **ADM** (algebra and discrete 
 - lessons for indefinite integrals (formulas, substitution, per partes, rational, trigonometric and irrational functions),
   definite integrals and applications, sequences and series, with worked solutions in collapsible blocks,
 - a final **Písomka 2** block: the four groups A–D of the second test, training sets per task type and two mock tests,
+  and four **timed 45-minute exams** (`z-kontrolna-1…4`, 8 + 6 + 6 points via `"exam_points"`, partial credit for
+  intermediate steps),
+- the whole subject is translated to Ukrainian (`theory.uk.md`, task files and `strings.uk.json` from `tools/ma/uk.py`),
 - integral answers use the `antiderivative` kind: any primitive function is accepted (difference must be constant).
 
 ## Languages

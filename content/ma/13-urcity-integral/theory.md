@@ -1,10 +1,10 @@
-## Prečo určitý integrál / Зачем определённый интеграл
+## Prečo určitý integrál
 
 Obsah obdĺžnika či lichobežníka poznáme z geometrie. Ako však zmerať obsah oblasti pod **krivkou** — medzi grafom
 spojitej $f \ge 0$, osou $x$ a priamkami $x = a$, $x = b$? Myšlienka: krivkovú oblasť nahradíme množstvom úzkych
 obdĺžnikov a necháme ich šírku klesať k nule.
 
-## Riemannov integrál / Интеграл Римана
+## Riemannov integrál
 
 **Delenie** intervalu: $a = x_0 < x_1 < \dots < x_n = b$, $\Delta x_i = x_i - x_{i-1}$, **norma** $\|D\| = \max\Delta x_i$.
 V každom $[x_{i-1}, x_i]$ zvolíme bod $\xi_i$ a vytvoríme obdĺžnik s obsahom $f(\xi_i)\Delta x_i$.
@@ -20,8 +20,8 @@ a bodov $\xi_i$ platí $\lim\limits_{\|D\|\to 0}\sum f(\xi_i)\Delta x_i = I$. P�
 - hodnota funkcie v jednom bode integrál nezmení.
 
 <div class="tip" markdown="1">
-**RU:** определённый интеграл — это **число** (предел интегральных сумм), неопределённый — **семейство функций**.
-Связывает их формула Ньютона–Лейбница.
+**Rozdiel:** určitý integrál je **číslo** (limita integrálnych súčtov), neurčitý je **množina funkcií**.
+Spája ich Newtonov–Leibnizov vzorec.
 </div>
 
 **Integrál je orientovaný obsah.** Kde $f < 0$, príspevky sú záporné. Geometrický obsah je vždy nezáporný:
@@ -29,7 +29,7 @@ $$P = \int_a^b |f(x)|\,dx.$$
 
 ::: drill d13-obsah
 
-## Vlastnosti / Свойства
+## Vlastnosti
 
 - $\int_a^a f = 0$, $\;\int_b^a f = -\int_a^b f$ (orientácia hraníc);
 - linearita: $\int_a^b(\alpha f + \beta g) = \alpha\int_a^b f + \beta\int_a^b g$;
@@ -43,7 +43,7 @@ $$P = \int_a^b |f(x)|\,dx.$$
 $$\int_a^b f(x)\,dx = f(c)(b-a), \qquad \bar f = \frac{1}{b-a}\int_a^b f(x)\,dx \ \text{je priemerná hodnota } f.$$
 Napr. $f(x) = x^2$ na $[0, 3]$: $\bar f = \frac13\cdot 9 = 3$ a $c^2 = 3$, $c = \sqrt3$.
 
-## Newtonov–Leibnizov vzorec / Формула Ньютона–Лейбница
+## Newtonov–Leibnizov vzorec
 
 Pre spojitú $f$ definujme **funkciu hornej hranice** $\Phi(x) = \int_a^x f(t)\,dt$. Pri malom $h$ je prírastok
 $\Phi(x+h) - \Phi(x) \approx f(x)\,h$, teda $\Phi'(x) = f(x)$ — integrál s premennou hornou hranicou je primitívna funkcia.
@@ -60,7 +60,7 @@ $$\int_1^2\left(x^2 + \frac1x\right)dx = \left[\frac{x^3}{3} + \ln x\right]_1^2 
 > **Najčastejšie chyby:** zámena poradia ($F(a) - F(b)$), zabudnuté zátvorky pri dosadení dolnej hranice
 > ($-\left(\frac13 + 0\right)$), použitie vzorca na funkciu, ktorá na $[a, b]$ nie je spojitá (napr. $\int_{-1}^1\frac{dx}{x^2}$ — **nie je** $-2$!).
 
-## Substitúcia a per partes v určitom integráli / Замена и по частям
+## Substitúcia a per partes v určitom integráli
 
 **Substitúcia má dve korektné podoby:** pri $t = \varphi(x)$
 
@@ -83,7 +83,7 @@ $\int_0^2 x e^{x^2}dx$ so substitúciou $t = x^2$ má nové hranice
 > $x = 0 \to t = 0$, $x = 2 \to t = 4$; výsledok $\frac12(e^4 - 1)$.
 :::
 
-## Obsah rovinnej oblasti / Площадь плоской фигуры
+## Obsah rovinnej oblasti
 
 - $f \ge 0$ na $[a, b]$: $P = \int_a^b f(x)\,dx$; ak $f$ mení znamienko, rozdelíme interval v nulových bodoch.
 - **Medzi dvoma grafmi** ($f \ge g$ na $[a, b]$): $\displaystyle P = \int_a^b\big(f(x) - g(x)\big)dx$ — **horná mínus dolná**.
@@ -110,7 +110,7 @@ Pozor: $\int_{-2}^2(4x - x^3)dx = 0$ — orientovaný obsah, nie geometrický.
 
 </details>
 
-## Objem, dĺžka krivky, povrch / Объём, длина дуги, площадь поверхности
+## Objem, dĺžka krivky, povrch
 
 Tieto vzorce sú z cvičenia 11 (rotácia okolo osi $x$):
 
@@ -149,7 +149,7 @@ Oblasť medzi $y = 2$ a $y = 6 - x^2$ rotuje okolo osi $x$. Správny integrál p
 :::
 
 <div class="tip" markdown="1">
-**RU — итог:** 1) Ньютон–Лейбниц: $F(b) - F(a)$, скобки при нижнем пределе; 2) замена — меняем пределы или возвращаемся к $x$;
-3) площадь — «верхняя минус нижняя», делить по точкам пересечения; 4) объём — $\pi\int(f^2 - g^2)$; длина — $\int\sqrt{1+f'^2}$;
-поверхность — $2\pi\int f\sqrt{1+f'^2}$.
+**Zhrnutie:** 1) Newton–Leibniz: $F(b) - F(a)$, zátvorky pri dolnej hranici; 2) substitúcia — zmeniť hranice alebo sa vrátiť k $x$;
+3) obsah — „horná mínus dolná", rozdeliť podľa priesečníkov; 4) objem — $\pi\int(f^2 - g^2)$; dĺžka — $\int\sqrt{1+f'^2}$;
+povrch — $2\pi\int f\sqrt{1+f'^2}$.
 </div>

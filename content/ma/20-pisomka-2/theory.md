@@ -1,4 +1,4 @@
-## Čo bude na písomke / Что будет на письменной работе
+## Čo bude na písomke
 
 **Druhý priebežný test z MA 1** má 4 skupiny (A, B, C, D) a v každej **tri neurčité integrály**, spolu 20 bodov:
 
@@ -9,9 +9,9 @@
 | 3 | 6–7 | **substitúcia** — odmocniny $\sqrt[k]{x}$ alebo $\arcsin$/$\operatorname{arctg}$ s deriváciou v integrande | 10, 12 |
 
 <div class="tip" markdown="1">
-**RU:** три интеграла: (1) рациональная дробь — 8 баллов, (2) по частям — 5–6 баллов, (3) замена с корнями — 6–7 баллов.
-Баллы ставят за **ход решения**: выпишите разложение, систему для коэффициентов, выбор $u$, $v'$ и подстановку явно.
-Ответ всегда проверяйте производной (на черновике).
+**Tri integrály:** (1) racionálna funkcia — 8 bodov, (2) per partes — 5–6 bodov, (3) substitúcia s odmocninami — 6–7 bodov.
+Body sa dávajú za **postup**: rozklad, sústavu pre koeficienty, voľbu $u$, $v'$ aj substitúciu píšte explicitne.
+Výsledok vždy overte derivovaním (na koncept).
 </div>
 
 **Ako sa pripraviť (poradie):**
@@ -20,10 +20,11 @@
 2. Vyriešte úlohy **Skupina A–D** vpravo — odpoveď sa kontroluje automaticky (stačí výsledok, akýkoľvek tvar líšiaci sa o konštantu).
 3. Tréningy 1–3 precvičia každý typ zvlášť (8–9 integrálov).
 4. Cvičné písomky **E** a **F** riešte na čas: 45 minút, papier, bez poznámok.
+5. Na záver napíšte **kontrolnú prácu** (dole na stránke): 45 minút, čas beží na serveri, výsledok a riešenie uvidíte až po odovzdaní.
 
 ::: drill d20-plan
 
-## Typ 1: racionálna funkcia (8 b) / Тип 1: рациональная дробь
+## Typ 1: racionálna funkcia (8 b)
 
 **Šablóna:**
 
@@ -80,7 +81,7 @@ $$\int\left(\frac1x + \frac{2}{x-1} - \frac{1}{(x-1)^2}\right)dx = \ln|x| + 2\ln
 
 </details>
 
-## Typ 2: per partes (5–6 b) / Тип 2: по частям
+## Typ 2: per partes (5–6 b)
 
 **Šablóna:** $\int u v' = uv - \int u'v$; zapíšte voľbu do „tabuľky" $\left|\begin{matrix}u & u'\\ v' & v\end{matrix}\right|$.
 
@@ -124,7 +125,7 @@ Pozor na $\int\sin 3x\,dx = -\frac{\cos 3x}{3}$ — dve znamienka mínus dajú p
 
 </details>
 
-## Typ 3: substitúcia (6–7 b) / Тип 3: замена
+## Typ 3: substitúcia (6–7 b)
 
 **Šablóna A — odmocniny z $x$:** ak sa vyskytujú $\sqrt[m]{x}$ a $\sqrt[n]{x}$, položíme $t = \sqrt[k]{x}$, $k = \mathrm{NSN}(m, n)$:
 $x = t^k$, $dx = kt^{k-1}dt$. V úlohách z písomky sa potom všetko pokráti na tabuľkový integrál:
@@ -180,7 +181,7 @@ Po substitúcii $t = \sqrt[4]{x}$ v $\int\frac{\sqrt[4]{x}}{x\sqrt{1-\sqrt{x}}}\
 > $x = t^4$, $dx = 4t^3dt$, $\sqrt x = t^2$: $\frac{t\cdot4t^3}{t^4\sqrt{1-t^2}} = \frac{4}{\sqrt{1-t^2}}$. Výsledok $4\arcsin\sqrt[4]{x}$ (variant E).
 :::
 
-## Typické chyby / Типичные ошибки
+## Typické chyby
 
 | chyba | ako sa jej vyhnúť |
 |---|---|
@@ -195,12 +196,12 @@ Po substitúcii $t = \sqrt[4]{x}$ v $\int\frac{\sqrt[4]{x}}{x\sqrt{1-\sqrt{x}}}\
 | chýba $+C$ alebo absolútna hodnota v $\ln|x-a|$ | posledný riadok vždy skontrolovať |
 
 <div class="tip" markdown="1">
-**RU — перед сдачей:** 1) у каждого интеграла есть $+C$; 2) все $\ln$ с модулем (кроме $\ln(x^2+a^2)$);
-3) вернулись к $x$ после замены; 4) продифференцировали хотя бы один ответ на черновике;
-5) в задаче 1 видна система для коэффициентов — за неё дают баллы, даже если в конце арифметическая ошибка.
+**Pred odovzdaním:** 1) každý integrál má $+C$; 2) všetky $\ln$ majú absolútnu hodnotu (okrem $\ln(x^2+a^2)$);
+3) po substitúcii ste sa vrátili k $x$; 4) aspoň jeden výsledok ste zderivovali na koncepte;
+5) v úlohe 1 je vidieť sústava pre koeficienty — body za ňu dostanete, aj keď na konci urobíte numerickú chybu.
 </div>
 
-## Výsledky cvičných písomiek / Ответы к тренировочным вариантам
+## Výsledky cvičných písomiek
 
 <details class="solution" markdown="1">
 <summary>Variant E — výsledky (najprv riešte sami!)</summary>
@@ -219,3 +220,14 @@ Po substitúcii $t = \sqrt[4]{x}$ v $\int\frac{\sqrt[4]{x}}{x\sqrt{1-\sqrt{x}}}\
 3. $t = \ln x$: $\int\frac{t^2+1}{t^2+4}dt = \int\left(1 - \frac{3}{t^2+4}\right)dt$, výsledok $\ln x - \frac32\operatorname{arctg}\frac{\ln x}{2} + C$.
 
 </details>
+
+## Kontrolná práca na čas
+
+Na konci bloku sú **štyri varianty kontrolnej práce** v presnom formáte písomky: tri integrály, 8 + 6 + 6 = 20 bodov, **45 minút**.
+
+- zadanie sa ukáže až po spustení, čas beží na serveri (obnovenie stránky ho nezastaví), po 45 minútach sa práca odovzdá sama;
+- každý príklad má aj **medzikroky** (koeficienty rozkladu, voľba $u$ a $v'$, voľba substitúcie) — body príkladu sa delia
+  medzi jeho časti, takže za správny rozklad dostanete body aj pri chybe v poslednom kroku, ako na skutočnej písomke;
+- po odovzdaní uvidíte body za každý príklad a celé riešenie krok za krokom; variant môžete skúsiť znova.
+
+Odporúčanie: variant 1 hneď po prejdení lekcie, variant 2 po tréningoch 1–3, varianty 3 a 4 deň pred písomkou.

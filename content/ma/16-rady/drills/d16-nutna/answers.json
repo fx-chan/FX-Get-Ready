@@ -5,8 +5,8 @@
    "prompt": "$\\sum \\frac{n}{n+1}$",
    "kind": "choice",
    "options": [
-    "konverguje / сходится",
-    "diverguje / расходится"
+    "konverguje",
+    "diverguje"
    ],
    "answer": 1,
    "example": {

@@ -26,14 +26,14 @@
 <header class="page-head">
   <h1>{{ task.title }}</h1>
   <p class="meta">{{ _('Výsledok') }}</p>
-  <div class="exam-score">{{ result.points }} / 100 {{ _('bodov') }}</div>
+  <div class="exam-score">{{ result.points }} / {{ result.max }} {{ _('bodov') }}</div>
   <p class="meta">{{ _('Čas riešenia') }}: {{ result.minutes }} {{ _('min') }}</p>
   {% if result.late %}<div class="flash error">{{ _('Odovzdané po čase, body berte s rezervou.') }}</div>{% endif %}
   <button type="button" class="btn primary" id="exam-start" data-url="{{ start_url }}">{{ _('Skúsiť znova') }}</button>
 </header>
 {% for p in result.problems %}
 <section class="exam-problem side-card">
-  <h3><span>{{ _('Príklad') }} {{ p.name }}</span><span>{{ p.points|round(1) }} / {{ (100 / result.problems|length)|round(1) }}</span></h3>
+  <h3><span>{{ _('Príklad') }} {{ p.name }}</span><span>{{ p.points|round(1) }} / {{ p.max|round(1) }}</span></h3>
   <p class="meta">{{ p.ok }} / {{ p.total }} {{ _('správne') }}</p>
   {% for part in p.parts %}
   <div class="exam-row">

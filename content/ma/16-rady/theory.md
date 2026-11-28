@@ -1,11 +1,11 @@
-## Nekonečné súčty / Бесконечные суммы
+## Nekonečné súčty
 
 Je $0{,}\overline{9}$ menšie ako 1? Desatinný rozvoj je nekonečný súčet: $0{,}999\ldots = \frac{9}{10} + \frac{9}{100} + \frac{9}{1000} + \dots$
 Podobne Zenónov paradox: Achilles dá korytnačke náskok 9 m a beží 10× rýchlejšie. Kým dobehne na jej miesto, ona
 postúpi o 0,9 m, potom o 0,09 m … Časy úsekov tvoria geometrický rad $1 + 0{,}1 + 0{,}01 + \dots = \frac{10}{9}$ s —
 nekonečne veľa úsekov môže trvať **konečný** čas. Treba teda presne povedať, čo je súčet nekonečne veľa čísel.
 
-## Rad a jeho súčet / Ряд и его сумма
+## Rad a jeho súčet
 
 Pre postupnosť $\{a_n\}$ symbol $\sum_{n=1}^\infty a_n$ nazývame **nekonečný rad**, $a_n$ je jeho $n$-tý člen.
 **Čiastočné súčty** $s_k = a_1 + a_2 + \dots + a_k$ tvoria postupnosť $\{s_k\}$.
@@ -14,8 +14,8 @@ Pre postupnosť $\{a_n\}$ symbol $\sum_{n=1}^\infty a_n$ nazývame **nekonečný
 Inak rad **diverguje** (k $\pm\infty$ alebo osciluje, napr. $1 - 1 + 1 - \dots$).
 
 <div class="tip" markdown="1">
-**RU:** сумма ряда = предел частичных сумм. Конечное число отбрасываемых/добавляемых членов не влияет на сходимость
-(но меняет сумму).
+**Zapamätajte si:** súčet radu = limita čiastočných súčtov. Konečný počet vynechaných alebo pridaných členov konvergenciu
+nezmení (zmení však súčet).
 </div>
 
 **Teleskopický rad:** $\sum\frac{1}{n(n+1)}$. Parciálne zlomky $\frac{1}{n(n+1)} = \frac1n - \frac{1}{n+1}$ dajú
@@ -23,7 +23,7 @@ $$s_k = \left(1 - \tfrac12\right) + \left(\tfrac12 - \tfrac13\right) + \dots + \
 
 **Cauchyho kritérium:** rad konverguje práve vtedy, keď $\forall\varepsilon > 0\ \exists N$: $|a_{n+1} + \dots + a_{n+p}| < \varepsilon$ pre všetky $n \ge N$, $p \ge 1$.
 
-## Nutná podmienka konvergencie / Необходимое условие
+## Nutná podmienka konvergencie
 
 Ak rad konverguje, $s_k \to s$ aj $s_{k-1} \to s$, a keďže $a_k = s_k - s_{k-1}$:
 $$\sum a_n \text{ konverguje} \;\Longrightarrow\; a_n \to 0.$$
@@ -33,7 +33,7 @@ Obrátene to **neplatí**: harmonický rad $\sum\frac1n$ má $a_n \to 0$, a pred
 
 ::: drill d16-nutna
 
-## Geometrický rad / Геометрический ряд
+## Geometrický rad
 
 $$\sum_{n=1}^\infty a_1q^{n-1} = a_1 + a_1q + a_1q^2 + \dots, \qquad s_k = a_1\frac{1-q^k}{1-q}.$$
 Pre $|q| < 1$ je $q^k \to 0$ a rad konverguje so súčtom $\boxed{s = \frac{a_1}{1-q}}$ (prvý člen lomeno $1 - q$).
@@ -45,13 +45,13 @@ $0{,}\overline{9} = \frac{9/10}{1 - 1/10} = 1$; $\;\sum_{n=0}^\infty 5\left(-\fr
 
 > Pozor na prvý člen: $\sum_{n=1}^\infty\left(\frac23\right)^n$ začína $\frac23$, teda súčet je $\frac{2/3}{1/3} = 2$, nie $3$.
 
-## Alternujúce rady / Знакочередующиеся ряды
+## Alternujúce rady
 
 Rad $\sum(-1)^{n+1}b_n$ s $b_n > 0$ je alternujúci. **Leibnizovo kritérium:** ak $\{b_n\}$ je (od istého indexu)
 nerastúca a $b_n \to 0$, rad konverguje. Napr. $1 - \frac12 + \frac13 - \frac14 + \dots$ konverguje (súčet $\ln 2$),
 hoci $\sum\frac1n$ diverguje — hovoríme o **relatívnej** konvergencii. Ak konverguje aj $\sum|a_n|$, konvergencia je **absolútna**.
 
-## Porovnávacie kritérium / Признак сравнения
+## Porovnávacie kritérium
 
 Nech $0 \le a_n \le b_n$ (od istého $n_0$). Potom
 
@@ -73,7 +73,7 @@ Rad $\sum\frac{\sqrt n}{n^2+1}$
 > $\frac{\sqrt n}{n^2+1} \sim \frac{n^{1/2}}{n^2} = \frac{1}{n^{3/2}}$, $p = \frac32 > 1$.
 :::
 
-## Odmocninové a podielové kritérium / Признаки Коши и Даламбера
+## Odmocninové a podielové kritérium
 
 | kritérium | $L$ | záver |
 |---|---|---|
@@ -98,7 +98,7 @@ Podiel: $\dfrac{a_{n+1}}{a_n} = \dfrac{(n+2)^{n+1}}{(n+2)!}\cdot\dfrac{(n+1)!}{(
 
 </details>
 
-## Integrálne kritérium / Интегральный признак
+## Integrálne kritérium
 
 Nech $f$ je spojitá, nezáporná a nerastúca na $[n_0, \infty)$ a $a_n = f(n)$. Potom
 $$\sum_{n=n_0}^\infty a_n \text{ konverguje} \iff \int_{n_0}^\infty f(x)\,dx \text{ konverguje}.$$
@@ -109,7 +109,7 @@ $$\sum_{n=n_0}^\infty a_n \text{ konverguje} \iff \int_{n_0}^\infty f(x)\,dx \te
 - $\sum\frac{1}{n\ln^2 n}$: $\int_2^\infty\frac{dx}{x\ln^2 x} = \left[-\frac{1}{\ln x}\right]_2^\infty = \frac{1}{\ln 2}$ → konverguje;
   všeobecne $\sum\frac{1}{n(\ln n)^p}$ konverguje práve pre $p > 1$ (cvičenie 12 d).
 
-## Ako postupovať / Алгоритм
+## Ako postupovať
 
 1. **Nutná podmienka:** ide $a_n \to 0$? Ak nie, diverguje.
 2. Je to **geometrický** alebo **teleskopický** rad? → priamo súčet.
@@ -119,6 +119,6 @@ $$\sum_{n=n_0}^\infty a_n \text{ konverguje} \iff \int_{n_0}^\infty f(x)\,dx \te
 6. **$\ln n$ v menovateli s $n$** → integrálne kritérium.
 
 <div class="tip" markdown="1">
-**RU — шпаргалка:** $a_n\not\to0$ ⇒ расходится; геометрический: $|q|<1$, $s = \frac{a_1}{1-q}$; $\sum\frac1{n^p}$ сходится ⇔ $p>1$;
-факториалы → Даламбер; всё в степени $n$ → Коши; $\ln n$ → интегральный признак; многочлены → сравнение по старшим степеням.
+**Ťahák:** $a_n\not\to0$ ⇒ diverguje; geometrický: $|q|<1$, $s = \frac{a_1}{1-q}$; $\sum\frac1{n^p}$ konverguje ⇔ $p>1$;
+faktoriály → d'Alembert; všetko na $n$-tú → Cauchy; $\ln n$ → integrálne kritérium; polynómy → porovnanie najvyšších mocnín.
 </div>

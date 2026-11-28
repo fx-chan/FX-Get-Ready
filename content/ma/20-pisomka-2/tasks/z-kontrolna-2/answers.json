@@ -1,0 +1,101 @@
+{
+ "parts": [
+  {
+   "id": "1a",
+   "prompt": "Podiel pri delení čitateľa menovateľom (polynóm v $x$)",
+   "kind": "number",
+   "answer": "x+1",
+   "example": {
+    "value": "x+1"
+   },
+   "vars": [
+    "x"
+   ]
+  },
+  {
+   "id": "1b",
+   "prompt": "Zvyšok $r(x)$ rozložte: $\\frac{r(x)}{(x-1)(x+2)} = \\frac{A}{x-1} + \\frac{B}{x+2}$. $A$",
+   "kind": "number",
+   "answer": "3",
+   "example": {
+    "value": "3"
+   }
+  },
+  {
+   "id": "1c",
+   "prompt": "$B$",
+   "kind": "number",
+   "answer": "-1",
+   "example": {
+    "value": "-1"
+   }
+  },
+  {
+   "id": "1d",
+   "prompt": "výsledok $\\displaystyle\\int \\frac{x^3+2x^2+x+5}{x^2+x-2}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "x^2/2 + x + 3ln|x-1| - ln|x+2|",
+   "domain": [
+    1.5,
+    4
+   ],
+   "example": {
+    "value": "x^2/2 + x + 3ln|x-1| - ln|x+2| + C"
+   }
+  },
+  {
+   "id": "2a",
+   "prompt": "Prvý krok per partes:",
+   "kind": "choice",
+   "options": [
+    "$u = \\ln x$, $v' = x+1$",
+    "$u = x+1$, $v' = \\ln x$",
+    "substitúcia $t = \\ln x$"
+   ],
+   "answer": 0,
+   "example": {
+    "value": "0"
+   }
+  },
+  {
+   "id": "2b",
+   "prompt": "výsledok $\\displaystyle\\int (x+1)\\ln x\\,dx$",
+   "kind": "antiderivative",
+   "answer": "(x^2/2 + x) ln(x) - x^2/4 - x",
+   "domain": [
+    0.5,
+    3
+   ],
+   "example": {
+    "value": "(x^2/2 + x) ln(x) - x^2/4 - x + C"
+   }
+  },
+  {
+   "id": "3a",
+   "prompt": "Vhodná substitúcia:",
+   "kind": "choice",
+   "options": [
+    "$t = \\sqrt[3]{x}$, $x = t^3$",
+    "$t = 1 + x$",
+    "$t = \\ln x$"
+   ],
+   "answer": 0,
+   "example": {
+    "value": "0"
+   }
+  },
+  {
+   "id": "3b",
+   "prompt": "výsledok $\\displaystyle\\int \\frac{1}{x\\left(1+\\sqrt[3]{x}\\right)}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "ln(x) - 3ln(1 + x^(1/3))",
+   "domain": [
+    0.3,
+    4
+   ],
+   "example": {
+    "value": "ln(x) - 3ln(1 + x^(1/3)) + C"
+   }
+  }
+ ]
+}
