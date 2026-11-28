@@ -1,0 +1,26 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "Aké $k$ zvolíme pre integrand s $\\sqrt{x}$, $\\sqrt[3]{x}$ a $\\sqrt[4]{x}$?",
+   "kind": "number",
+   "answer": "12",
+   "example": {
+    "value": "12"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "$\\displaystyle\\int \\frac{1}{\\sqrt{x} + \\sqrt[3]{x}}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "2sqrt(x) - 3x^(1/3) + 6x^(1/6) - 6ln(1 + x^(1/6))",
+   "domain": [
+    0.3,
+    3
+   ],
+   "example": {
+    "value": "2sqrt(x) - 3x^(1/3) + 6x^(1/6) - 6ln(1 + x^(1/6)) + C"
+   }
+  }
+ ]
+}

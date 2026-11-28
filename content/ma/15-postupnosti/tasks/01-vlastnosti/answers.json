@@ -1,0 +1,64 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "$a_n = n^2 - 6n$: najmenší člen postupnosti",
+   "kind": "number",
+   "answer": "-9",
+   "example": {
+    "value": "-9"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "$a_n = \\frac{2^n}{n!}$: $\\frac{a_{n+1}}{a_n} = \\frac{2}{n+1}$. Od ktorého $n$ platí $a_{n+1} < a_n$ (najmenšie $n$)?",
+   "kind": "number",
+   "answer": "2",
+   "example": {
+    "value": "2"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "$a_n = \\frac{2^n}{n!}$ je",
+   "kind": "choice",
+   "options": [
+    "ohraničená (napr. $0 < a_n \\le 2$)",
+    "zhora neohraničená",
+    "rastúca"
+   ],
+   "answer": 0,
+   "example": {
+    "value": "0"
+   }
+  },
+  {
+   "id": "d",
+   "prompt": "$a_n = (-1)^n n$ je",
+   "kind": "choice",
+   "options": [
+    "neohraničená zhora aj zdola",
+    "ohraničená",
+    "zdola ohraničená"
+   ],
+   "answer": 0,
+   "example": {
+    "value": "0"
+   }
+  },
+  {
+   "id": "e",
+   "prompt": "$a_n = \\frac{1}{n}$:",
+   "kind": "choice",
+   "options": [
+    "$\\sup = 1$ (dosiahnuté), $\\inf = 0$ (nedosiahnuté)",
+    "$\\sup = 1$, $\\inf = 1$",
+    "nemá infimum"
+   ],
+   "answer": 0,
+   "example": {
+    "value": "0"
+   }
+  }
+ ]
+}

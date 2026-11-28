@@ -1,0 +1,67 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "$\\int_0^1 e^x\\,dx$",
+   "kind": "number",
+   "answer": "e - 1",
+   "example": {
+    "value": "e - 1"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "$\\int_0^{\\pi/2} \\cos x\\,dx$",
+   "kind": "number",
+   "answer": "1",
+   "example": {
+    "value": "1"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "$\\int_0^1 \\frac{2x}{1+x^2}\\,dx$",
+   "kind": "number",
+   "answer": "ln(2)",
+   "example": {
+    "value": "ln(2)"
+   }
+  },
+  {
+   "id": "d",
+   "prompt": "$\\int_1^4 \\frac{dx}{\\sqrt{x}}$",
+   "kind": "number",
+   "answer": "2",
+   "example": {
+    "value": "2"
+   }
+  },
+  {
+   "id": "e",
+   "prompt": "Priemerná hodnota $f(x) = x^2$ na $[0, 3]$",
+   "kind": "number",
+   "answer": "3",
+   "example": {
+    "value": "3"
+   }
+  },
+  {
+   "id": "f",
+   "prompt": "Bod $c \\in [0, 3]$, v ktorom $f(c) = \\bar f$ (pre $f(x) = x^2$)",
+   "kind": "number",
+   "answer": "sqrt(3)",
+   "example": {
+    "value": "sqrt(3)"
+   }
+  },
+  {
+   "id": "g",
+   "prompt": "$\\int_0^{\\pi/4} \\frac{dx}{\\cos^2 x}$",
+   "kind": "number",
+   "answer": "1",
+   "example": {
+    "value": "1"
+   }
+  }
+ ]
+}

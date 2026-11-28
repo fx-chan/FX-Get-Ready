@@ -1,0 +1,43 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "$\\displaystyle\\int e^{2x}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "e^(2x)/2",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "e^(2x)/2 + C"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "$\\displaystyle\\int \\cos 3x\\,dx$",
+   "kind": "antiderivative",
+   "answer": "sin(3x)/3",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "sin(3x)/3 + C"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "$\\displaystyle\\int (x+2)^9\\,dx$",
+   "kind": "antiderivative",
+   "answer": "(x+2)^10/10",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "(x+2)^10/10 + C"
+   }
+  }
+ ]
+}

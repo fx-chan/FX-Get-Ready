@@ -1,0 +1,31 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "$\\int_0^3 x^2\\,dx$",
+   "kind": "number",
+   "answer": "9",
+   "example": {
+    "value": "9"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "$\\int_0^\\pi \\sin x\\,dx$",
+   "kind": "number",
+   "answer": "2",
+   "example": {
+    "value": "2"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "$\\int_1^e \\frac{dx}{x}$",
+   "kind": "number",
+   "answer": "1",
+   "example": {
+    "value": "1"
+   }
+  }
+ ]
+}

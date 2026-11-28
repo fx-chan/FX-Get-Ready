@@ -1,0 +1,95 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "$\\displaystyle\\int \\frac{e^x}{1+e^{2x}}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "arctg(e^x)",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "arctg(e^x) + C"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "$\\displaystyle\\int x^2\\operatorname{arctg}\\frac1x\\,dx$",
+   "kind": "antiderivative",
+   "answer": "x^3/3 arctg(1/x) + x^2/6 - 1/6 ln(1+x^2)",
+   "domain": [
+    0.5,
+    3
+   ],
+   "example": {
+    "value": "x^3/3 arctg(1/x) + x^2/6 - 1/6 ln(1+x^2) + C"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "$\\displaystyle\\int \\frac{2x-\\arcsin x}{\\sqrt{1-x^2}}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "-2sqrt(1-x^2) - arcsin(x)^2/2",
+   "domain": [
+    -0.9,
+    0.9
+   ],
+   "example": {
+    "value": "-2sqrt(1-x^2) - arcsin(x)^2/2 + C"
+   }
+  },
+  {
+   "id": "d",
+   "prompt": "$\\displaystyle\\int (x^2+3x)e^{-5x}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "-e^(-5x)(x^2/5 + 17x/25 + 17/125)",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "-e^(-5x)(x^2/5 + 17x/25 + 17/125) + C"
+   }
+  },
+  {
+   "id": "e",
+   "prompt": "$\\displaystyle\\int \\cos(\\ln x)\\,dx$",
+   "kind": "antiderivative",
+   "answer": "x/2 (sin(ln(x)) + cos(ln(x)))",
+   "domain": [
+    0.5,
+    3
+   ],
+   "example": {
+    "value": "x/2 (sin(ln(x)) + cos(ln(x))) + C"
+   }
+  },
+  {
+   "id": "f",
+   "prompt": "$\\displaystyle\\int \\left(x^3e^{-x^4} + x^3\\operatorname{arccotg} x\\right)\\,dx$",
+   "kind": "antiderivative",
+   "answer": "-e^(-x^4)/4 + x^4/4 arccotg(x) + x^3/12 - x/4 + arctg(x)/4",
+   "domain": [
+    0.5,
+    3
+   ],
+   "example": {
+    "value": "-e^(-x^4)/4 + x^4/4 arccotg(x) + x^3/12 - x/4 + arctg(x)/4 + C"
+   }
+  },
+  {
+   "id": "g",
+   "prompt": "$\\displaystyle\\int \\frac{\\sin x-\\cos x}{\\sqrt[4]{\\sin x+\\cos x}}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "-4/3 (sin(x) + cos(x))^(3/4)",
+   "domain": [
+    0,
+    1.2
+   ],
+   "example": {
+    "value": "-4/3 (sin(x) + cos(x))^(3/4) + C"
+   }
+  }
+ ]
+}

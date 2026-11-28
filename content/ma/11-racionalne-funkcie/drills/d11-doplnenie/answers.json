@@ -1,0 +1,35 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "$x^2 + 4x + 10 = (x + m)^2 + k$. Hodnota $m$:",
+   "kind": "number",
+   "answer": "2",
+   "example": {
+    "value": "2"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "Hodnota $k$:",
+   "kind": "number",
+   "answer": "6",
+   "example": {
+    "value": "6"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "$\\displaystyle\\int \\frac{1}{x^2+4x+10}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "1/sqrt(6) arctg((x+2)/sqrt(6))",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "1/sqrt(6) arctg((x+2)/sqrt(6)) + C"
+   }
+  }
+ ]
+}

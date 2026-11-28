@@ -1,0 +1,134 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "$\\displaystyle\\int \\sin^2 x\\cos^3 x\\,dx$",
+   "kind": "antiderivative",
+   "answer": "sin(x)^3/3 - sin(x)^5/5",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "sin(x)^3/3 - sin(x)^5/5 + C"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "$\\displaystyle\\int \\sin^2 x\\,dx$",
+   "kind": "antiderivative",
+   "answer": "x/2 - sin(2x)/4",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "x/2 - sin(2x)/4 + C"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "$\\displaystyle\\int \\sin^2 x\\cos^2 x\\,dx$",
+   "kind": "antiderivative",
+   "answer": "x/8 - sin(4x)/32",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "x/8 - sin(4x)/32 + C"
+   }
+  },
+  {
+   "id": "d",
+   "prompt": "$\\displaystyle\\int \\operatorname{tg}^3 x\\,dx$",
+   "kind": "antiderivative",
+   "answer": "tg(x)^2/2 + ln|cos(x)|",
+   "domain": [
+    -1,
+    1
+   ],
+   "example": {
+    "value": "tg(x)^2/2 + ln|cos(x)| + C"
+   }
+  },
+  {
+   "id": "e",
+   "prompt": "$\\displaystyle\\int \\sin 2x\\cos 5x\\,dx$",
+   "kind": "antiderivative",
+   "answer": "-cos(7x)/14 + cos(3x)/6",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "-cos(7x)/14 + cos(3x)/6 + C"
+   }
+  },
+  {
+   "id": "f",
+   "prompt": "$\\displaystyle\\int \\sin^5 x\\cos^2 x\\,dx$",
+   "kind": "antiderivative",
+   "answer": "-cos(x)^3/3 + 2cos(x)^5/5 - cos(x)^7/7",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "-cos(x)^3/3 + 2cos(x)^5/5 - cos(x)^7/7 + C"
+   }
+  },
+  {
+   "id": "g",
+   "prompt": "$\\displaystyle\\int \\sin^4 x\\cos^2 x\\,dx$",
+   "kind": "antiderivative",
+   "answer": "x/16 - sin(2x)/64 - sin(4x)/64 + sin(6x)/192",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "x/16 - sin(2x)/64 - sin(4x)/64 + sin(6x)/192 + C"
+   }
+  },
+  {
+   "id": "h",
+   "prompt": "$\\displaystyle\\int \\operatorname{tg}^4 x\\,dx$",
+   "kind": "antiderivative",
+   "answer": "tg(x)^3/3 - tg(x) + x",
+   "domain": [
+    -1,
+    1
+   ],
+   "example": {
+    "value": "tg(x)^3/3 - tg(x) + x + C"
+   }
+  },
+  {
+   "id": "i",
+   "prompt": "$\\displaystyle\\int \\cos 2x\\cos 3x\\,dx$",
+   "kind": "antiderivative",
+   "answer": "sin(x)/2 + sin(5x)/10",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "sin(x)/2 + sin(5x)/10 + C"
+   }
+  },
+  {
+   "id": "j",
+   "prompt": "$\\displaystyle\\int \\sin 2x\\sin 3x\\,dx$",
+   "kind": "antiderivative",
+   "answer": "sin(x)/2 - sin(5x)/10",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "sin(x)/2 - sin(5x)/10 + C"
+   }
+  }
+ ]
+}

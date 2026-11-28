@@ -1,0 +1,43 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "**1. (8 b)** $\\displaystyle\\int \\frac{2x^2+x+12}{x^3+4x}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "3ln|x| - 1/2 ln(x^2+4) + 1/2 arctg(x/2)",
+   "domain": [
+    0.5,
+    3
+   ],
+   "example": {
+    "value": "3ln|x| - 1/2 ln(x^2+4) + 1/2 arctg(x/2) + C"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "**2. (6 b)** $\\displaystyle\\int x^2\\operatorname{arctg}(x)\\,dx$",
+   "kind": "antiderivative",
+   "answer": "x^3*arctan(x)/3 - x^2/6 + ln(x^2 + 1)/6",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "x^3*arctan(x)/3 - x^2/6 + ln(x^2 + 1)/6 + C"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "**3. (6 b)** $\\displaystyle\\int \\frac{\\sqrt[4]{x}}{x\\sqrt{1-\\sqrt{x}}}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "4arcsin(x^(1/4))",
+   "domain": [
+    0.05,
+    0.9
+   ],
+   "example": {
+    "value": "4arcsin(x^(1/4)) + C"
+   }
+  }
+ ]
+}

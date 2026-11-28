@@ -1,0 +1,22 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "$\\int_{-2}^{2} (x^2 - 1)\\,dx$",
+   "kind": "number",
+   "answer": "4/3",
+   "example": {
+    "value": "4/3"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "$P = \\int_{-2}^{2} |x^2 - 1|\\,dx$",
+   "kind": "number",
+   "answer": "4",
+   "example": {
+    "value": "4"
+   }
+  }
+ ]
+}

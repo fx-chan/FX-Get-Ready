@@ -1,0 +1,30 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "$\\displaystyle\\int \\frac{3}{2-5x}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "-3/5 ln|2-5x|",
+   "domain": [
+    0.5,
+    2
+   ],
+   "example": {
+    "value": "-3/5 ln|2-5x| + C"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "$\\displaystyle\\int \\frac{8}{(2x+3)^4}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "-4/(3(2x+3)^3)",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "-4/(3(2x+3)^3) + C"
+   }
+  }
+ ]
+}

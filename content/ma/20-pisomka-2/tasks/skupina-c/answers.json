@@ -1,0 +1,43 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "**1. (8 b)** $\\displaystyle\\int \\frac{-8x-10}{x^3+2x^2-x-2}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "2ln|x+2| + ln|x+1| - 3ln|x-1|",
+   "domain": [
+    1.5,
+    4
+   ],
+   "example": {
+    "value": "2ln|x+2| + ln|x+1| - 3ln|x-1| + C"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "**2. (6 b)** $\\displaystyle\\int x\\ln\\left(x^2\\right)dx$",
+   "kind": "antiderivative",
+   "answer": "x^2 ln(x) - x^2/2",
+   "domain": [
+    0.5,
+    3
+   ],
+   "example": {
+    "value": "x^2 ln(x) - x^2/2 + C"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "**3. (6 b)** $\\displaystyle\\int \\frac{\\sqrt[6]{x}}{x\\left(1+\\sqrt[3]{x}\\right)}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "6arctg(x^(1/6))",
+   "domain": [
+    0.1,
+    4
+   ],
+   "example": {
+    "value": "6arctg(x^(1/6)) + C"
+   }
+  }
+ ]
+}

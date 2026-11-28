@@ -10,7 +10,7 @@ from .auth import api_login_required
 
 bp = Blueprint("main", __name__)
 
-MD_EXTENSIONS = ["fenced_code", "tables", "sane_lists"]
+MD_EXTENSIONS = ["fenced_code", "tables", "sane_lists", "md_in_html"]  # md_in_html: <details markdown="1">
 _MATH_RE = re.compile(r"\$\$(.+?)\$\$|(?<![\\$])\$(?!\s)([^$\n]+?)(?<!\s)\$", re.S)
 
 

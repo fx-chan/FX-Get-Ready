@@ -1,0 +1,42 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "Koľko neznámych koeficientov má rozklad $\\dfrac{2x^4+1}{x(x-2)^3(x^2+1)^2}$?",
+   "kind": "number",
+   "answer": "8",
+   "example": {
+    "value": "8"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "Správny tvar rozkladu $\\dfrac{x+2}{x^2(x-1)}$ je",
+   "kind": "choice",
+   "options": [
+    "$\\dfrac{A}{x} + \\dfrac{B}{x^2} + \\dfrac{C}{x-1}$",
+    "$\\dfrac{A}{x^2} + \\dfrac{B}{x-1}$",
+    "$\\dfrac{Ax+B}{x^2} + \\dfrac{C}{x-1}$ je jediná možnosť",
+    "$\\dfrac{A}{x} + \\dfrac{B}{x-1}$"
+   ],
+   "answer": 0,
+   "example": {
+    "value": "0"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "$x^2 + 4x + 10$ je nad $\\mathbb{R}$",
+   "kind": "choice",
+   "options": [
+    "ireducibilný ($D = -24 < 0$)",
+    "$(x+2)(x+5)$",
+    "$(x+2)^2$"
+   ],
+   "answer": 0,
+   "example": {
+    "value": "0"
+   }
+  }
+ ]
+}

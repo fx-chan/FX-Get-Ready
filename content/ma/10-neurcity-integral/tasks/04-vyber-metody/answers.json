@@ -1,0 +1,69 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "$\\displaystyle\\int \\left(\\sqrt{x} + \\frac{2}{x} - 3e^x\\right)\\,dx$",
+   "kind": "antiderivative",
+   "answer": "2/3 x^(3/2) + 2ln|x| - 3e^x",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "2/3 x^(3/2) + 2ln|x| - 3e^x + C"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "$\\displaystyle\\int \\frac{2x-3}{x^2-3x+7}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "ln(x^2-3x+7)",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "ln(x^2-3x+7) + C"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "$\\displaystyle\\int x\\cos(5x)\\,dx$",
+   "kind": "antiderivative",
+   "answer": "x sin(5x)/5 + cos(5x)/25",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "x sin(5x)/5 + cos(5x)/25 + C"
+   }
+  },
+  {
+   "id": "d",
+   "prompt": "$\\displaystyle\\int \\ln(x^2+1)\\,dx$",
+   "kind": "antiderivative",
+   "answer": "x ln(x^2+1) - 2x + 2arctg(x)",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "x ln(x^2+1) - 2x + 2arctg(x) + C"
+   }
+  },
+  {
+   "id": "e",
+   "prompt": "$\\displaystyle\\int e^{-x}\\sin x\\,dx$",
+   "kind": "antiderivative",
+   "answer": "-e^(-x)(sin(x) + cos(x))/2",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "-e^(-x)(sin(x) + cos(x))/2 + C"
+   }
+  }
+ ]
+}

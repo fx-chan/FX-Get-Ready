@@ -1,0 +1,56 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "$\\sum\\limits_{n=2}^\\infty \\frac{1}{n(\\ln n)^p}$ konverguje práve vtedy, keď",
+   "kind": "choice",
+   "options": [
+    "$p > 1$",
+    "$p \\ge 1$",
+    "$p > 0$",
+    "nikdy"
+   ],
+   "answer": 0,
+   "example": {
+    "value": "0"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "$\\sum\\limits_{n=1}^\\infty \\frac{x^n}{n}$ ($x > 0$) konverguje práve pre",
+   "kind": "choice",
+   "options": [
+    "$0 < x < 1$",
+    "$0 < x \\le 1$",
+    "všetky $x > 0$"
+   ],
+   "answer": 0,
+   "example": {
+    "value": "0"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "Integrálny odhad: $\\int_1^\\infty \\frac{dx}{x^2}$ =",
+   "kind": "number",
+   "answer": "1",
+   "example": {
+    "value": "1"
+   }
+  },
+  {
+   "id": "d",
+   "prompt": "Leibnizov rad $\\sum\\frac{(-1)^{n+1}}{n}$ konverguje",
+   "kind": "choice",
+   "options": [
+    "relatívne (rad absolútnych hodnôt diverguje)",
+    "absolútne",
+    "nekonverguje"
+   ],
+   "answer": 0,
+   "example": {
+    "value": "0"
+   }
+  }
+ ]
+}

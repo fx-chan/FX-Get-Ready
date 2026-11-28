@@ -1,0 +1,67 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "$\\sum\\limits_{n=0}^\\infty 5\\left(-\\frac12\\right)^n$",
+   "kind": "number",
+   "answer": "10/3",
+   "example": {
+    "value": "10/3"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "$\\sum\\limits_{n=1}^\\infty \\frac{3}{4^n}$",
+   "kind": "number",
+   "answer": "1",
+   "example": {
+    "value": "1"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "$\\sum\\limits_{n=1}^\\infty \\frac{1}{n(n+1)}$",
+   "kind": "number",
+   "answer": "1",
+   "example": {
+    "value": "1"
+   }
+  },
+  {
+   "id": "d",
+   "prompt": "$\\sum\\limits_{n=1}^\\infty \\left(\\frac1n - \\frac1{n+2}\\right)$",
+   "kind": "number",
+   "answer": "3/2",
+   "example": {
+    "value": "3/2"
+   }
+  },
+  {
+   "id": "e",
+   "prompt": "$\\sum\\limits_{n=1}^\\infty \\frac{1}{n^2+3n+2}$",
+   "kind": "number",
+   "answer": "1/2",
+   "example": {
+    "value": "1/2"
+   }
+  },
+  {
+   "id": "f",
+   "prompt": "$\\sum\\limits_{n=1}^\\infty \\frac{2^n + 3^n}{6^n}$",
+   "kind": "number",
+   "answer": "3/2",
+   "example": {
+    "value": "3/2"
+   }
+  },
+  {
+   "id": "g",
+   "prompt": "Achilles dá korytnačke náskok 9 m, beží 10× rýchlejšie a prvý úsek prebehne za 1 s. Za koľko sekúnd ju dobehne?",
+   "kind": "number",
+   "answer": "10/9",
+   "example": {
+    "value": "10/9"
+   }
+  }
+ ]
+}

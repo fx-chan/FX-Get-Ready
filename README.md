@@ -1,7 +1,8 @@
 # Prep — príprava na písomky a skúšky
 
 Flask platform for practising for written tests (písomky) and exams (skúšky).
-Subjects: **PRPR** (procedural programming in C) and **ADM** (algebra and discrete mathematics).
+Subjects: **PRPR** (procedural programming in C), **ADM** (algebra and discrete mathematics) and **MA1**
+(calculus: integrals, sequences, series).
 
 **PRPR**
 
@@ -18,6 +19,13 @@ Subjects: **PRPR** (procedural programming in C) and **ADM** (algebra and discre
 - answers (numbers, matrices, vectors, solution sets of systems, eigenvectors, …) are checked on the
   server by `prep/mathcheck.py`: a small safe expression parser plus numeric comparison, so equivalent
   forms (`1/2`, `0.5`, `sqrt(2)/2`, any parametrization of a solution set) are accepted.
+
+**MA1** (lectures 10–16, exercise sheets 9–12)
+
+- lessons for indefinite integrals (formulas, substitution, per partes, rational, trigonometric and irrational functions),
+  definite integrals and applications, sequences and series, with worked solutions in collapsible blocks,
+- a final **Písomka 2** block: the four groups A–D of the second test, training sets per task type and two mock tests,
+- integral answers use the `antiderivative` kind: any primitive function is accepted (difference must be constant).
 
 ## Run locally
 
@@ -108,7 +116,7 @@ content/<subject>/<block>/tasks/<task>/
 ```
 
 Part kinds: `number`, `matrix`, `vector`, `dims`, `choice`, `multi`, `set`, `multiset`, `system`,
-`eigbasis`, `diagonalize`, `elem_product`, `row_equiv`, `power_identity`, `pair_not_diff_squares`
+`eigbasis`, `diagonalize`, `elem_product`, `row_equiv`, `power_identity`, `pair_not_diff_squares`, `antiderivative`
 (fields are documented in `prep/mathcheck.py`). ADM content is generated from the homework data with sympy
 (dev only, not needed on the host):
 
@@ -117,7 +125,8 @@ Part kinds: `number`, `matrix`, `vector`, `dims`, `choice`, `multi`, `set`, `mul
 cd tools/adm && ../../.venv/Scripts/python hw02.py      # rewrites content/adm/hw02/tasks and drills
 ```
 
-Lessons (`theory.md`) are written by hand. The tests feed every part's `example` back into the checker
+MA1 tasks are generated and verified (F' = f numerically, definite integrals by quadrature) by
+`tools/ma/build.py` (same sympy requirement). Lessons (`theory.md`) are written by hand. The tests feed every part's `example` back into the checker
 (must be accepted) together with a wrong answer (must be rejected).
 
 ## PythonAnywhere

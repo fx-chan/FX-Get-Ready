@@ -1,0 +1,58 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "$y = \\frac{2x}{\\pi}$, $y = \\sin x$",
+   "kind": "number",
+   "answer": "pi^2/12",
+   "example": {
+    "value": "pi^2/12"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "$y = x + 1$, $y = 0$, $x = 0$, $x = 2$",
+   "kind": "number",
+   "answer": "26pi/3",
+   "example": {
+    "value": "26pi/3"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "$y = \\frac1x$, $y = 0$, $x = 1$, $x = 4$",
+   "kind": "number",
+   "answer": "3pi/4",
+   "example": {
+    "value": "3pi/4"
+   }
+  },
+  {
+   "id": "d",
+   "prompt": "$y = \\sqrt{x-1}$, $y = 0$, $x = 5$",
+   "kind": "number",
+   "answer": "8pi",
+   "example": {
+    "value": "8pi"
+   }
+  },
+  {
+   "id": "e",
+   "prompt": "$y = 6 - x^2$, $y = 2$",
+   "kind": "number",
+   "answer": "384pi/5",
+   "example": {
+    "value": "384pi/5"
+   }
+  },
+  {
+   "id": "f",
+   "prompt": "$y = e^{2x}$, $y = 1$, $x = 0$, $x = 1$",
+   "kind": "number",
+   "answer": "pi/4 (e^4 - 5)",
+   "example": {
+    "value": "pi/4 (e^4 - 5)"
+   }
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "**1. (8 b)** $\\displaystyle\\int \\frac{3x^2-x+4}{x^3+4x}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "ln|x| + ln(x^2+4) - 1/2 arctg(x/2)",
+   "domain": [
+    0.5,
+    3
+   ],
+   "example": {
+    "value": "ln|x| + ln(x^2+4) - 1/2 arctg(x/2) + C"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "**2. (6 b)** $\\displaystyle\\int \\ln\\left(x^2+1\\right)dx$",
+   "kind": "antiderivative",
+   "answer": "x ln(x^2+1) - 2x + 2arctg(x)",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "x ln(x^2+1) - 2x + 2arctg(x) + C"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "**3. (6 b)** $\\displaystyle\\int \\frac{\\sqrt[6]{x}}{x\\sqrt{1-\\sqrt[3]{x}}}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "6arcsin(x^(1/6))",
+   "domain": [
+    0.05,
+    0.9
+   ],
+   "example": {
+    "value": "6arcsin(x^(1/6)) + C"
+   }
+  }
+ ]
+}

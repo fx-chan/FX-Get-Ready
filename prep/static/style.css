@@ -373,3 +373,12 @@ body.wide .wrap { max-width: 1480px; }
 .ans-help ul { margin: 6px 0 0; padding-left: 18px; }
 .answer-widget.compact .ans-part { padding: 10px 12px; }
 .answer-page .workspace { min-width: 0; }
+
+/* ---------- worked solutions in lessons: <details class="solution" markdown="1"> ---------- */
+.prose details.solution { margin: 12px 0 18px; border: 1px solid var(--border); border-left: 4px solid var(--ok);
+  border-radius: var(--radius-sm); background: var(--surface-2); padding: 0 14px; }
+.prose details.solution > summary { cursor: pointer; padding: 9px 0; font-weight: 600; color: var(--ok); }
+.prose details.solution[open] { padding-bottom: 10px; }
+.prose details.solution .math[data-display="1"] { overflow-x: auto; overflow-y: hidden; }
+.prose .tip { margin: 14px 0; padding: 10px 14px; border-left: 4px solid var(--accent); background: var(--accent-soft);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }

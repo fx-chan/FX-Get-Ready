@@ -1,0 +1,22 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "$\\int_{-2}^{2} x^3\\cos x\\,dx$",
+   "kind": "number",
+   "answer": "0",
+   "example": {
+    "value": "0"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "$\\int_{-1}^{1} (x^2 + 1)\\,dx$",
+   "kind": "number",
+   "answer": "8/3",
+   "example": {
+    "value": "8/3"
+   }
+  }
+ ]
+}
