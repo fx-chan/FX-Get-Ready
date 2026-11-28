@@ -175,7 +175,8 @@ def _exam_page(subj, blk, tsk, key):
 
 
 def exam_result(tsk, attempt):
-    """Points per problem (each problem has the same weight; part ids start with the problem number)."""
+    """Points per problem: exam_points from metadata.json, else 100 split evenly.
+    Part ids start with the problem number; a problem's points are split evenly between its parts."""
     results = json.loads(attempt["results"])
     answers = json.loads(attempt["answers"])
     problems = {}
@@ -183,12 +184,16 @@ def exam_result(tsk, attempt):
         status = results.get(part["id"], {}).get("status", mathcheck.WRONG)
         given = answers.get(part["id"]) or {}
         problems.setdefault(part["id"][0], []).append(dict(part, status=status, given=given))
-    weight = 100 / len(problems)
     rows = []
     for name, parts in problems.items():
         ok = sum(p["status"] == mathcheck.OK for p in parts)
-        rows.append({"name": name, "parts": parts, "ok": ok, "total": len(parts), "points": weight * ok / len(parts)})
-    return {"problems": rows, "points": round(sum(r["points"] for r in rows)), "late": bool(attempt["late"]),
+        weight = tsk.exam_points.get(name, 100 / len(problems))
+        rows.append({"name": name, "parts": parts, "ok": ok, "total": len(parts), "max": weight,
+                     "points": weight * ok / len(parts)})
+    total = sum(r["max"] for r in rows)
+    points = sum(r["points"] for r in rows)
+    return {"problems": rows, "points": round(points, 1) if total < 100 else round(points), "max": round(total),
+            "late": bool(attempt["late"]),
             "minutes": round((attempt["finished_at"] - attempt["started_at"]) / 60)}
 
 

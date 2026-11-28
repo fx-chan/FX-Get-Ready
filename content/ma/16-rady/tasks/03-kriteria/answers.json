@@ -23,8 +23,8 @@
    "prompt": "$\\sum\\limits_{n=2}^\\infty \\left(\\frac{1}{\\ln n}\\right)^n$",
    "kind": "choice",
    "options": [
-    "konverguje / сходится",
-    "diverguje / расходится"
+    "konverguje",
+    "diverguje"
    ],
    "answer": 0,
    "example": {
@@ -36,8 +36,8 @@
    "prompt": "$\\sum\\limits_{n=1}^\\infty \\left(1 + \\frac1n\\right)^n$",
    "kind": "choice",
    "options": [
-    "konverguje / сходится",
-    "diverguje / расходится"
+    "konverguje",
+    "diverguje"
    ],
    "answer": 1,
    "example": {
@@ -49,8 +49,8 @@
    "prompt": "$\\sum\\limits_{n=1}^\\infty \\frac{(-1)^{n+1}}{n}$",
    "kind": "choice",
    "options": [
-    "konverguje / сходится",
-    "diverguje / расходится"
+    "konverguje",
+    "diverguje"
    ],
    "answer": 0,
    "example": {
@@ -62,8 +62,8 @@
    "prompt": "$\\sum\\limits_{n=1}^\\infty \\frac{n+1}{n^2+1}$",
    "kind": "choice",
    "options": [
-    "konverguje / сходится",
-    "diverguje / расходится"
+    "konverguje",
+    "diverguje"
    ],
    "answer": 1,
    "example": {
@@ -75,8 +75,8 @@
    "prompt": "$\\sum\\limits_{n=2}^\\infty \\frac{1}{n\\ln n}$",
    "kind": "choice",
    "options": [
-    "konverguje / сходится",
-    "diverguje / расходится"
+    "konverguje",
+    "diverguje"
    ],
    "answer": 1,
    "example": {
@@ -88,8 +88,8 @@
    "prompt": "$\\sum\\limits_{n=2}^\\infty \\frac{1}{n\\ln^2 n}$",
    "kind": "choice",
    "options": [
-    "konverguje / сходится",
-    "diverguje / расходится"
+    "konverguje",
+    "diverguje"
    ],
    "answer": 0,
    "example": {
@@ -101,8 +101,8 @@
    "prompt": "$\\sum\\limits_{n=1}^\\infty \\frac{\\sqrt n}{n^2+1}$",
    "kind": "choice",
    "options": [
-    "konverguje / сходится",
-    "diverguje / расходится"
+    "konverguje",
+    "diverguje"
    ],
    "answer": 0,
    "example": {
@@ -114,8 +114,8 @@
    "prompt": "$\\sum\\limits_{n=2}^\\infty \\frac{4n+3}{n^2-1}$",
    "kind": "choice",
    "options": [
-    "konverguje / сходится",
-    "diverguje / расходится"
+    "konverguje",
+    "diverguje"
    ],
    "answer": 1,
    "example": {

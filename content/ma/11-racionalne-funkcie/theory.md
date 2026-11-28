@@ -1,4 +1,4 @@
-## Prečo racionálne funkcie / Почему рациональные функции
+## Prečo racionálne funkcie
 
 Racionálna funkcia je podiel dvoch polynómov
 $$R(x) = \frac{P(x)}{Q(x)}, \qquad P, Q \in \mathbb{R}[x],\ Q \ne 0.$$
@@ -7,8 +7,8 @@ z polynómov, logaritmov a funkcie $\operatorname{arctg}$. Hlavná myšlienka: z
 jednoduchých zlomkov, ktoré už vieme integrovať.
 
 <div class="tip" markdown="1">
-**RU:** алгоритм из 4 шагов: **деление → разложение знаменателя → простейшие дроби → интегрирование**.
-Это ровно первая задача písomky (8 баллов) — её нужно уметь решать «на автомате».
+**Postup v 4 krokoch:** **delenie → rozklad menovateľa → parciálne zlomky → integrovanie**.
+Presne to je prvá úloha písomky (8 bodov) — treba ju vedieť riešiť „automaticky".
 </div>
 
 **Algoritmus:**
@@ -20,7 +20,7 @@ jednoduchých zlomkov, ktoré už vieme integrovať.
 3. *Rýdzo* racionálnu časť $\frac TQ$ **rozložíme na parciálne zlomky**.
 4. Každý zlomok **integrujeme** základným vzorcom.
 
-## Krok 1: delenie polynómov / Деление многочленов
+## Krok 1: delenie polynómov
 
 $$\int\frac{x^3+2x^2+3}{x^2+1}\,dx.$$
 Stupeň čitateľa 3 je väčší ako 2, preto delíme: $x^3 + 2x^2 + 3 = (x+2)(x^2+1) + (-x+1)$, teda
@@ -31,7 +31,7 @@ $$\int\frac{x^3+2x^2+3}{x^2+1}\,dx = \frac{x^2}{2} + 2x - \frac12\ln(x^2+1) + \o
 > zvyšku neklesne pod stupeň deliteľa. Kontrola: $S\cdot Q + T$ musí dať $P$.
 
 <details class="solution" markdown="1">
-<summary>Ukážka delenia „pod sebou" (skupina B z písomky) / Деление столбиком</summary>
+<summary>Ukážka delenia „pod sebou" (skupina B z písomky)</summary>
 
 $(x^3 - 2x^2 - 5x) : (x^2 - 2x - 8)$:
 
@@ -42,7 +42,7 @@ Teda $\dfrac{x^3-2x^2-5x}{x^2-2x-8} = x + \dfrac{3x}{x^2-2x-8}$.
 
 </details>
 
-## Krok 2: rozklad menovateľa / Разложение знаменателя
+## Krok 2: rozklad menovateľa
 
 Každý reálny polynóm sa dá rozložiť na súčin lineárnych faktorov $(x-a)^m$ a ireducibilných kvadratických
 $(x^2+px+q)^n$. Napríklad $x^5 - 2x^4 + 5x^3 - 8x^2 + 4x = x(x-1)^2(x^2+4)$.
@@ -63,7 +63,7 @@ Ako sa rozloží $x^3 - 2x^2 + x$?
 > $x^3 - 2x^2 + x = x(x^2 - 2x + 1) = x(x-1)^2$ — opakovaný faktor (skupina D písomky).
 :::
 
-## Krok 3: parciálne zlomky / Простейшие дроби
+## Krok 3: parciálne zlomky
 
 Každému faktoru menovateľa priradíme **všetky** potrebné členy:
 
@@ -82,7 +82,7 @@ Príklad tvaru: $\dfrac{2x^4+1}{x(x-2)^3(x^2+1)^2} = \dfrac Ax + \dfrac{B}{x-2} 
 
 ::: drill d11-tvar-rozkladu
 
-### Ako nájsť koeficienty / Как найти коэффициенты
+### Ako nájsť koeficienty
 
 Rozklad vynásobíme spoločným menovateľom — dostaneme **polynomiálnu identitu**, ktorá platí pre všetky $x$. Potom:
 
@@ -99,7 +99,7 @@ $x = 1$: $6 = 3A$, $A = 2$. $\;x = -2$: $-9 = -3B$, $B = 3$. Porovnaním: $A + B
 $3x + 5 = A(x-1)^2 + Bx(x-1) + Cx$. $\;x = 0$: $A = 5$; $\;x = 1$: $C = 8$; pri $x^2$: $0 = A + B$, $B = -5$.
 $$\int\frac{3x+5}{x(x-1)^2}\,dx = 5\ln|x| - 5\ln|x-1| - \frac{8}{x-1} + C.$$
 
-## Krok 4: integrácia elementárnych zlomkov / Интегрирование простейших дробей
+## Krok 4: integrácia elementárnych zlomkov
 
 **Typ I:** $\displaystyle\int\frac{A}{x-a}\,dx = A\ln|x-a| + C$. Pozor na koeficient pri $x$:
 $\displaystyle\int\frac{3}{2-5x}dx = -\frac35\ln|2-5x| + C$ (derivácia $2 - 5x$ je $-5$).
@@ -120,7 +120,7 @@ $$\int\frac{dx}{(x+\frac p2)^2 + w^2} = \frac1w\operatorname{arctg}\frac{x + \fr
 ::: drill d11-doplnenie
 
 <details class="solution" markdown="1">
-<summary>Riešený príklad: $\int\frac{3x-1}{x^2+4x+10}\,dx$ / Разбор</summary>
+<summary>Riešený príklad: $\int\frac{3x-1}{x^2+4x+10}\,dx$</summary>
 
 Derivácia menovateľa je $2x + 4$ a $3x - 1 = \frac32(2x+4) - 7$. Preto
 $$\int\frac{3x-1}{x^2+4x+10}dx = \frac32\int\frac{2x+4}{x^2+4x+10}dx - 7\int\frac{dx}{(x+2)^2+6}.$$
@@ -137,7 +137,7 @@ Koľko je $\int\frac{dx}{x^2+4}$?
 > $\int\frac{dx}{a^2+x^2} = \frac1a\operatorname{arctg}\frac xa$, tu $a = 2$. Na faktor $\frac1a$ sa na písomkách zabúda najčastejšie.
 :::
 
-## Kompletný príklad / Полный пример
+## Kompletný príklad
 
 <details class="solution" markdown="1">
 <summary>$\int\frac{4x^3-14x^2+28x-7}{(x-2)^2(x^2-2x+5)}\,dx$ — všetky typy naraz</summary>
@@ -164,16 +164,16 @@ $$\int = \frac{x^3}{3} + \frac{x^2}{2} + 2x + 5\ln|x| - 3\ln|x+1| + C.$$
 
 </details>
 
-## Substitúcia vedúca na racionálnu funkciu / Замена, приводящая к рациональной функции
+## Substitúcia vedúca na racionálnu funkciu
 
 Racionálny integrál často vznikne až po substitúcii (cvičenie 9–10, i):
 $$\int\frac{\cos x}{\sin^2 x + 5\sin x - 6}\,dx \overset{t = \sin x}{=} \int\frac{dt}{t^2+5t-6} = \int\frac{dt}{(t-1)(t+6)} = \frac17\ln\left|\frac{t-1}{t+6}\right| + C
 = \frac17\ln\left|\frac{\sin x - 1}{\sin x + 6}\right| + C.$$
 
 <div class="tip" markdown="1">
-**RU — чек-лист задачи 1 písomky:**
-1) степень числителя ≥ степени знаменателя? → делить; 2) разложить знаменатель (вынести $x$, дискриминант, подбор корней);
-3) записать вид разложения (кратные множители — все степени, над квадратичным — $Bx+C$);
-4) коэффициенты: подставить корни, остальное сравнением; 5) проинтегрировать: $\ln|x-a|$, $-\frac{A}{(m-1)(x-a)^{m-1}}$,
-$\ln$ + $\operatorname{arctg}$; 6) проверка: при $x\to$ большом знаки и коэффициенты сходятся? продифференцировать.
+**Kontrolný zoznam pre úlohu 1 písomky:**
+1) stupeň čitateľa ≥ stupeň menovateľa? → deliť; 2) rozložiť menovateľ (vybrať $x$, diskriminant, hádanie koreňov);
+3) zapísať tvar rozkladu (násobné faktory — všetky mocniny, nad kvadratickým faktorom — $Bx+C$);
+4) koeficienty: dosadiť korene, zvyšok porovnaním; 5) integrovať: $\ln|x-a|$, $-\frac{A}{(m-1)(x-a)^{m-1}}$,
+$\ln$ + $\operatorname{arctg}$; 6) skúška: sedia znamienka a koeficienty pre veľké $x$? zderivovať.
 </div>

@@ -1,4 +1,4 @@
-## Postupnosť ako funkcia / Последовательность как функция
+## Postupnosť ako funkcia
 
 **Číselná postupnosť** je funkcia $a: \mathbb{N} \to \mathbb{R}$, $n \mapsto a_n$. Zapisujeme $\{a_n\}_{n=1}^\infty$
 alebo $(a_1, a_2, a_3, \dots)$. Definičným oborom sú prirodzené čísla — graf postupnosti sú izolované body.
@@ -9,7 +9,7 @@ alebo $(a_1, a_2, a_3, \dots)$. Definičným oborom sú prirodzené čísla — 
 
 ::: drill d15-cleny
 
-## Ohraničenosť a monotónnosť / Ограниченность и монотонность
+## Ohraničenosť a monotónnosť
 
 Postupnosť $\{a_n\}$ je
 
@@ -37,7 +37,7 @@ $$a_n = \frac{2^n}{n!}: \quad \frac{a_{n+1}}{a_n} = \frac{2^{n+1}}{(n+1)!}\cdot\
 
 ::: drill d15-vlastnosti
 
-## Aritmetická a geometrická postupnosť / Арифметическая и геометрическая прогрессии
+## Aritmetická a geometrická postupnosť
 
 | | aritmetická | geometrická |
 |---|---|---|
@@ -50,7 +50,7 @@ Geometrický: $s_n - qs_n = a_1 - a_1q^n$.
 
 **Zložené úročenie** je geometrická postupnosť: vklad 1000 € pri 4 % ročne má po 10 rokoch hodnotu $1000\cdot1{,}04^{10} \approx 1480{,}24$ €.
 
-## Limita postupnosti / Предел последовательности
+## Limita postupnosti
 
 **Definícia.** Postupnosť $\{a_n\}$ **konverguje** k $L \in \mathbb{R}$ ($\lim a_n = L$, $a_n \to L$), ak
 $$\forall\varepsilon > 0\ \exists N \in \mathbb{N}\ \forall n \ge N:\ |a_n - L| < \varepsilon.$$
@@ -58,8 +58,8 @@ Slovami: nech je pás $(L - \varepsilon, L + \varepsilon)$ akokoľvek úzky, od 
 Postupnosť, ktorá nekonverguje, **diverguje** (napr. k $\pm\infty$, alebo osciluje ako $(-1)^n$).
 
 <div class="tip" markdown="1">
-**RU:** «для любого ε найдётся номер N, начиная с которого все члены попадают в ε-окрестность L».
-Чем меньше ε, тем больше обычно N.
+**Slovami:** „ku každému ε existuje index N, od ktorého všetky členy ležia v ε-okolí L".
+Čím menšie ε, tým väčšie býva N.
 </div>
 
 <details class="solution" markdown="1">
@@ -90,7 +90,7 @@ Postupnosť je rastúca a ohraničená, teda konverguje. Limita spĺňa $L = \sq
 
 </details>
 
-## Výpočet limít — techniky / Техники вычисления пределов
+## Výpočet limít — techniky
 
 | typ | technika | príklad |
 |---|---|---|
@@ -114,6 +114,6 @@ Ktoré tvrdenie je pravdivé?
 :::
 
 <div class="tip" markdown="1">
-**RU:** последовательности нужны для рядов (урок 16): сумма ряда — это предел последовательности частичных сумм,
-а признаки сходимости опираются на пределы $\frac{a_{n+1}}{a_n}$ и $\sqrt[n]{a_n}$.
+**Prečo postupnosti:** potrebujeme ich pre rady (lekcia 16) — súčet radu je limita postupnosti čiastočných súčtov
+a kritériá konvergencie stoja na limitách $\frac{a_{n+1}}{a_n}$ a $\sqrt[n]{a_n}$.
 </div>

@@ -1,14 +1,14 @@
-## Základná otázka / Главный вопрос
+## Základná otázka
 
 Derivovanie odpovedá na otázku „ako rýchlo sa funkcia mení". Integrovanie ide **opačným smerom**:
 *akú funkciu treba derivovať, aby sme dostali zadanú funkciu $f$?*
 
 <div class="tip" markdown="1">
-**RU:** интегрирование — обратная операция к дифференцированию. Ищем функцию $F$, у которой $F' = f$.
-Любой результат **всегда** можно проверить производной — это главный инструмент на písomke.
+**Zhrnutie:** integrovanie je opačná operácia k derivovaniu. Hľadáme funkciu $F$, pre ktorú $F' = f$.
+Každý výsledok sa dá **vždy** overiť derivovaním — to je hlavný nástroj na písomke.
 </div>
 
-## Primitívna funkcia a neurčitý integrál / Первообразная и неопределённый интеграл
+## Primitívna funkcia a neurčitý integrál
 
 **Definícia.** Funkcia $F$ je *primitívna funkcia* k funkcii $f$ na intervale $I$, ak
 $$F'(x) = f(x) \quad \text{pre každé } x \in I.$$
@@ -22,7 +22,7 @@ $$\int f(x)\,dx = F(x) + C, \qquad C \in \mathbb{R}.$$
 $\int$ je znak integrálu, $f(x)$ *integrand*, $dx$ určuje *integračnú premennú*. Geometricky: každé $C$ posunie graf
 zvislo, ale smernice dotyčníc (teda derivácia) zostanú rovnaké.
 
-### Prečo záleží na intervale / Почему важен интервал
+### Prečo záleží na intervale
 
 $f(x) = \frac1x$ je definovaná na $(-\infty, 0) \cup (0, \infty)$ — na **dvoch** intervaloch. Na každom platí
 $$\int \frac{dx}{x} = \ln|x| + C.$$
@@ -34,7 +34,7 @@ konštanta iná ($\ln|x| + C_1$ pre $x<0$, $\ln|x| + C_2$ pre $x > 0$) — preto
 > **Kontrola integrálu je vždy derivácia výsledku.** Niekedy je jednoduchšie výsledok uhádnuť a overiť než odvodiť:
 > $\left(\ln\left(x + \sqrt{1+x^2}\right)\right)' = \frac{1 + \frac{x}{\sqrt{1+x^2}}}{x + \sqrt{1+x^2}} = \frac{1}{\sqrt{1+x^2}}$.
 
-## Linearita a tabuľka základných integrálov / Линейность и таблица
+## Linearita a tabuľka základných integrálov
 
 **Linearita:** pre konštanty $a, b$
 $$\int \big(af(x) \pm bg(x)\big)dx = a\int f(x)\,dx \pm b\int g(x)\,dx.$$
@@ -62,8 +62,8 @@ Konštantu teda vyberieme pred integrál a súčet integrujeme po členoch. **Po
 | $\dfrac{1}{a^2-x^2}$ | $\dfrac{1}{2a}\ln\left\lvert\dfrac{a+x}{a-x}\right\rvert$ | z parciálnych zlomkov |
 
 <div class="tip" markdown="1">
-**RU:** таблицу нужно знать наизусть. Особенно $\int\frac{f'}{f} = \ln|f|$, $\int\frac{dx}{a^2+x^2} = \frac1a\operatorname{arctg}\frac xa$,
-$\int\frac{dx}{\sqrt{a^2-x^2}} = \arcsin\frac xa$ — они встречаются в каждой задаче písomky.
+**Naučte sa naspamäť:** najmä $\int\frac{f'}{f} = \ln|f|$, $\int\frac{dx}{a^2+x^2} = \frac1a\operatorname{arctg}\frac xa$
+a $\int\frac{dx}{\sqrt{a^2-x^2}} = \arcsin\frac xa$ — objavujú sa v každej úlohe písomky.
 </div>
 
 ::: drill d10-mocniny
@@ -82,7 +82,7 @@ Koľko je $\int \frac{dx}{x^3}$?
 > $x^{-3}$: $\alpha = -3 \ne -1$, teda $\frac{x^{-2}}{-2}$. Logaritmus je len pre $\alpha = -1$.
 :::
 
-## Substitučná metóda / Метод замены переменной
+## Substitučná metóda
 
 Vychádza z **reťazového pravidla**: $\big(F(\varphi(x))\big)' = F'(\varphi(x))\,\varphi'(x)$. Ak $F' = f$, potom
 $$\int f(\varphi(x))\,\varphi'(x)\,dx = F(\varphi(x)) + C.$$
@@ -114,7 +114,7 @@ $$\int\frac{dx}{3x+7} \;\overset{t = 3x+7,\ dt = 3dx}{=}\; \frac13\int\frac{dt}{
 - $\int\frac{dx}{4+x^2} = \frac14\int\frac{dx}{1+(x/2)^2}$, $t = \frac x2$, $dx = 2dt$ → $\frac12\operatorname{arctg}\frac x2 + C$.
 
 <details class="solution" markdown="1">
-<summary>Riešený príklad: $\int \frac{\sin(\ln x)}{x}\,dx$ / Разбор</summary>
+<summary>Riešený príklad: $\int \frac{\sin(\ln x)}{x}\,dx$</summary>
 
 Vnútorná funkcia je $\ln x$ a jej derivácia $\frac1x$ stojí v integrande. Položíme $t = \ln x$, $dt = \frac{dx}{x}$:
 $$\int\frac{\sin(\ln x)}{x}\,dx = \int\sin t\,dt = -\cos t + C = -\cos(\ln x) + C.$$
@@ -130,7 +130,7 @@ Ktorá substitúcia vyrieši $\int x e^{1-x^2}\,dx$?
 > $dt = -2x\,dx$, teda $x\,dx = -\frac{dt}{2}$ a integrál je $-\frac12\int e^t dt = -\frac12 e^{1-x^2} + C$.
 :::
 
-## Metóda per partes / Интегрирование по частям
+## Metóda per partes
 
 Zo vzorca pre deriváciu súčinu $(uv)' = u'v + uv'$ integrovaním a úpravou dostaneme
 $$\int u\,v'\,dx = u\,v - \int u'\,v\,dx.$$
@@ -158,7 +158,7 @@ Posledný integrál je typ $\frac{f'}{f}$ (substitúcia $t = 1 + x^2$).
 Pri polynóme stupňa $n$ treba najviac $n$ krokov.
 
 <details class="solution" markdown="1">
-<summary>„Cyklické" per partes: $I = \int e^x\cos x\,dx$ / Циклическое интегрирование</summary>
+<summary>„Cyklické" per partes: $I = \int e^x\cos x\,dx$</summary>
 
 Prvé per partes ($u = \cos x$, $v' = e^x$): $I = e^x\cos x + \int e^x\sin x\,dx$.
 
@@ -180,7 +180,7 @@ Ako zvolíte $u$ a $v'$ v $\int x^3\ln x\,dx$?
 > Výsledok $\frac{x^4}{4}\ln x - \frac{x^4}{16} + C$.
 :::
 
-## Zaujímavosti a typické chyby / Типичные ошибки
+## Zaujímavosti a typické chyby
 
 Nie každá elementárna funkcia má **elementárnu** primitívnu funkciu: $\int e^{-x^2}dx$, $\int\frac{\sin x}{x}dx$,
 $\int\frac{dx}{\ln x}$ existujú, ale nedajú sa zapísať pomocou bežných funkcií. Neúspech teda nemusí byť vaša chyba —
@@ -196,7 +196,7 @@ na písomke však takéto integrály nebudú.
 | chýba absolútna hodnota v $\ln$ | vznikol logaritmus z $\int\frac{f'}{f}$? |
 
 <div class="tip" markdown="1">
-**RU — алгоритм:** 1) упростить (раскрыть скобки, поделить, тождество); 2) табличный интеграл? 3) есть «внутренняя
-функция и её производная» → замена; 4) произведение многочлена на $e^x$/$\sin$/$\cos$ или $\ln$/$\operatorname{arctg}$/$\arcsin$ →
-по частям; 5) проверить производной.
+**Postup:** 1) zjednodušiť (roznásobiť, vydeliť, použiť identitu); 2) je to tabuľkový integrál? 3) je tam „vnútorná
+funkcia a jej derivácia" → substitúcia; 4) súčin polynómu s $e^x$/$\sin$/$\cos$ alebo $\ln$/$\operatorname{arctg}$/$\arcsin$ →
+per partes; 5) skúška derivovaním.
 </div>
