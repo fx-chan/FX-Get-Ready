@@ -1,0 +1,35 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "$A$",
+   "kind": "number",
+   "answer": "2",
+   "example": {
+    "value": "2"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "$B$",
+   "kind": "number",
+   "answer": "3",
+   "example": {
+    "value": "3"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "$\\displaystyle\\int \\frac{5x+1}{(x-1)(x+2)}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "2ln|x-1| + 3ln|x+2|",
+   "domain": [
+    1.5,
+    4
+   ],
+   "example": {
+    "value": "2ln|x-1| + 3ln|x+2| + C"
+   }
+  }
+ ]
+}

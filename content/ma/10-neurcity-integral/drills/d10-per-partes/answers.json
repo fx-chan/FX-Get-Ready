@@ -1,0 +1,30 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "$\\displaystyle\\int x e^x\\,dx$",
+   "kind": "antiderivative",
+   "answer": "(x-1)e^x",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "(x-1)e^x + C"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "$\\displaystyle\\int \\ln x\\,dx$",
+   "kind": "antiderivative",
+   "answer": "x ln(x) - x",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "x ln(x) - x + C"
+   }
+  }
+ ]
+}

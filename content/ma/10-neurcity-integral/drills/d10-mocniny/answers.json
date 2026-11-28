@@ -1,0 +1,43 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "$\\displaystyle\\int x^5\\,dx$",
+   "kind": "antiderivative",
+   "answer": "x^6/6",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "x^6/6 + C"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "$\\displaystyle\\int \\frac{1}{x^3}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "-1/(2x^2)",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "-1/(2x^2) + C"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "$\\displaystyle\\int \\sqrt{x}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "2/3 x^(3/2)",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "2/3 x^(3/2) + C"
+   }
+  }
+ ]
+}

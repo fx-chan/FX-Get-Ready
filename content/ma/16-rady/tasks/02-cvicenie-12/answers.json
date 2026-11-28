@@ -1,0 +1,160 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "$\\sum\\limits_{n=1}^\\infty \\frac{n^n}{2^{3+2n}}$",
+   "kind": "choice",
+   "options": [
+    "konverguje / сходится",
+    "diverguje / расходится"
+   ],
+   "answer": 1,
+   "example": {
+    "value": "1"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "$\\sum\\limits_{n=1}^\\infty \\frac{1}{2^n+1}$",
+   "kind": "choice",
+   "options": [
+    "konverguje / сходится",
+    "diverguje / расходится"
+   ],
+   "answer": 0,
+   "example": {
+    "value": "0"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "$\\sum\\limits_{n=2}^\\infty \\frac{3}{n-1}$",
+   "kind": "choice",
+   "options": [
+    "konverguje / сходится",
+    "diverguje / расходится"
+   ],
+   "answer": 1,
+   "example": {
+    "value": "1"
+   }
+  },
+  {
+   "id": "d",
+   "prompt": "$\\sum\\limits_{n=3}^\\infty \\frac{3}{n(\\ln n)^{3/2}}$",
+   "kind": "choice",
+   "options": [
+    "konverguje / сходится",
+    "diverguje / расходится"
+   ],
+   "answer": 0,
+   "example": {
+    "value": "0"
+   }
+  },
+  {
+   "id": "e",
+   "prompt": "$\\sum\\limits_{n=1}^\\infty \\frac{(n+1)^n}{(n+1)!}$",
+   "kind": "choice",
+   "options": [
+    "konverguje / сходится",
+    "diverguje / расходится"
+   ],
+   "answer": 1,
+   "example": {
+    "value": "1"
+   }
+  },
+  {
+   "id": "f",
+   "prompt": "$\\sum\\limits_{n=1}^\\infty \\left(\\frac{n+1}{2n^2+1}\\right)^n$",
+   "kind": "choice",
+   "options": [
+    "konverguje / сходится",
+    "diverguje / расходится"
+   ],
+   "answer": 0,
+   "example": {
+    "value": "0"
+   }
+  },
+  {
+   "id": "g",
+   "prompt": "$\\sum\\limits_{n=1}^\\infty \\frac{\\ln n}{n}$",
+   "kind": "choice",
+   "options": [
+    "konverguje / сходится",
+    "diverguje / расходится"
+   ],
+   "answer": 1,
+   "example": {
+    "value": "1"
+   }
+  },
+  {
+   "id": "h",
+   "prompt": "$\\sum\\limits_{n=1}^\\infty n\\left(\\frac12\\right)^n$",
+   "kind": "choice",
+   "options": [
+    "konverguje / сходится",
+    "diverguje / расходится"
+   ],
+   "answer": 0,
+   "example": {
+    "value": "0"
+   }
+  },
+  {
+   "id": "i",
+   "prompt": "$\\sum\\limits_{n=1}^\\infty \\frac{n^2}{3^n}$",
+   "kind": "choice",
+   "options": [
+    "konverguje / сходится",
+    "diverguje / расходится"
+   ],
+   "answer": 0,
+   "example": {
+    "value": "0"
+   }
+  },
+  {
+   "id": "j",
+   "prompt": "$\\sum\\limits_{n=1}^\\infty \\frac{n!}{3^n}$",
+   "kind": "choice",
+   "options": [
+    "konverguje / сходится",
+    "diverguje / расходится"
+   ],
+   "answer": 1,
+   "example": {
+    "value": "1"
+   }
+  },
+  {
+   "id": "k",
+   "prompt": "$\\sum\\limits_{n=1}^\\infty \\frac{3}{n^2+1}$",
+   "kind": "choice",
+   "options": [
+    "konverguje / сходится",
+    "diverguje / расходится"
+   ],
+   "answer": 0,
+   "example": {
+    "value": "0"
+   }
+  },
+  {
+   "id": "l",
+   "prompt": "$\\sum\\limits_{n=1}^\\infty \\frac{6n}{(n^2+4)^{3/2}}$",
+   "kind": "choice",
+   "options": [
+    "konverguje / сходится",
+    "diverguje / расходится"
+   ],
+   "answer": 0,
+   "example": {
+    "value": "0"
+   }
+  }
+ ]
+}

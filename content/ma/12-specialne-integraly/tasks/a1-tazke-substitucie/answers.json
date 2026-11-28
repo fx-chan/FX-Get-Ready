@@ -1,0 +1,44 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "$\\displaystyle\\int \\frac{1}{x^2}\\sqrt{\\frac{2x+1}{x+1}}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "-(x+1)/x sqrt((2x+1)/(x+1)) + 1/2 ln((sqrt((2x+1)/(x+1)) - 1)/(sqrt((2x+1)/(x+1)) + 1))",
+   "domain": [
+    0.5,
+    3
+   ],
+   "example": {
+    "value": "-(x+1)/x sqrt((2x+1)/(x+1)) + 1/2 ln((sqrt((2x+1)/(x+1)) - 1)/(sqrt((2x+1)/(x+1)) + 1)) + C"
+   },
+   "hint": "$t = \\sqrt{\\frac{2x+1}{x+1}}$, výsledok $-\\frac{t}{t^2-1} + \\frac12\\ln\\left|\\frac{t-1}{t+1}\\right|$"
+  },
+  {
+   "id": "b",
+   "prompt": "$\\displaystyle\\int \\frac{1-\\sqrt[6]{x+1}}{x+1+\\sqrt[3]{(x+1)^4}}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "6ln((x+1)^(1/6)) - 3ln(1 + (x+1)^(1/3)) - 6arctg((x+1)^(1/6))",
+   "domain": [
+    0,
+    3
+   ],
+   "example": {
+    "value": "6ln((x+1)^(1/6)) - 3ln(1 + (x+1)^(1/3)) - 6arctg((x+1)^(1/6)) + C"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "$\\displaystyle\\int \\frac{1}{x^2}\\cdot\\frac{1}{\\sqrt{1+x^2}}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "-sqrt(1+x^2)/x",
+   "domain": [
+    0.5,
+    3
+   ],
+   "example": {
+    "value": "-sqrt(1+x^2)/x + C"
+   }
+  }
+ ]
+}

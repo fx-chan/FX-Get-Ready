@@ -1,0 +1,28 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "Ktorá funkcia je primitívna k $f(x) = \\dfrac{1}{\\sqrt{1+x^2}}$?",
+   "kind": "choice",
+   "options": [
+    "$\\ln\\left(x + \\sqrt{1+x^2}\\right)$",
+    "$\\arcsin x$",
+    "$\\dfrac{2}{3}(1+x^2)^{3/2}$",
+    "$\\operatorname{arctg} x$"
+   ],
+   "answer": 0,
+   "example": {
+    "value": "0"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "$F'(x) = 2x$ a $F(0) = 3$. Koľko je $F(2)$?",
+   "kind": "number",
+   "answer": "7",
+   "example": {
+    "value": "7"
+   }
+  }
+ ]
+}

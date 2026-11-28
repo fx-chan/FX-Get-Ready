@@ -1,0 +1,32 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "$a_n = \\frac{n}{n+1}$ je",
+   "kind": "choice",
+   "options": [
+    "rastúca a ohraničená",
+    "klesajúca a ohraničená",
+    "rastúca a neohraničená"
+   ],
+   "answer": 0,
+   "example": {
+    "value": "0"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "$a_n = \\frac{(-1)^n}{n}$ je",
+   "kind": "choice",
+   "options": [
+    "ohraničená, nie monotónna",
+    "klesajúca",
+    "neohraničená"
+   ],
+   "answer": 0,
+   "example": {
+    "value": "0"
+   }
+  }
+ ]
+}

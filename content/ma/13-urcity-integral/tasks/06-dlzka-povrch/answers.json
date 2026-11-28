@@ -1,0 +1,67 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "Dĺžka: $y = \\sqrt{1-x^2} + \\arcsin x$, $x \\in [-1, 1]$",
+   "kind": "number",
+   "answer": "4",
+   "example": {
+    "value": "4"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "Dĺžka: $y = 1 + 6x^{3/2}$, $x \\in [0, 1]$",
+   "kind": "number",
+   "answer": "2/243 (82^(3/2) - 1)",
+   "example": {
+    "value": "2/243 (82^(3/2) - 1)"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "Dĺžka: $y = 1 - \\ln(\\cos x)$, $x \\in \\left[0, \\frac\\pi4\\right]$",
+   "kind": "number",
+   "answer": "ln(1 + sqrt(2))",
+   "example": {
+    "value": "ln(1 + sqrt(2))"
+   }
+  },
+  {
+   "id": "d",
+   "prompt": "Povrch: $y = \\sqrt{9-x^2}$, $x \\in [0, 2]$",
+   "kind": "number",
+   "answer": "12pi",
+   "example": {
+    "value": "12pi"
+   }
+  },
+  {
+   "id": "e",
+   "prompt": "Povrch: $y = \\sqrt{x-1}$, $x \\in [1, 2]$",
+   "kind": "number",
+   "answer": "pi/6 (5sqrt(5) - 1)",
+   "example": {
+    "value": "pi/6 (5sqrt(5) - 1)"
+   }
+  },
+  {
+   "id": "f",
+   "prompt": "Povrch: $y = x^3$, $x \\in [0, 2]$",
+   "kind": "number",
+   "answer": "pi/27 (145^(3/2) - 1)",
+   "example": {
+    "value": "pi/27 (145^(3/2) - 1)"
+   }
+  },
+  {
+   "id": "g",
+   "prompt": "Povrch: $y = \\sqrt{4-x^2}$, $x \\in [-1, 1]$",
+   "kind": "number",
+   "answer": "8pi",
+   "example": {
+    "value": "8pi"
+   }
+  }
+ ]
+}

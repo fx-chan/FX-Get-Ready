@@ -1,0 +1,49 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "$a_1 = 3$, $d = 4$: $a_{20}$",
+   "kind": "number",
+   "answer": "79",
+   "example": {
+    "value": "79"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "$a_1 = 3$, $d = 4$: $s_{20}$",
+   "kind": "number",
+   "answer": "820",
+   "example": {
+    "value": "820"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "$a_1 = 2$, $q = 3$: $a_6$",
+   "kind": "number",
+   "answer": "486",
+   "example": {
+    "value": "486"
+   }
+  },
+  {
+   "id": "d",
+   "prompt": "$a_1 = 2$, $q = 3$: $s_6$",
+   "kind": "number",
+   "answer": "728",
+   "example": {
+    "value": "728"
+   }
+  },
+  {
+   "id": "e",
+   "prompt": "Vklad 1000 € pri úroku 4 % ročne: hodnota po 10 rokoch (stačí na 2 desatinné miesta)",
+   "kind": "number",
+   "answer": "1000*1.04^10",
+   "example": {
+    "value": "1480.24"
+   }
+  }
+ ]
+}

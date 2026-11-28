@@ -1,0 +1,22 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "$\\sum\\limits_{n=1}^\\infty \\left(\\frac23\\right)^n$",
+   "kind": "number",
+   "answer": "2",
+   "example": {
+    "value": "2"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "$0{,}\\overline{9} = \\sum\\limits_{n=1}^\\infty \\frac{9}{10^n}$",
+   "kind": "number",
+   "answer": "1",
+   "example": {
+    "value": "1"
+   }
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "**1. (8 b)** $\\displaystyle\\int \\frac{3x^2-5x+1}{x^3-2x^2+x}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "ln|x| + 2ln|x-1| + 1/(x-1)",
+   "domain": [
+    1.5,
+    4
+   ],
+   "example": {
+    "value": "ln|x| + 2ln|x-1| + 1/(x-1) + C"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "**2. (5 b)** $\\displaystyle\\int (2x+1)\\cos(3x)\\,dx$",
+   "kind": "antiderivative",
+   "answer": "(2x+1) sin(3x)/3 + 2cos(3x)/9",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "(2x+1) sin(3x)/3 + 2cos(3x)/9 + C"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "**3. (7 b)** $\\displaystyle\\int \\frac{\\sqrt[4]{x}}{x\\left(4+\\sqrt{x}\\right)}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "2arctg(x^(1/4)/2)",
+   "domain": [
+    0.3,
+    4
+   ],
+   "example": {
+    "value": "2arctg(x^(1/4)/2) + C"
+   }
+  }
+ ]
+}

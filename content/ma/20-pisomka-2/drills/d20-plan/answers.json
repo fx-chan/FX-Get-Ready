@@ -1,0 +1,60 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "$\\int \\frac{3x^2-x+4}{x^3+4x}\\,dx$",
+   "kind": "choice",
+   "options": [
+    "parciálne zlomky",
+    "per partes",
+    "substitúcia $t = x^3 + 4x$"
+   ],
+   "answer": 0,
+   "example": {
+    "value": "0"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "$\\int x\\operatorname{arctg} x\\,dx$",
+   "kind": "choice",
+   "options": [
+    "per partes, $u = \\operatorname{arctg} x$, $v' = x$",
+    "per partes, $u = x$, $v' = \\operatorname{arctg} x$",
+    "parciálne zlomky"
+   ],
+   "answer": 0,
+   "example": {
+    "value": "0"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "$\\int \\frac{\\sqrt[6]{x}}{x(1+\\sqrt[3]{x})}\\,dx$",
+   "kind": "choice",
+   "options": [
+    "$t = \\sqrt[6]{x}$",
+    "$t = \\sqrt[3]{x}$",
+    "per partes"
+   ],
+   "answer": 0,
+   "example": {
+    "value": "0"
+   }
+  },
+  {
+   "id": "d",
+   "prompt": "$\\int \\frac{\\arcsin^2 x - 2x}{\\sqrt{1-x^2}}\\,dx$",
+   "kind": "choice",
+   "options": [
+    "rozdeliť na dva integrály: $t = \\arcsin x$ a $t = 1 - x^2$",
+    "per partes",
+    "$x = \\operatorname{tg} t$"
+   ],
+   "answer": 0,
+   "example": {
+    "value": "0"
+   }
+  }
+ ]
+}

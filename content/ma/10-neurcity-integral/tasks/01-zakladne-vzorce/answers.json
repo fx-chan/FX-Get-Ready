@@ -1,0 +1,95 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "$\\displaystyle\\int (6x^5 - 2x^3 + 11x^2 + 3)\\,dx$",
+   "kind": "antiderivative",
+   "answer": "x^6 - x^4/2 + 11x^3/3 + 3x",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "x^6 - x^4/2 + 11x^3/3 + 3x + C"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "$\\displaystyle\\int (3\\sin x - 2\\cos x)\\,dx$",
+   "kind": "antiderivative",
+   "answer": "-3cos(x) - 2sin(x)",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "-3cos(x) - 2sin(x) + C"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "$\\displaystyle\\int \\frac{1}{9+x^2}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "1/3 arctg(x/3)",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "1/3 arctg(x/3) + C"
+   }
+  },
+  {
+   "id": "d",
+   "prompt": "$\\displaystyle\\int \\left(2^x - 3^{1-x}\\right)\\,dx$",
+   "kind": "antiderivative",
+   "answer": "2^x/ln(2) + 3^(1-x)/ln(3)",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "2^x/ln(2) + 3^(1-x)/ln(3) + C"
+   }
+  },
+  {
+   "id": "e",
+   "prompt": "$\\displaystyle\\int \\frac{1}{\\sqrt{25-x^2}}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "arcsin(x/5)",
+   "domain": [
+    -4,
+    4
+   ],
+   "example": {
+    "value": "arcsin(x/5) + C"
+   }
+  },
+  {
+   "id": "f",
+   "prompt": "$\\displaystyle\\int \\operatorname{tg}^2 x\\,dx$",
+   "kind": "antiderivative",
+   "answer": "tg(x) - x",
+   "domain": [
+    -1,
+    1
+   ],
+   "example": {
+    "value": "tg(x) - x + C"
+   }
+  },
+  {
+   "id": "g",
+   "prompt": "$\\displaystyle\\int \\frac{3x^2+4x+2}{5x}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "3x^2/10 + 4x/5 + 2/5 ln|x|",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "3x^2/10 + 4x/5 + 2/5 ln|x| + C"
+   }
+  }
+ ]
+}

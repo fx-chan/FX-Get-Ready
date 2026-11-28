@@ -1,0 +1,31 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "$a_n = \\frac{n}{n+1}$: $a_4$ =",
+   "kind": "number",
+   "answer": "4/5",
+   "example": {
+    "value": "4/5"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "$a_1 = 1$, $a_{n+1} = 2a_n + 1$: $a_5$ =",
+   "kind": "number",
+   "answer": "31",
+   "example": {
+    "value": "31"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "Fibonacci $F_1 = F_2 = 1$, $F_{n+2} = F_{n+1} + F_n$: $F_8$ =",
+   "kind": "number",
+   "answer": "21",
+   "example": {
+    "value": "21"
+   }
+  }
+ ]
+}

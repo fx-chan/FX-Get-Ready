@@ -1,0 +1,44 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "Vhodná substitúcia pre $\\int \\sin^3 x\\cos^2 x\\,dx$:",
+   "kind": "choice",
+   "options": [
+    "$t = \\cos x$",
+    "$t = \\sin x$",
+    "$t = \\operatorname{tg}\\frac x2$"
+   ],
+   "answer": 0,
+   "example": {
+    "value": "0"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "$\\displaystyle\\int \\sin^3 x\\cos^2 x\\,dx$",
+   "kind": "antiderivative",
+   "answer": "-cos(x)^3/3 + cos(x)^5/5",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "-cos(x)^3/3 + cos(x)^5/5 + C"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "$\\displaystyle\\int \\cos^2 x\\,dx$",
+   "kind": "antiderivative",
+   "answer": "x/2 + sin(2x)/4",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "x/2 + sin(2x)/4 + C"
+   }
+  }
+ ]
+}

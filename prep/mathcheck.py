@@ -20,6 +20,9 @@ Kinds and their fields:
     row_equiv   A, B: the student gives an invertible C with C A = B
     power_identity n, p, exclude ("diagonal" | "identity"): a matrix with A^p = I
     pair_not_diff_squares: two 2x2 matrices with (A+B)(A-B) != A^2 - B^2
+    antiderivative answer: one primitive function F(x) (string). The student's G is accepted when
+                G - F is constant on "domain" ([a, b], default [0.3, 1.7]; must lie inside ONE interval
+                where F is continuous). "+ C" at the end is ignored, ln(x-2) vs ln|x-2| both pass.
 
 Optional per part: "vars" (names the student may use, e.g. ["a", "b"]).
 
@@ -36,13 +39,17 @@ from fractions import Fraction
 
 FUNCS = {
     "sqrt": cmath.sqrt, "sin": cmath.sin, "cos": cmath.cos, "tan": cmath.tan, "exp": cmath.exp,
-    "ln": cmath.log, "sinh": cmath.sinh, "cosh": cmath.cosh, "abs": lambda z: complex(abs(z)),
+    "ln": cmath.log, "log": cmath.log, "sinh": cmath.sinh, "cosh": cmath.cosh, "abs": lambda z: complex(abs(z)),
+    "tg": cmath.tan, "cotg": lambda z: 1 / cmath.tan(z), "cot": lambda z: 1 / cmath.tan(z),
+    "ctg": lambda z: 1 / cmath.tan(z), "arcsin": cmath.asin, "arccos": cmath.acos, "arctg": cmath.atan,
+    "arctan": cmath.atan, "arccotg": lambda z: cmath.pi / 2 - cmath.atan(z),
+    "arccot": lambda z: cmath.pi / 2 - cmath.atan(z),
 }
 CONSTS = {"pi": cmath.pi, "e": cmath.e, "i": 1j}
 PARAMS = ["t", "s", "u", "r", "p", "q", "t1", "t2", "t3", "t4"]  # free parameters of a solution set
 
 KINDS = {"number", "matrix", "vector", "dims", "choice", "multi", "set", "multiset", "system", "eigbasis",
-         "diagonalize", "elem_product", "row_equiv", "power_identity", "pair_not_diff_squares"}
+         "diagonalize", "elem_product", "row_equiv", "power_identity", "pair_not_diff_squares", "antiderivative"}
 NONE_LABELS = {
     "number": "nedá sa vypočítať / нельзя вычислить",
     "matrix": "nedá sa vypočítať / нельзя вычислить",
@@ -94,6 +101,18 @@ def _split_ident(word, names):
     return out
 
 
+def _opens_bar(prev):
+    """'|' opens an absolute value unless it follows a complete operand: ln|x|, 2|x-1|, |x|+|y|."""
+    if prev is None:
+        return True
+    kind, val = prev
+    if kind == "num":
+        return False
+    if kind == "id":
+        return val in FUNCS
+    return val not in (")", "|>")
+
+
 def tokenize(text, names):
     tokens = []
     for num, ident, op in _TOKEN.findall(_normalize(text)):
@@ -102,6 +121,9 @@ def tokenize(text, names):
         elif ident:
             tokens.extend(_split_ident(ident, names))
         elif op.strip():
+            if op == "|":
+                tokens.append(("op", "|<" if _opens_bar(tokens[-1] if tokens else None) else "|>"))
+                continue
             if op not in "+-*/^()":
                 raise ParseError(f"neznámy znak „{op}“")
             tokens.append(("op", op))
@@ -141,7 +163,7 @@ class _Parser:
 
     def starts_primary(self):
         kind, val = self.peek()
-        return kind in ("num", "id") or (kind, val) == ("op", "(")
+        return kind in ("num", "id") or (kind, val) in (("op", "("), ("op", "|<"))
 
     def term(self):
         node = self.unary()
@@ -176,13 +198,18 @@ class _Parser:
             return ("num", Fraction(val))
         if kind == "id":
             if val in FUNCS:
+                exponent = None
+                if self.peek() == ("op", "^"):          # sin^2(x), arcsin^2 x = (sin x)^2
+                    self.take()
+                    exponent = self.primary()
                 if self.peek() == ("op", "("):
                     self.take()
                     arg = self.expr()
                     self.expect(")")
                 else:
                     arg = self.power()
-                return ("fn", val, arg)
+                node = ("fn", val, arg)
+                return ("^", node, exponent) if exponent is not None else node
             if val in self.vars:
                 return ("var", val)
             return ("const", val)
@@ -190,6 +217,11 @@ class _Parser:
             node = self.expr()
             self.expect(")")
             return node
+        if (kind, val) == ("op", "|<"):
+            node = self.expr()
+            if self.take() != ("op", "|>"):
+                raise ParseError("chýba „|“")
+            return ("fn", "abs", node)
         raise ParseError("neúplný výraz")
 
 
@@ -582,6 +614,32 @@ def _check_pair(text):
     return WRONG if _all_close(matmul(s, d), [[a2[i][j] - b2[i][j] for j in range(2)] for i in range(2)]) else OK
 
 
+_CONST_RE = re.compile(r"^\s*[Ck]\s*\+|\+\s*[Ck]\s*$")
+
+
+def _check_antiderivative(part, text):
+    variables = part.get("vars") or ["x"]
+    text = _CONST_RE.sub("", text.strip()).replace(",", ".")
+    exp_node = parse_expr(part["answer"], variables)
+    got_node = parse_expr(text, variables)
+    lo, hi = part.get("domain", [0.3, 1.7])
+    rnd = _rng(4242)
+    loose = "." in text
+    diffs = []
+    for _ in range(12):
+        env = {v: complex(rnd.uniform(lo, hi)) for v in variables}
+        try:
+            e, g = evaluate(exp_node, env), evaluate(got_node, env)
+        except EvalError:
+            continue
+        diffs.append((g - e, max(1.0, abs(e), abs(g))))
+    if len(diffs) < 4:
+        return INVALID
+    tol = 5e-3 if loose else 1e-7
+    d0 = diffs[0][0]
+    return OK if all(abs(d - d0) <= tol * scale for d, scale in diffs) else WRONG
+
+
 def check_part(part, ans):
     """Return (status, message). ans = {"value": ..., "none": bool}."""
     ans = ans if isinstance(ans, dict) else {}
@@ -646,6 +704,11 @@ def check_part(part, ans):
             return _check_power_identity(part, text), ""
         if kind == "pair_not_diff_squares":
             return _check_pair(text), ""
+        if kind == "antiderivative":
+            status = _check_antiderivative(part, text)
+            if status == INVALID:
+                return INVALID, "Výraz sa nedá vyhodnotiť na definičnom obore. / Выражение не вычисляется."
+            return status, ""
     except ParseError as exc:
         return INVALID, f"Nerozumiem zápisu: {exc}. / Не понимаю запись."
     except (EvalError, TypeError, ValueError):

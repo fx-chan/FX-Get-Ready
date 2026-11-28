@@ -1,0 +1,76 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "$\\lim\\left(\\sqrt{n^2+n} - n\\right)$",
+   "kind": "number",
+   "answer": "1/2",
+   "example": {
+    "value": "1/2"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "$\\lim\\left(1 + \\frac2n\\right)^n$",
+   "kind": "number",
+   "answer": "e^2",
+   "example": {
+    "value": "e^2"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "$\\lim\\frac{2^n + 3^n}{3^n}$",
+   "kind": "number",
+   "answer": "1",
+   "example": {
+    "value": "1"
+   }
+  },
+  {
+   "id": "d",
+   "prompt": "$\\lim\\sqrt[n]{n}$",
+   "kind": "number",
+   "answer": "1",
+   "example": {
+    "value": "1"
+   }
+  },
+  {
+   "id": "e",
+   "prompt": "$\\lim\\frac{\\sin n}{n}$",
+   "kind": "number",
+   "answer": "0",
+   "example": {
+    "value": "0"
+   }
+  },
+  {
+   "id": "f",
+   "prompt": "$\\lim\\left(\\frac{n}{n+1}\\right)^n$",
+   "kind": "number",
+   "answer": "1/e",
+   "example": {
+    "value": "1/e"
+   }
+  },
+  {
+   "id": "g",
+   "prompt": "$\\lim\\frac{(2n+1)^3}{(n+2)^3}$",
+   "kind": "number",
+   "answer": "8",
+   "example": {
+    "value": "8"
+   }
+  },
+  {
+   "id": "h",
+   "prompt": "$\\lim\\frac{n^2 + 3^n}{n^5 + 2\\cdot 3^n}$",
+   "kind": "number",
+   "answer": "1/2",
+   "example": {
+    "value": "1/2"
+   }
+  }
+ ]
+}

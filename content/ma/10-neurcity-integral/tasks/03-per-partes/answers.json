@@ -1,0 +1,108 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "$\\displaystyle\\int x\\sin x\\,dx$",
+   "kind": "antiderivative",
+   "answer": "sin(x) - x cos(x)",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "sin(x) - x cos(x) + C"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "$\\displaystyle\\int x^2 e^{3x}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "e^(3x)(x^2/3 - 2x/9 + 2/27)",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "e^(3x)(x^2/3 - 2x/9 + 2/27) + C"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "$\\displaystyle\\int x\\ln(x^2)\\,dx$",
+   "kind": "antiderivative",
+   "answer": "x^2 ln(x) - x^2/2",
+   "domain": [
+    0.5,
+    3
+   ],
+   "example": {
+    "value": "x^2 ln(x) - x^2/2 + C"
+   }
+  },
+  {
+   "id": "d",
+   "prompt": "$\\displaystyle\\int \\arcsin x\\,dx$",
+   "kind": "antiderivative",
+   "answer": "x arcsin(x) + sqrt(1-x^2)",
+   "domain": [
+    -0.9,
+    0.9
+   ],
+   "example": {
+    "value": "x arcsin(x) + sqrt(1-x^2) + C"
+   }
+  },
+  {
+   "id": "e",
+   "prompt": "$\\displaystyle\\int e^{2x}\\cos x\\,dx$",
+   "kind": "antiderivative",
+   "answer": "e^(2x)(2cos(x) + sin(x))/5",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "e^(2x)(2cos(x) + sin(x))/5 + C"
+   }
+  },
+  {
+   "id": "f",
+   "prompt": "$\\displaystyle\\int x^3\\ln x\\,dx$",
+   "kind": "antiderivative",
+   "answer": "x^4 ln(x)/4 - x^4/16",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "x^4 ln(x)/4 - x^4/16 + C"
+   }
+  },
+  {
+   "id": "g",
+   "prompt": "$\\displaystyle\\int \\operatorname{arctg} x\\,dx$",
+   "kind": "antiderivative",
+   "answer": "x arctg(x) - 1/2 ln(1+x^2)",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "x arctg(x) - 1/2 ln(1+x^2) + C"
+   }
+  },
+  {
+   "id": "h",
+   "prompt": "$\\displaystyle\\int e^x\\cos x\\,dx$",
+   "kind": "antiderivative",
+   "answer": "e^x (sin(x) + cos(x))/2",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "e^x (sin(x) + cos(x))/2 + C"
+   }
+  }
+ ]
+}

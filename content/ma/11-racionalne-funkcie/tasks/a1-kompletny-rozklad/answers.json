@@ -1,0 +1,43 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "$\\displaystyle\\int \\frac{4x^3-14x^2+28x-7}{(x-2)^2(x^2-2x+5)}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "2ln|x-2| - 5/(x-2) + ln(x^2-2x+5) - 1/2 arctg((x-1)/2)",
+   "domain": [
+    2.5,
+    5
+   ],
+   "example": {
+    "value": "2ln|x-2| - 5/(x-2) + ln(x^2-2x+5) - 1/2 arctg((x-1)/2) + C"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "$\\displaystyle\\int \\frac{x^4+2x^3+3x^2+4x+5}{x^2+x}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "x^3/3 + x^2/2 + 2x + 5ln|x| - 3ln|x+1|",
+   "domain": [
+    0.5,
+    3
+   ],
+   "example": {
+    "value": "x^3/3 + x^2/2 + 2x + 5ln|x| - 3ln|x+1| + C"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "$\\displaystyle\\int \\frac{x^8+11x^6+15x^4+3x^3+12x^2-18x+27}{x^5+9x^3}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "x^4/4 + x^2 + ln(x) - 2*ln(x^2 + 9) + 5*arctan(x/3)/3 + (4*x - 3)/(2*x^2)",
+   "domain": [
+    0.5,
+    3
+   ],
+   "example": {
+    "value": "x^4/4 + x^2 + ln(x) - 2*ln(x^2 + 9) + 5*arctan(x/3)/3 + (4*x - 3)/(2*x^2) + C"
+   }
+  }
+ ]
+}

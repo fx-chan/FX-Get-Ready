@@ -36,7 +36,8 @@
   "elem_product": "E1\n\nE2   (matice oddeľte prázdnym riadkom)",
   "row_equiv": "matica C, napr.\n1 0 0\n0 1 0\n0 0 1",
   "power_identity": "a b\nc d",
-  "pair_not_diff_squares": "matica A\n\nmatica B   (oddeľte prázdnym riadkom)"
+  "pair_not_diff_squares": "matica A\n\nmatica B   (oddeľte prázdnym riadkom)",
+  "antiderivative": "F(x), napr. x^2/2 + ln|x-1| - 2arctg(x/2)"
 } %}
 {% set MULTILINE = ["matrix", "eigbasis", "diagonalize", "elem_product", "row_equiv", "power_identity", "pair_not_diff_squares"] %}
 
@@ -97,6 +98,13 @@
         <li>Matica: riadky na samostatné riadky (alebo oddelené <code>;</code>), prvky medzerou alebo čiarkou.</li>
         <li>Vektor: <code>1, -2, 3</code>. Nekonečne veľa riešení: parametre <code>t, s, u</code>, napr. <code>1+2t, t, 3</code>.</li>
         <li>Desatinné čísla stačia na 2–3 miesta, presný tvar je vždy správny.</li>
+        {% if task.parts|selectattr("kind", "equalto", "antiderivative")|list %}
+        <li>Primitívna funkcia: jedna funkcia v premennej <code>x</code>, <code>+C</code> netreba:
+          <code>ln|x-2|</code>, <code>arctg(x/2)</code>, <code>arcsin(x)</code>, <code>sqrt(1-x^2)</code>,
+          <code>x^(1/6)</code>, <code>e^(2x)</code>, <code>sin^2(x)</code>. Argument dávajte do zátvoriek:
+          <code>arctg(x/2)</code>, nie <code>arctg x/2</code>. Každý tvar, ktorý sa líši len o konštantu, je správny.
+          <span class="ru">Одна первообразная в переменной x; любой вид, отличающийся на константу, засчитывается.</span></li>
+        {% endif %}
       </ul>
     </details>
     <span class="spacer"></span>

@@ -1,0 +1,95 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "$\\displaystyle\\int \\frac{1}{1+\\sin x}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "tg(x) - 1/cos(x)",
+   "domain": [
+    -1,
+    1
+   ],
+   "example": {
+    "value": "tg(x) - 1/cos(x) + C"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "$\\displaystyle\\int \\frac{1}{2+\\cos x}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "2/sqrt(3) arctg(tg(x/2)/sqrt(3))",
+   "domain": [
+    -2,
+    2
+   ],
+   "example": {
+    "value": "2/sqrt(3) arctg(tg(x/2)/sqrt(3)) + C"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "$\\displaystyle\\int \\frac{1}{2\\sin x - \\cos x + 5}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "1/sqrt(5) arctg((3tg(x/2)+1)/sqrt(5))",
+   "domain": [
+    -2,
+    2
+   ],
+   "example": {
+    "value": "1/sqrt(5) arctg((3tg(x/2)+1)/sqrt(5)) + C"
+   }
+  },
+  {
+   "id": "d",
+   "prompt": "$\\displaystyle\\int \\frac{1}{3-\\cos x}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "1/sqrt(2) arctg(sqrt(2) tg(x/2))",
+   "domain": [
+    -2,
+    2
+   ],
+   "example": {
+    "value": "1/sqrt(2) arctg(sqrt(2) tg(x/2)) + C"
+   }
+  },
+  {
+   "id": "e",
+   "prompt": "$\\displaystyle\\int \\frac{1}{3+\\cos x+\\sin x}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "2/sqrt(7) arctg((2tg(x/2)+1)/sqrt(7))",
+   "domain": [
+    -2,
+    2
+   ],
+   "example": {
+    "value": "2/sqrt(7) arctg((2tg(x/2)+1)/sqrt(7)) + C"
+   }
+  },
+  {
+   "id": "f",
+   "prompt": "$\\displaystyle\\int \\frac{1}{\\sin^2 x + 3\\cos^2 x + 2}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "1/sqrt(15) arctg(sqrt(3/5) tg(x))",
+   "domain": [
+    -1.2,
+    1.2
+   ],
+   "example": {
+    "value": "1/sqrt(15) arctg(sqrt(3/5) tg(x)) + C"
+   }
+  },
+  {
+   "id": "g",
+   "prompt": "$\\displaystyle\\int \\frac{1+\\sin x+\\cos x}{1-\\sin x-\\cos x}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "-2ln|tg(x/2)| + 2ln|tg(x/2) - 1| - x",
+   "domain": [
+    0.3,
+    1.2
+   ],
+   "example": {
+    "value": "-2ln|tg(x/2)| + 2ln|tg(x/2) - 1| - x + C"
+   }
+  }
+ ]
+}

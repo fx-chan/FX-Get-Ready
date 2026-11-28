@@ -1,0 +1,31 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "$\\sum \\frac{n}{n+1}$",
+   "kind": "choice",
+   "options": [
+    "konverguje / сходится",
+    "diverguje / расходится"
+   ],
+   "answer": 1,
+   "example": {
+    "value": "1"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "$\\sum \\frac1n$: $a_n \\to 0$, preto",
+   "kind": "choice",
+   "options": [
+    "nevieme rozhodnúť z nutnej podmienky (rad diverguje)",
+    "rad konverguje",
+    "rad konverguje k 0"
+   ],
+   "answer": 0,
+   "example": {
+    "value": "0"
+   }
+  }
+ ]
+}

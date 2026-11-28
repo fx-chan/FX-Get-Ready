@@ -1,0 +1,43 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "**1. (8 b)** $\\displaystyle\\int \\frac{x^3+x^2-5x+1}{x^2+x-2}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "x^2/2 - 2*ln(x - 1)/3 - 7*ln(x + 2)/3",
+   "domain": [
+    1.5,
+    4
+   ],
+   "example": {
+    "value": "x^2/2 - 2*ln(x - 1)/3 - 7*ln(x + 2)/3 + C"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "**2. (5 b)** $\\displaystyle\\int (1-x)e^{2x}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "e^(2x)(3/4 - x/2)",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "e^(2x)(3/4 - x/2) + C"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "**3. (7 b)** $\\displaystyle\\int \\frac{\\ln^2 x + 1}{x\\left(\\ln^2 x + 4\\right)}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "ln(x) - 3/2 arctg(ln(x)/2)",
+   "domain": [
+    1.5,
+    5
+   ],
+   "example": {
+    "value": "ln(x) - 3/2 arctg(ln(x)/2) + C"
+   }
+  }
+ ]
+}

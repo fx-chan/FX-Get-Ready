@@ -1,0 +1,22 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "$\\sum \\frac{2^n}{n!}$: $L$ =",
+   "kind": "number",
+   "answer": "0",
+   "example": {
+    "value": "0"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "$\\sum \\frac{n^2}{2^n}$: $L$ =",
+   "kind": "number",
+   "answer": "1/2",
+   "example": {
+    "value": "1/2"
+   }
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "Pre $x = \\frac{2\\pi}{3}$ je $t = \\operatorname{tg}\\frac x2 = \\sqrt3$. Vypočítajte $\\frac{1-t^2}{1+t^2}$.",
+   "kind": "number",
+   "answer": "-1/2",
+   "example": {
+    "value": "-1/2"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "$\\int \\frac{dx}{2+\\cos x}$ prejde na",
+   "kind": "choice",
+   "options": [
+    "$\\int \\frac{2\\,dt}{t^2+3}$",
+    "$\\int \\frac{dt}{t^2+3}$",
+    "$\\int \\frac{2\\,dt}{3-t^2}$"
+   ],
+   "answer": 0,
+   "example": {
+    "value": "0"
+   }
+  }
+ ]
+}

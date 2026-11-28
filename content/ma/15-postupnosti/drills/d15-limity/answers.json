@@ -1,0 +1,22 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "$\\lim\\limits_{n\\to\\infty}\\frac{3n^2-n+1}{2n^2+5}$",
+   "kind": "number",
+   "answer": "3/2",
+   "example": {
+    "value": "3/2"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "$\\lim\\limits_{n\\to\\infty}\\frac{n+1}{n^2+1}$",
+   "kind": "number",
+   "answer": "0",
+   "example": {
+    "value": "0"
+   }
+  }
+ ]
+}

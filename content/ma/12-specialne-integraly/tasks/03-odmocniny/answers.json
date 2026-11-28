@@ -1,0 +1,134 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "$\\displaystyle\\int e^{\\sqrt{x}}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "2e^sqrt(x) (sqrt(x) - 1)",
+   "domain": [
+    0.5,
+    4
+   ],
+   "example": {
+    "value": "2e^sqrt(x) (sqrt(x) - 1) + C"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "$\\displaystyle\\int \\frac{\\sqrt{x}}{1+\\sqrt{x}}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "x - 2sqrt(x) + 2ln(1+sqrt(x))",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "x - 2sqrt(x) + 2ln(1+sqrt(x)) + C"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "$\\displaystyle\\int x\\sqrt[3]{x+4}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "3/7 (x+4)^(7/3) - 3(x+4)^(4/3)",
+   "domain": [
+    0,
+    3
+   ],
+   "example": {
+    "value": "3/7 (x+4)^(7/3) - 3(x+4)^(4/3) + C"
+   }
+  },
+  {
+   "id": "d",
+   "prompt": "$\\displaystyle\\int \\frac{\\sqrt[4]{x}}{\\sqrt[3]{x} + \\sqrt{x}}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "12(x^(3/4)/9 - x^(7/12)/7 + x^(5/12)/5 - x^(1/4)/3 + x^(1/12) - arctg(x^(1/12)))",
+   "domain": [
+    0.3,
+    3
+   ],
+   "example": {
+    "value": "12(x^(3/4)/9 - x^(7/12)/7 + x^(5/12)/5 - x^(1/4)/3 + x^(1/12) - arctg(x^(1/12))) + C"
+   }
+  },
+  {
+   "id": "e",
+   "prompt": "$\\displaystyle\\int \\frac{1}{x + \\sqrt{2x-1}}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "2ln(sqrt(2x-1) + 1) + 2/(sqrt(2x-1) + 1)",
+   "domain": [
+    1,
+    4
+   ],
+   "example": {
+    "value": "2ln(sqrt(2x-1) + 1) + 2/(sqrt(2x-1) + 1) + C"
+   }
+  },
+  {
+   "id": "f",
+   "prompt": "$\\displaystyle\\int \\frac{\\sqrt{x-1}}{x+2\\sqrt{x-1}}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "2sqrt(x-1) - 4ln(sqrt(x-1) + 1) - 2/(sqrt(x-1) + 1)",
+   "domain": [
+    1.5,
+    5
+   ],
+   "example": {
+    "value": "2sqrt(x-1) - 4ln(sqrt(x-1) + 1) - 2/(sqrt(x-1) + 1) + C"
+   }
+  },
+  {
+   "id": "g",
+   "prompt": "$\\displaystyle\\int \\frac{\\sqrt[3]{x}}{x+\\sqrt[6]{x^3}}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "3x^(1/3) + 2ln(x^(1/6) + 1) - ln(x^(1/3) - x^(1/6) + 1) - 2sqrt(3) arctg((2x^(1/6) - 1)/sqrt(3))",
+   "domain": [
+    0.3,
+    3
+   ],
+   "example": {
+    "value": "3x^(1/3) + 2ln(x^(1/6) + 1) - ln(x^(1/3) - x^(1/6) + 1) - 2sqrt(3) arctg((2x^(1/6) - 1)/sqrt(3)) + C"
+   }
+  },
+  {
+   "id": "h",
+   "prompt": "$\\displaystyle\\int \\frac{\\sqrt[6]{x}+1}{\\sqrt[6]{x^7}+\\sqrt[4]{x^5}}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "2ln(x) + 12x^(-1/12) - 6x^(-1/6) - 24ln(1 + x^(1/12))",
+   "domain": [
+    0.5,
+    3
+   ],
+   "example": {
+    "value": "2ln(x) + 12x^(-1/12) - 6x^(-1/6) - 24ln(1 + x^(1/12)) + C"
+   }
+  },
+  {
+   "id": "i",
+   "prompt": "$\\displaystyle\\int \\frac{(x-1)^2}{\\sqrt{8+2x-x^2}}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "9/2 arcsin((x-1)/3) - (x-1)/2 sqrt(8+2x-x^2)",
+   "domain": [
+    -1.5,
+    3.5
+   ],
+   "example": {
+    "value": "9/2 arcsin((x-1)/3) - (x-1)/2 sqrt(8+2x-x^2) + C"
+   }
+  },
+  {
+   "id": "j",
+   "prompt": "$\\displaystyle\\int \\sqrt{x^2+4}\\,dx$",
+   "kind": "antiderivative",
+   "answer": "x/2 sqrt(x^2+4) + 2ln(x + sqrt(x^2+4))",
+   "domain": [
+    0.3,
+    1.7
+   ],
+   "example": {
+    "value": "x/2 sqrt(x^2+4) + 2ln(x + sqrt(x^2+4)) + C"
+   }
+  }
+ ]
+}

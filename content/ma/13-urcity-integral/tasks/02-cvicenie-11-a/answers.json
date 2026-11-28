@@ -1,0 +1,76 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "$\\int_0^\\pi (2x^2+3)\\cos(2x)\\,dx$",
+   "kind": "number",
+   "answer": "pi",
+   "example": {
+    "value": "pi"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "$\\int_{\\ln 2}^{\\ln 5} \\frac{(e^x-2)e^x}{e^{2x}+2e^x+7}\\,dx$",
+   "kind": "number",
+   "answer": "1/2 ln(14/5) - sqrt(3/2) arctg(sqrt(6)/8)",
+   "example": {
+    "value": "1/2 ln(14/5) - sqrt(3/2) arctg(sqrt(6)/8)"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "$\\int_0^{\\pi/2} \\frac{\\sin x}{\\cos^2 x - 5\\cos x + 6}\\,dx$",
+   "kind": "number",
+   "answer": "ln(4/3)",
+   "example": {
+    "value": "ln(4/3)"
+   }
+  },
+  {
+   "id": "d",
+   "prompt": "$\\int_1^{64} \\frac{2\\sqrt x}{x\\left(\\sqrt[3]{x}+\\sqrt{x}\\right)}\\,dx$",
+   "kind": "number",
+   "answer": "12 ln(3/2)",
+   "example": {
+    "value": "12 ln(3/2)"
+   }
+  },
+  {
+   "id": "e",
+   "prompt": "$\\int_0^{\\pi/3} \\frac{(\\cos^3 x+1)\\sin x}{\\cos^4 x+\\cos^3 x}\\,dx$",
+   "kind": "number",
+   "answer": "ln(2) + 1/2",
+   "example": {
+    "value": "ln(2) + 1/2"
+   }
+  },
+  {
+   "id": "f",
+   "prompt": "$\\int_0^{\\pi/4} \\frac{\\operatorname{tg} x}{\\operatorname{tg}^2 x+\\operatorname{tg} x+1}\\,dx$",
+   "kind": "number",
+   "answer": "pi/4 - pi/(3sqrt(3))",
+   "example": {
+    "value": "pi/4 - pi/(3sqrt(3))"
+   }
+  },
+  {
+   "id": "g",
+   "prompt": "$\\int_0^{\\pi/4} \\frac{\\sin(2x)}{\\cos^4 x+\\sin^4 x}\\,dx$",
+   "kind": "number",
+   "answer": "pi/4",
+   "example": {
+    "value": "pi/4"
+   }
+  },
+  {
+   "id": "h",
+   "prompt": "$\\int_0^{\\pi/2} e^{2x}\\sin x\\,dx$",
+   "kind": "number",
+   "answer": "(2e^pi + 1)/5",
+   "example": {
+    "value": "(2e^pi + 1)/5"
+   }
+  }
+ ]
+}

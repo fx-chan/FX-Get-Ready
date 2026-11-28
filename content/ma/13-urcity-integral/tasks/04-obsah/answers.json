@@ -1,0 +1,76 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "$y = x^2$, $y = 2x$",
+   "kind": "number",
+   "answer": "4/3",
+   "example": {
+    "value": "4/3"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "$y = x + 1$, $y = x^2 - 1$",
+   "kind": "number",
+   "answer": "9/2",
+   "example": {
+    "value": "9/2"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "$y = x^3$, $y = 4x$",
+   "kind": "number",
+   "answer": "8",
+   "example": {
+    "value": "8"
+   }
+  },
+  {
+   "id": "d",
+   "prompt": "$y = \\operatorname{tg} x$, $y = \\frac{3\\sqrt3}{\\pi}x$",
+   "kind": "number",
+   "answer": "sqrt(3) pi/3 - 2ln(2)",
+   "example": {
+    "value": "sqrt(3) pi/3 - 2ln(2)"
+   }
+  },
+  {
+   "id": "e",
+   "prompt": "$y = e^{-x}$, $y = 1 + \\cos x$, $x \\in \\left[0, \\frac\\pi2\\right]$",
+   "kind": "number",
+   "answer": "pi/2 + e^(-pi/2)",
+   "example": {
+    "value": "pi/2 + e^(-pi/2)"
+   }
+  },
+  {
+   "id": "f",
+   "prompt": "$y = |\\cos x|$, $y = \\sin x + 1$, $x \\in [0, \\pi]$",
+   "kind": "number",
+   "answer": "pi",
+   "example": {
+    "value": "pi"
+   }
+  },
+  {
+   "id": "g",
+   "prompt": "$y = x^3$, $y = x$, $y = 4x$",
+   "kind": "number",
+   "answer": "15/2",
+   "example": {
+    "value": "15/2"
+   }
+  },
+  {
+   "id": "h",
+   "prompt": "$y = e^x + 1$, $y = e^{-2x}$, $x \\in [0, \\ln 2]$",
+   "kind": "number",
+   "answer": "ln(2) + 5/8",
+   "example": {
+    "value": "ln(2) + 5/8"
+   }
+  }
+ ]
+}

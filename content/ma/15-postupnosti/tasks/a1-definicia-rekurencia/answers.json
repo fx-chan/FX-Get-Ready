@@ -1,0 +1,40 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "$a_n = \\frac1n$, $\\varepsilon = 0{,}01$: najmenšie $N$ také, že $|a_n - 0| < \\varepsilon$ pre všetky $n \\ge N$",
+   "kind": "number",
+   "answer": "101",
+   "example": {
+    "value": "101"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "$a_n = \\frac{n+1}{n}$, $\\varepsilon = 0{,}001$: najmenšie také $N$",
+   "kind": "number",
+   "answer": "1001",
+   "example": {
+    "value": "1001"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "$a_1 = \\sqrt2$, $a_{n+1} = \\sqrt{2 + a_n}$: $\\lim a_n$",
+   "kind": "number",
+   "answer": "2",
+   "example": {
+    "value": "2"
+   }
+  },
+  {
+   "id": "d",
+   "prompt": "$a_1 = 1$, $a_{n+1} = \\frac12\\left(a_n + \\frac{2}{a_n}\\right)$: $\\lim a_n$",
+   "kind": "number",
+   "answer": "sqrt(2)",
+   "example": {
+    "value": "sqrt(2)"
+   }
+  }
+ ]
+}
