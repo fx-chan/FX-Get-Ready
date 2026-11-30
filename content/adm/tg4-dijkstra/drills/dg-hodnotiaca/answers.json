@@ -1,0 +1,48 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "sused $v$ má $W(v) = 12$ a $w(u,v) = 4$; nové $W(v)$",
+   "kind": "number",
+   "answer": "11",
+   "example": {
+    "value": "11"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "zápis pre $v$",
+   "kind": "choice",
+   "options": [
+    "ZM (zmena, predchodca $u$)",
+    "bez zmeny"
+   ],
+   "answer": 0,
+   "example": {
+    "value": "0"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "sused $z$ má $W(z) = 10$ a $w(u,z) = 5$; nové $W(z)$",
+   "kind": "number",
+   "answer": "10",
+   "example": {
+    "value": "10"
+   }
+  },
+  {
+   "id": "d",
+   "prompt": "zápis pre $z$",
+   "kind": "choice",
+   "options": [
+    "ZM (zmena, predchodca $u$)",
+    "bez zmeny"
+   ],
+   "answer": 1,
+   "example": {
+    "value": "1"
+   }
+  }
+ ]
+}

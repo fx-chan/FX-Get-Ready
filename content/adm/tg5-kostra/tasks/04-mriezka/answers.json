@@ -1,0 +1,22 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "váha minimálnej kostry",
+   "kind": "number",
+   "answer": "33",
+   "example": {
+    "value": "33"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "počet hrán kostry",
+   "kind": "number",
+   "answer": "14",
+   "example": {
+    "value": "14"
+   }
+  }
+ ]
+}

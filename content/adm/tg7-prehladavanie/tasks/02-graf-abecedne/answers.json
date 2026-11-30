@@ -1,0 +1,44 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "poradie DFS",
+   "kind": "sequence",
+   "answer": [
+    "x",
+    "a",
+    "b",
+    "d",
+    "c",
+    "h",
+    "g",
+    "e",
+    "f",
+    "y"
+   ],
+   "example": {
+    "value": "x-a-b-d-c-h-g-e-f-y"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "poradie BFS",
+   "kind": "sequence",
+   "answer": [
+    "x",
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "f",
+    "h",
+    "g",
+    "y"
+   ],
+   "example": {
+    "value": "x-a-b-c-d-e-f-h-g-y"
+   }
+  }
+ ]
+}

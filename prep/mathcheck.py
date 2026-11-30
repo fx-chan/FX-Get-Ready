@@ -25,6 +25,10 @@ Kinds and their fields:
                 where F is continuous). "+ C" at the end is ignored, ln(x-2) vs ln|x-2| both pass.
     trail       edges, exists, start (optional): a sequence of vertices that uses every edge exactly once
                 (an Euler circuit or trail), or "no such trail"
+    sequence    answer: list of vertex names in order (case ignored), e.g. ["h", "g", "e", "a"]; optional
+                alts (other accepted lists), reverse_ok (the reversed order passes too) and cycle (a closed
+                walk: the repeated first vertex at the end is optional and any rotation passes).
+                Input: "h-g-e-a", "h g e a", "hgea", "3, 1, 0, 2" (numbers allowed)
     graph       degrees {vertex: deg}, exists, simple, connected: an edge list (AB, BC, CC = loop)
                 realising the degrees, or "no such graph"
     boolexpr    vars, answer: truth vector ("01x1...", row i = binary i, first variable highest, x = don't care);
@@ -64,7 +68,7 @@ PARAMS = ["t", "s", "u", "r", "p", "q", "t1", "t2", "t3", "t4"]  # free paramete
 
 KINDS = {"number", "matrix", "vector", "dims", "choice", "multi", "set", "multiset", "system", "eigbasis",
          "diagonalize", "elem_product", "row_equiv", "power_identity", "pair_not_diff_squares", "trail", "graph",
-         "boolexpr", "bits", "cpu4", "cpusim", "antiderivative"}
+         "boolexpr", "bits", "cpu4", "cpusim", "antiderivative", "sequence"}
 NONE_LABELS = {
     "number": "nedá sa vypočítať",
     "matrix": "nedá sa vypočítať",
@@ -707,6 +711,30 @@ def _check_trail(part, ans):
     return OK
 
 
+_SEQ_TOKEN = re.compile(r"[A-Za-z][0-9]*|\d+")
+
+
+def _check_sequence(part, text):
+    seq = [x.lower() for x in _SEQ_TOKEN.findall(text)]
+    if not seq:
+        raise ParseError("zapíšte postupnosť vrcholov, napr. A B C A")
+    cycle = part.get("cycle")
+    if cycle and len(seq) > 1 and seq[0] == seq[-1]:
+        seq = seq[:-1]
+    for key in [part["answer"]] + list(part.get("alts", [])):
+        key = [str(x).lower() for x in key]
+        if cycle and len(key) > 1 and key[0] == key[-1]:
+            key = key[:-1]
+        variants = [key, key[::-1]] if part.get("reverse_ok") else [key]
+        for v in variants:
+            if cycle:
+                if len(v) == len(seq) and any(v[i:] + v[:i] == seq for i in range(len(v))):
+                    return OK
+            elif v == seq:
+                return OK
+    return WRONG
+
+
 def _check_graph(part, ans):
     if ans.get("none"):
         return OK if not part["exists"] else WRONG
@@ -913,6 +941,8 @@ def check_part(part, ans):
             return _check_power_identity(part, text), ""
         if kind == "pair_not_diff_squares":
             return _check_pair(text), ""
+        if kind == "sequence":
+            return _check_sequence(part, text), ""
         if kind == "antiderivative":
             status = _check_antiderivative(part, text)
             if status == INVALID:

@@ -2,7 +2,8 @@
 {% from "_macros.html" import answer_widget with context %}
 {% block title %}{{ task.title }}{% endblock %}
 {% block body_class %}wide{% endblock %}
-{% block head %}{% include "_math_head.html" %}{% endblock %}
+{% block head %}{% include "_math_head.html" %}
+{% if has_graphs %}<link rel="stylesheet" href="{{ url_for('static', filename='graphs.css') }}">{% endif %}{% endblock %}
 {% block crumbs %}
 <nav class="crumbs">
   <a href="{{ url_for('main.index') }}">{{ _('Predmety') }}</a><span>›</span>
@@ -35,4 +36,5 @@
   </section>
 </div>
 {% endblock %}
-{% block scripts %}{% include "_math_scripts.html" %}{% endblock %}
+{% block scripts %}{% include "_math_scripts.html" %}
+{% if has_graphs %}<script src="{{ url_for('static', filename='graphs.js') }}"></script>{% endif %}{% endblock %}

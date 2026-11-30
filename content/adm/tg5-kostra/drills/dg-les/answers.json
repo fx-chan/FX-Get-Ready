@@ -1,0 +1,31 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "počet hrán stromu s 15 vrcholmi",
+   "kind": "number",
+   "answer": "14",
+   "example": {
+    "value": "14"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "súčet stupňov stromu s 15 vrcholmi",
+   "kind": "number",
+   "answer": "28",
+   "example": {
+    "value": "28"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "počet hrán lesa s 20 vrcholmi a 3 komponentmi",
+   "kind": "number",
+   "answer": "17",
+   "example": {
+    "value": "17"
+   }
+  }
+ ]
+}

@@ -1,0 +1,63 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "hamiltonovská cesta",
+   "kind": "sequence",
+   "answer": [
+    "A",
+    "B",
+    "E",
+    "C",
+    "D"
+   ],
+   "example": {
+    "value": "A-B-E-C-D"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "váha cesty",
+   "kind": "number",
+   "answer": "32",
+   "example": {
+    "value": "32"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "hamiltonovská kružnica",
+   "kind": "sequence",
+   "answer": [
+    "A",
+    "B",
+    "E",
+    "C",
+    "D"
+   ],
+   "cycle": true,
+   "reverse_ok": true,
+   "example": {
+    "value": "A-B-E-C-D"
+   }
+  },
+  {
+   "id": "d",
+   "prompt": "váha kružnice",
+   "kind": "number",
+   "answer": "48",
+   "example": {
+    "value": "48"
+   }
+  },
+  {
+   "id": "e",
+   "prompt": "váha najlepšej kružnice pri opakovanom NN (zo všetkých vrcholov)",
+   "kind": "number",
+   "answer": "40",
+   "example": {
+    "value": "40"
+   }
+  }
+ ]
+}

@@ -1,0 +1,48 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "dĺžka najkratšej cesty $x \\to y$",
+   "kind": "number",
+   "answer": "12",
+   "example": {
+    "value": "12"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "najkratšia cesta",
+   "kind": "sequence",
+   "answer": [
+    "x",
+    "h",
+    "g",
+    "f",
+    "e",
+    "m",
+    "y"
+   ],
+   "example": {
+    "value": "x-h-g-f-e-m-y"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "konečné $W(d)$",
+   "kind": "number",
+   "answer": "12",
+   "example": {
+    "value": "12"
+   }
+  },
+  {
+   "id": "d",
+   "prompt": "konečné $W(m)$",
+   "kind": "number",
+   "answer": "9",
+   "example": {
+    "value": "9"
+   }
+  }
+ ]
+}

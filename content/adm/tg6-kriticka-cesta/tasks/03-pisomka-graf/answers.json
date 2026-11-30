@@ -1,0 +1,67 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "kritické časy úloh $a, b, c, d, e, f, g, h$",
+   "kind": "vector",
+   "answer": [
+    "17",
+    "18",
+    "11",
+    "15",
+    "6",
+    "8",
+    "3",
+    "4"
+   ],
+   "example": {
+    "value": "17, 18, 11, 15, 6, 8, 3, 4"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "kritická cesta (bez Start a End)",
+   "kind": "sequence",
+   "answer": [
+    "b",
+    "d",
+    "f",
+    "h"
+   ],
+   "example": {
+    "value": "b-d-f-h"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "priemerný čas $\\Sigma / p$",
+   "kind": "number",
+   "answer": "15",
+   "example": {
+    "value": "15"
+   }
+  },
+  {
+   "id": "d",
+   "prompt": "dĺžka rozvrhu",
+   "kind": "number",
+   "answer": "18",
+   "example": {
+    "value": "18"
+   }
+  },
+  {
+   "id": "e",
+   "prompt": "optimalita",
+   "kind": "choice",
+   "options": [
+    "áno, rozvrh je optimálny",
+    "optimalitu nevieme potvrdiť"
+   ],
+   "answer": 0,
+   "example": {
+    "value": "0"
+   }
+  }
+ ]
+}

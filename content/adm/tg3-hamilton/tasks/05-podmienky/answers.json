@@ -1,0 +1,46 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "súvislý graf s vrcholom stupňa 1",
+   "kind": "choice",
+   "options": [
+    "je hamiltonovský",
+    "nie je hamiltonovský",
+    "nedá sa rozhodnúť"
+   ],
+   "answer": 1,
+   "example": {
+    "value": "1"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "graf s 8 vrcholmi, každý má stupeň aspoň 4",
+   "kind": "choice",
+   "options": [
+    "je hamiltonovský",
+    "nie je hamiltonovský",
+    "nedá sa rozhodnúť"
+   ],
+   "answer": 0,
+   "example": {
+    "value": "0"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "čo hovorí Diracova veta o kružnici $C_6$",
+   "kind": "choice",
+   "options": [
+    "je hamiltonovská",
+    "nie je hamiltonovská",
+    "nič, podmienka $d(v) \\ge n/2$ neplatí"
+   ],
+   "answer": 2,
+   "example": {
+    "value": "2"
+   }
+  }
+ ]
+}

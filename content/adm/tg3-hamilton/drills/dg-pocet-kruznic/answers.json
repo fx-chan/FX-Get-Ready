@@ -1,0 +1,31 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "$K_4$",
+   "kind": "number",
+   "answer": "3",
+   "example": {
+    "value": "3"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "$K_6$",
+   "kind": "number",
+   "answer": "60",
+   "example": {
+    "value": "60"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "orientovaný úplný graf s 5 vrcholmi",
+   "kind": "number",
+   "answer": "24",
+   "example": {
+    "value": "24"
+   }
+  }
+ ]
+}

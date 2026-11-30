@@ -1,0 +1,44 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "kritický čas úlohy $A$",
+   "kind": "number",
+   "answer": "8",
+   "example": {
+    "value": "8"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "kritický čas úlohy $B$",
+   "kind": "number",
+   "answer": "3",
+   "example": {
+    "value": "3"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "kritická cesta (bez Start a End)",
+   "kind": "sequence",
+   "answer": [
+    "A",
+    "C",
+    "D"
+   ],
+   "example": {
+    "value": "A-C-D"
+   }
+  },
+  {
+   "id": "d",
+   "prompt": "dolný odhad pre 2 procesory",
+   "kind": "number",
+   "answer": "8",
+   "example": {
+    "value": "8"
+   }
+  }
+ ]
+}

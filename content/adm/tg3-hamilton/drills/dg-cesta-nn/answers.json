@@ -1,0 +1,36 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "hamiltonovská cesta",
+   "kind": "sequence",
+   "answer": [
+    "A",
+    "D",
+    "C",
+    "B"
+   ],
+   "example": {
+    "value": "A-D-C-B"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "váha cesty",
+   "kind": "number",
+   "answer": "9",
+   "example": {
+    "value": "9"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "váha kružnice (cestu uzavrieme do $A$)",
+   "kind": "number",
+   "answer": "15",
+   "example": {
+    "value": "15"
+   }
+  }
+ ]
+}

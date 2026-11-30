@@ -1,0 +1,72 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "kritické časy úloh $b, r, i, w, p, f, t, m, l$",
+   "kind": "vector",
+   "answer": [
+    "9",
+    "15",
+    "14",
+    "5",
+    "8",
+    "1",
+    "10",
+    "6",
+    "2"
+   ],
+   "example": {
+    "value": "9, 15, 14, 5, 8, 1, 10, 6, 2"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "kritický čas projektu",
+   "kind": "number",
+   "answer": "15",
+   "example": {
+    "value": "15"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "dolný odhad pre 2 procesory",
+   "kind": "number",
+   "answer": "18",
+   "example": {
+    "value": "18"
+   }
+  },
+  {
+   "id": "d",
+   "prompt": "dĺžka rozvrhu pre 2 procesory (prísne podľa priority)",
+   "kind": "number",
+   "answer": "19",
+   "example": {
+    "value": "19"
+   }
+  },
+  {
+   "id": "e",
+   "prompt": "optimalita rozvrhu pre 2 procesory",
+   "kind": "choice",
+   "options": [
+    "áno, rozvrh je optimálny",
+    "optimalitu nevieme potvrdiť"
+   ],
+   "answer": 1,
+   "example": {
+    "value": "1"
+   }
+  },
+  {
+   "id": "f",
+   "prompt": "dĺžka rozvrhu pre 3 procesory",
+   "kind": "number",
+   "answer": "15",
+   "example": {
+    "value": "15"
+   }
+  }
+ ]
+}

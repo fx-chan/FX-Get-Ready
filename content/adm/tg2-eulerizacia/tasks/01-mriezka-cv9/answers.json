@@ -1,0 +1,53 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "počet nepárnych vrcholov",
+   "kind": "number",
+   "answer": "10",
+   "example": {
+    "value": "10"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "minimálna pridaná váha pri eulerizácii",
+   "kind": "number",
+   "answer": "13",
+   "example": {
+    "value": "13"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "dĺžka uzavretej trasy cez všetky hrany (váha grafu je 95)",
+   "kind": "number",
+   "answer": "108",
+   "example": {
+    "value": "108"
+   }
+  },
+  {
+   "id": "d",
+   "prompt": "minimálna pridaná váha pri semieulerizácii",
+   "kind": "number",
+   "answer": "6",
+   "example": {
+    "value": "6"
+   }
+  },
+  {
+   "id": "e",
+   "prompt": "koncové vrcholy trasy pri semieulerizácii",
+   "kind": "sequence",
+   "answer": [
+    "o",
+    "p"
+   ],
+   "reverse_ok": true,
+   "example": {
+    "value": "o-p"
+   }
+  }
+ ]
+}
