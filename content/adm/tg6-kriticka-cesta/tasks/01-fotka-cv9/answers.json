@@ -1,0 +1,65 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "kritické časy úloh $f, b, d, v, c, s, t$",
+   "kind": "vector",
+   "answer": [
+    "13",
+    "5",
+    "7",
+    "5",
+    "9",
+    "3",
+    "2"
+   ],
+   "example": {
+    "value": "13, 5, 7, 5, 9, 3, 2"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "kritický čas projektu",
+   "kind": "number",
+   "answer": "13",
+   "example": {
+    "value": "13"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "kritická cesta (bez Start a End)",
+   "kind": "sequence",
+   "answer": [
+    "f",
+    "c",
+    "s"
+   ],
+   "example": {
+    "value": "f-c-s"
+   }
+  },
+  {
+   "id": "d",
+   "prompt": "dĺžka rozvrhu algoritmom kritickej cesty",
+   "kind": "number",
+   "answer": "13",
+   "example": {
+    "value": "13"
+   }
+  },
+  {
+   "id": "e",
+   "prompt": "optimalita",
+   "kind": "choice",
+   "options": [
+    "áno, rozvrh je optimálny",
+    "optimalitu nevieme potvrdiť"
+   ],
+   "answer": 0,
+   "example": {
+    "value": "0"
+   }
+  }
+ ]
+}

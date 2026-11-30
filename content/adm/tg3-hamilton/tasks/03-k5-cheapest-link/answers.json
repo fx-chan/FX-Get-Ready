@@ -1,0 +1,70 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "prvá zamietnutá hrana",
+   "kind": "choice",
+   "options": [
+    "B–E (5)",
+    "B–C (13)",
+    "D–E (15)",
+    "A–D (16)"
+   ],
+   "answer": 0,
+   "example": {
+    "value": "0"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "hamiltonovská cesta (po n − 1 hranách)",
+   "kind": "sequence",
+   "answer": [
+    "C",
+    "E",
+    "A",
+    "B",
+    "D"
+   ],
+   "reverse_ok": true,
+   "example": {
+    "value": "C-E-A-B-D"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "váha cesty",
+   "kind": "number",
+   "answer": "23",
+   "example": {
+    "value": "23"
+   }
+  },
+  {
+   "id": "d",
+   "prompt": "hamiltonovská kružnica",
+   "kind": "sequence",
+   "answer": [
+    "A",
+    "B",
+    "D",
+    "C",
+    "E"
+   ],
+   "cycle": true,
+   "reverse_ok": true,
+   "example": {
+    "value": "A-B-D-C-E"
+   }
+  },
+  {
+   "id": "e",
+   "prompt": "váha kružnice",
+   "kind": "number",
+   "answer": "40",
+   "example": {
+    "value": "40"
+   }
+  }
+ ]
+}

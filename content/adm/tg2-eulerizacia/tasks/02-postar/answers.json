@@ -1,0 +1,53 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "počet nepárnych vrcholov",
+   "kind": "number",
+   "answer": "8",
+   "example": {
+    "value": "8"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "minimálna pridaná váha pri eulerizácii",
+   "kind": "number",
+   "answer": "10",
+   "example": {
+    "value": "10"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "dĺžka pochôdzky z $j$ späť do $j$ (váha grafu je 68)",
+   "kind": "number",
+   "answer": "78",
+   "example": {
+    "value": "78"
+   }
+  },
+  {
+   "id": "d",
+   "prompt": "minimálna pridaná váha pri semieulerizácii",
+   "kind": "number",
+   "answer": "6",
+   "example": {
+    "value": "6"
+   }
+  },
+  {
+   "id": "e",
+   "prompt": "koncové vrcholy trasy pri semieulerizácii",
+   "kind": "sequence",
+   "answer": [
+    "j",
+    "m"
+   ],
+   "reverse_ok": true,
+   "example": {
+    "value": "j-m"
+   }
+  }
+ ]
+}

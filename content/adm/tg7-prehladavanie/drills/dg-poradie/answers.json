@@ -1,0 +1,36 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "poradie DFS",
+   "kind": "sequence",
+   "answer": [
+    "A",
+    "B",
+    "D",
+    "E",
+    "C",
+    "F"
+   ],
+   "example": {
+    "value": "A-B-D-E-C-F"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "poradie BFS",
+   "kind": "sequence",
+   "answer": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F"
+   ],
+   "example": {
+    "value": "A-B-C-D-E-F"
+   }
+  }
+ ]
+}

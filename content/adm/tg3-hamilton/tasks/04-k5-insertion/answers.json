@@ -1,0 +1,62 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "tretí vrchol trojuholníka (k hrane A–B)",
+   "kind": "choice",
+   "options": [
+    "C",
+    "D",
+    "E"
+   ],
+   "answer": 2,
+   "example": {
+    "value": "2"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "výsledná kružnica",
+   "kind": "sequence",
+   "answer": [
+    "A",
+    "B",
+    "D",
+    "C",
+    "E"
+   ],
+   "cycle": true,
+   "reverse_ok": true,
+   "example": {
+    "value": "A-B-D-C-E"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "váha kružnice",
+   "kind": "number",
+   "answer": "40",
+   "example": {
+    "value": "40"
+   }
+  },
+  {
+   "id": "d",
+   "prompt": "váha optimálnej kružnice (hrubá sila)",
+   "kind": "number",
+   "answer": "40",
+   "example": {
+    "value": "40"
+   }
+  },
+  {
+   "id": "e",
+   "prompt": "váha cesty, keď z kružnice vynecháme najdrahšiu hranu",
+   "kind": "number",
+   "answer": "23",
+   "example": {
+    "value": "23"
+   }
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "dĺžka siete v km",
+   "kind": "number",
+   "answer": "108",
+   "example": {
+    "value": "108"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "náklady v €",
+   "kind": "number",
+   "answer": "1620000",
+   "example": {
+    "value": "1620000"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "počet káblov (hrán)",
+   "kind": "number",
+   "answer": "5",
+   "example": {
+    "value": "5"
+   }
+  }
+ ]
+}

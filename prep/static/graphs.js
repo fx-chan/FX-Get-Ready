@@ -1,0 +1,1005 @@
+/* Graph theory widgets for ADM lessons (blocks tg*).
+ * Ported from the standalone page teoria-grafov.html: SVG renderer, step players and
+ * self-generating trainers (Dijkstra, spanning tree, TSP heuristics, critical path,
+ * eulerization, DFS/BFS). Mount points are elements with the ids used below; a lesson
+ * only contains the ones it needs. Texts: Slovak and Ukrainian, chosen by <html lang>. */
+(function () {
+'use strict';
+const UK = (document.documentElement.lang || '').toLowerCase().startsWith('uk');
+const L2 = (sk, uk) => UK ? uk : sk;
+const $id = id => document.getElementById(id);
+
+/* ---------- graph renderer ---------- */
+function G(s) {
+  const r = s.r ?? 14, N = s.nodes, L = s.labels || {}, fs = s.fs || 12;
+  const pt = n => ({ x: N[n][0], y: N[n][1] });
+  const cols = ['e', 'c1', 'c2', 'c3', 'c4', 'c5'];
+  const uid = 'm' + Math.random().toString(36).slice(2, 8);
+  let out = `<svg class="gr" viewBox="0 0 ${s.w} ${s.h}" xmlns="http://www.w3.org/2000/svg"><defs>` +
+    cols.map(c => `<marker id="${uid}-${c}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:var(--tg-${c === 'e' ? 'edge' : c})"/></marker>`).join('') + '</defs>';
+  out += s.extra || '';
+  let E = '', T = '', H = '';
+  (s.edges || []).forEach(([a, b, o = {}], ei) => {
+    const A = pt(a), cls = 'ed ' + (o.c || '');
+    let d, lx, ly;
+    if (a === b) {
+      const g = (o.ang ?? -90) * Math.PI / 180, R = o.size ?? 40;
+      const p = (t, k) => [A.x + k * Math.cos(g + t), A.y + k * Math.sin(g + t)];
+      const f = q => q.map(v => v.toFixed(1)).join(',');
+      d = `M${f(p(-0.45, r))} C${f(p(-0.75, R * 1.5))} ${f(p(0.75, R * 1.5))} ${f(p(0.45, r))}`;
+      [lx, ly] = p(0, R * 1.25 + 7);
+    } else {
+      const B = pt(b), dx = B.x - A.x, dy = B.y - A.y, len = Math.hypot(dx, dy), nx = -dy / len, ny = dx / len, bend = o.bend || 0;
+      const cx = (A.x + B.x) / 2 + nx * bend * 2, cy = (A.y + B.y) / 2 + ny * bend * 2;
+      const u = (px, py) => { const l = Math.hypot(cx - px, cy - py); return [(cx - px) / l, (cy - py) / l]; };
+      const [ux, uy] = u(A.x, A.y), [vx, vy] = u(B.x, B.y);
+      const sx = A.x + ux * r, sy = A.y + uy * r, ex = B.x + vx * (r + 1), ey = B.y + vy * (r + 1);
+      d = `M${sx.toFixed(1)},${sy.toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}`;
+      const t = o.lt ?? 0.5, m = (1 - t) * (1 - t), q = 2 * (1 - t) * t, w = t * t;
+      const sg = o.ls ?? (bend < 0 ? -1 : 1), off = o.lo ?? 11;
+      lx = m * A.x + q * cx + w * B.x + nx * off * sg; ly = m * A.y + q * cy + w * B.y + ny * off * sg;
+    }
+    const mk = o.dir ? ` marker-end="url(#${uid}-${/^c\d$/.test(o.c || '') ? o.c : 'e'})"` : '';
+    E += `<path class="${cls}" d="${d}"${mk}/>`;
+    if (s.click) H += `<path class="hit" data-e="${ei}" d="${d}"/>`;
+    if (o.label) T += `<text class="el ${o.c || ''}${o.wt ? ' wt' : ''}" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="central">${o.label}</text>`;
+  });
+  let V = '';
+  Object.keys(N).forEach(n => {
+    const P = pt(n), lab = (n in L) ? L[n] : n;
+    const cls = 'nd' + ((s.hl || []).includes(n) ? ' on' : '') + ((s.iso || []).includes(n) ? ' iso' : '');
+    V += `<g class="${cls}"><circle cx="${P.x}" cy="${P.y}" r="${r}"/>` + (lab !== '' ? `<text x="${P.x}" y="${P.y}" text-anchor="middle" dominant-baseline="central" style="font-size:${fs}px">${lab}</text>` : '') + '</g>';
+    if (s.deg && s.deg[n] != null) {
+      const off = (s.degOff || {})[n] || [r + 5, -r - 2];
+      V += `<text class="dg" x="${P.x + off[0]}" y="${P.y + off[1]}" text-anchor="middle" dominant-baseline="central">${s.deg[n]}</text>`;
+    }
+  });
+  return out + E + V + T + H + '</svg>';
+}
+const sub = { D1: 'D₁', D2: 'D₂', D3: 'D₃', S1: 'S₁', S2: 'S₂', S3: 'S₃' };
+const pent = { A: [80, 18], B: [146, 66], C: [121, 144], D: [39, 144], E: [14, 66] };
+const GR = {
+  k33: { w: 280, h: 180, labels: sub, fs: 11, nodes: { D1: [40, 30], D2: [140, 30], D3: [240, 30], S1: [40, 150], S2: [140, 150], S3: [240, 150] },
+    edges: ['D1', 'D2', 'D3'].flatMap(d => ['S1', 'S2', 'S3'].map(s => [d, s])) },
+  bow: { w: 160, h: 162, nodes: pent, edges: [['A', 'B'], ['B', 'C'], ['C', 'A'], ['A', 'D'], ['D', 'E'], ['E', 'A']] }
+};
+
+/* ---------- helpers ---------- */
+const INF = Infinity;
+const LET = 'ABCDEFGHIJKL';
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const num = s => { const t = String(s ?? '').trim().replace(',', '.'); if (t === '') return NaN; const m = t.match(/^(-?\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/); return m ? +m[1] / +m[2] : Number(t); };
+const fmtD = d => d === INF ? '∞' : d;
+const BTN = { chk: L2('Skontrolovať', 'Перевірити'), sol: L2('Riešenie', 'Розв’язок'), newG: L2('Nový graf', 'Новий граф') };
+
+function mkAdj(g) { const A = {}; Object.keys(g.nodes).forEach(v => A[v] = []); g.edges.forEach(([a, b, w], i) => { A[a].push([b, w, i]); if (!g.directed) A[b].push([a, w, i]); }); Object.values(A).forEach(l => l.sort((x, y) => x[0].localeCompare(y[0]))); return A; }
+function eIdx(g, a, b) { return g.edges.findIndex(([x, y]) => (x === a && y === b) || (!g.directed && x === b && y === a)); }
+function wspec(g, opt = {}) {
+  return { w: g.w, h: g.h, nodes: g.nodes, labels: g.labels, r: g.r || 14, fs: g.fs, hl: opt.hl || [], iso: opt.iso || [], click: opt.click, deg: opt.deg, degOff: opt.degOff,
+    edges: g.edges.map(([a, b, w], i) => [a, b, Object.assign({ label: opt.nolabel ? '' : String(w), lo: 0, wt: 1, lt: g.lt ? g.lt[i] : .5, dir: g.directed ? 1 : 0, bend: g.bend ? g.bend[i] : 0 }, (opt.ec || {})[i] || {})]).concat(opt.extra || []) };
+}
+
+/* ---------- random planar-ish graph (up to 12 vertices) ---------- */
+function segX(p1, p2, p3, p4) {
+  const d = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  const d1 = d(p3, p4, p1), d2 = d(p3, p4, p2), d3 = d(p1, p2, p3), d4 = d(p1, p2, p4);
+  return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
+}
+function ptSeg(p, a, b) { const dx = b[0] - a[0], dy = b[1] - a[1]; let t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy); t = Math.max(0, Math.min(1, t)); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); }
+function randGraph(n, { extra = 3, wmin = 1, wmax = 9 } = {}) {
+  const C = 100, M = 35, cols = n <= 9 ? 3 : 4, rows = 3, cells = cols * rows;
+  for (let tries = 0; tries < 500; tries++) {
+    const cl = shuffle([...Array(cells).keys()]).slice(0, n).sort((a, b) => a - b);
+    const pts = cl.map(c => [M + (c % cols) * C + rnd(-14, 14), M + Math.floor(c / cols) * C + rnd(-12, 12)]);
+    const ids = LET.slice(0, n).split(''), nodes = {};
+    ids.forEach((v, i) => nodes[v] = pts[i]);
+    const cand = [];
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      const len = Math.hypot(pts[i][0] - pts[j][0], pts[i][1] - pts[j][1]);
+      if (len > C * 2.3) continue;
+      let bad = false;
+      for (let k = 0; k < n; k++) if (k !== i && k !== j && ptSeg(pts[k], pts[i], pts[j]) < 26) bad = true;
+      if (!bad) cand.push({ i, j, len });
+    }
+    const crosses = (e, ch) => ch.some(f => f.i !== e.i && f.i !== e.j && f.j !== e.i && f.j !== e.j && segX(pts[e.i], pts[e.j], pts[f.i], pts[f.j]));
+    const par = [...Array(n).keys()], fnd = x => par[x] === x ? x : (par[x] = fnd(par[x]));
+    const chosen = [];
+    cand.map(e => ({ e, k: e.len + Math.random() * 70 })).sort((a, b) => a.k - b.k).forEach(({ e }) => {
+      if (fnd(e.i) !== fnd(e.j) && !crosses(e, chosen)) { par[fnd(e.i)] = fnd(e.j); chosen.push(e); }
+    });
+    if (chosen.length < n - 1) continue;
+    shuffle(cand.filter(e => !chosen.includes(e) && e.len < C * 1.6)).forEach(e => { if (chosen.length < n - 1 + extra && !crosses(e, chosen)) chosen.push(e); });
+    return { w: (cols - 1) * C + 2 * M, h: (rows - 1) * C + 2 * M, nodes, edges: chosen.map(e => [ids[e.i], ids[e.j], rnd(wmin, wmax)]) };
+  }
+  return null;
+}
+function orientFrom(g, s) {
+  const und = mkAdj(Object.assign({}, g, { directed: false })), seen = new Set([s]), q = [s], tree = new Map();
+  while (q.length) { const u = q.shift(); und[u].forEach(([v, w, i]) => { if (!seen.has(v)) { seen.add(v); q.push(v); tree.set(i, [u, v]); } }); }
+  const edges = g.edges.map(([a, b, w], i) => tree.has(i) ? [...tree.get(i), w] : (Math.random() < .5 ? [a, b, w] : [b, a, w]));
+  return Object.assign({}, g, { edges, directed: true });
+}
+
+/* ---------- stepper: render(k) -> {svg, sk, uk, extra} ---------- */
+function stepper(el, n, render) {
+  let k = 0;
+  el.innerHTML = `<div class="pl-svg"></div><div class="pl-ctrl"><button type="button" data-a="first" aria-label="start">⏮</button><button type="button" data-a="prev" aria-label="back">◀</button><span class="pl-k"></span><button type="button" data-a="next" aria-label="next">▶</button><button type="button" data-a="last" aria-label="end">⏭</button></div><div class="pl-cap"></div><div class="pl-extra"></div>`;
+  const $ = q => el.querySelector(q);
+  const draw = () => { const r = render(k); $('.pl-svg').innerHTML = r.svg; $('.pl-cap').innerHTML = L2(r.sk, r.uk); $('.pl-extra').innerHTML = r.extra || ''; $('.pl-k').textContent = (k === 0 ? 'start' : k) + ' / ' + n; };
+  el.querySelector('.pl-ctrl').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; k = { first: 0, prev: Math.max(0, k - 1), next: Math.min(n, k + 1), last: n }[b.dataset.a]; draw(); });
+  draw();
+}
+
+/* ---------- feedback ---------- */
+function fbShow(el, ok, items) {
+  el.hidden = false; el.className = 'fb ' + (ok ? 'good' : 'badf');
+  el.innerHTML = ok ? L2('Všetko správne! 🎉', 'Усе правильно! 🎉') : `<b>${L2('Treba opraviť:', 'Потрібно виправити:')}</b><ul>${items.map(x => `<li>${x}</li>`).join('')}</ul>`;
+}
+const clearMarks = root => root.querySelectorAll('.ok-c,.bad-c').forEach(x => x.classList.remove('ok-c', 'bad-c'));
+function ctlHTML(nOpts, nDef, nLabel, newLbl, extra = '') {
+  return `<div class="ctl"><label>${nLabel}: <select class="n">${nOpts.map(k => `<option ${k === nDef ? 'selected' : ''}>${k}</option>`).join('')}</select></label>${extra}
+  <button type="button" class="btn new">${newLbl || BTN.newG}</button>
+  <button type="button" class="btn pri chk">${BTN.chk}</button>
+  <button type="button" class="btn sol">${BTN.sol}</button></div>`;
+}
+
+/* ---------- Dijkstra ---------- */
+function dijRun(g, s) {
+  const A = mkAdj(g), V = Object.keys(g.nodes), d = {}, p = {}, fixed = [], rows = [];
+  V.forEach(v => d[v] = INF); d[s] = 0;
+  for (let r = 0; r < V.length; r++) {
+    const upd = [], tries = [];
+    if (r > 0) {
+      const u = fixed[r - 1];
+      A[u].forEach(([v, w]) => {
+        if (fixed.includes(v)) return;
+        const nw = d[u] + w, ch = nw < d[v];
+        tries.push({ u, v, du: d[u], w, old: d[v], nw, ch });
+        if (ch) { upd.push([v, d[v], nw]); d[v] = nw; p[v] = u; }
+      });
+    }
+    const un = V.filter(v => !fixed.includes(v)), m = Math.min(...un.map(v => d[v])), cand = un.filter(v => d[v] === m).sort();
+    const labels = {}; un.forEach(v => labels[v] = { d: d[v], p: p[v] });
+    rows.push({ labels, cand, fix: cand[0], upd, tries, from: r > 0 ? fixed[r - 1] : null });
+    fixed.push(cand[0]);
+  }
+  return { rows, d, p, order: fixed };
+}
+const evalLine = t => `W(${t.v}) = W(${t.u}) + w(${t.u},${t.v}) = ${t.du} + ${t.w} = ${t.nw} ${t.ch ? '&lt;' : '≥'} ${fmtD(t.old)}` + (t.ch ? ' <b class="zm">ZM</b>' : ` <span class="muted">${L2('bez zmeny', 'без змін')}</span>`);
+function evalBlock(run, upto) {
+  let h = '';
+  run.rows.slice(0, upto).forEach((row, r) => {
+    if (r === 0) { h += `<li>${L2(`Inicializácia: W(${row.fix}) = 0, ostatné W = ∞. Fixujeme <b>${row.fix}</b>.`, `Ініціалізація: W(${row.fix}) = 0, решта W = ∞. Фіксуємо <b>${row.fix}</b>.`)}</li>`; return; }
+    h += `<li>${L2(`Z vrcholu <b>${row.from}</b>:`, `З вершини <b>${row.from}</b>:`)}<div class="evl">${row.tries.length ? row.tries.map(evalLine).join('<br>') : L2('žiadni nefixovaní susedia', 'немає незафіксованих сусідів')}</div>` +
+      L2(`Najmenšie W má <b>${row.fix}</b> = ${fmtD(row.labels[row.fix].d)} → fixujeme.`, `Найменше W має <b>${row.fix}</b> = ${fmtD(row.labels[row.fix].d)} → фіксуємо.`) + '</li>';
+  });
+  return `<ol class="log">${h}</ol>`;
+}
+const cellTxt = L => L.d === INF ? '∞' : `<small>${L.p || '&nbsp;'}</small>${L.d}`;
+function dijTable(run, cols, upto) {
+  let h = '<table class="dt"><thead><tr><th>#</th>' + cols.map(v => `<th>${v}</th>`).join('') + '</tr></thead><tbody>';
+  run.rows.slice(0, upto).forEach((row, r) => {
+    h += `<tr><td class="rn">${r + 1}</td>` + cols.map(v => {
+      if (run.order.slice(0, r).includes(v)) return '<td class="fx"></td>';
+      return `<td class="${row.fix === v ? 'fxn' : ''}">${cellTxt(row.labels[v])}</td>`;
+    }).join('') + '</tr>';
+  });
+  return h + '</tbody></table>';
+}
+function dijPath(run, s, t) { if (run.d[t] === INF) return []; const p = [t]; while (p[0] !== s) p.unshift(run.p[p[0]]); return p; }
+function dijDemo(el, g, s, target) {
+  const run = dijRun(g, s), V = Object.keys(g.nodes), cols = [s, ...V.filter(v => v !== s).sort()], n = V.length, sep = g.directed ? '→' : '–';
+  stepper(el, n, k => {
+    const fixed = run.order.slice(0, k), ec = {};
+    fixed.forEach(v => { if (v !== s && run.p[v]) ec[eIdx(g, run.p[v], v)] = { c: 'c2' }; });
+    let sk, uk;
+    if (k === 0) { sk = `Začiatok: W(${s}) = 0, ostatné vrcholy ∞. Klikaj ▶.`; uk = `Початок: W(${s}) = 0, у решти вершин ∞. Натискай ▶.`; }
+    else {
+      const row = run.rows[k - 1], up = row.upd.map(([v, o, nw]) => `${v}: ${fmtD(o)} → ${nw}`).join(', ');
+      sk = (row.from ? `Z vrcholu <b>${row.from}</b> aktualizujeme susedov: ${up || 'nič sa nezlepšilo'}. ` : '') + `Najmenšie W má <b>${row.fix}</b> (${fmtD(row.labels[row.fix].d)}) → fixujeme ho.`;
+      uk = (row.from ? `З вершини <b>${row.from}</b> оновлюємо сусідів: ${up || 'нічого не покращилося'}. ` : '') + `Найменше W має <b>${row.fix}</b> (${fmtD(row.labels[row.fix].d)}) → фіксуємо її.`;
+      if (k === n && target) {
+        const p = dijPath(run, s, target);
+        sk += `<br>Hotovo. Cestu čítame odzadu: ${p.slice().reverse().join(' ← ')}. Najkratšia cesta ${s} → ${target}: <b>${p.join(sep)}</b> = ${run.d[target]}.`;
+        uk += `<br>Готово. Шлях читаємо з кінця: ${p.slice().reverse().join(' ← ')}. Найкоротший шлях ${s} → ${target}: <b>${p.join(sep)}</b> = ${run.d[target]}.`;
+        p.slice(1).forEach((v, i) => { ec[eIdx(g, p[i], v)] = { c: 'c1' }; });
+      }
+    }
+    const ev = k > 0 && run.rows[k - 1].tries.length ? `<div class="evl box">${run.rows[k - 1].tries.map(evalLine).join('<br>')}</div>` : '';
+    return { svg: G(wspec(g, { hl: fixed, ec })), sk, uk, extra: ev + `<div class="scroll">${dijTable(run, cols, k)}</div>` };
+  });
+}
+function parseCell(s) {
+  s = (s || '').trim();
+  if (s === '' || /^(∞|inf|oo|-|x)$/i.test(s)) return { d: INF, p: null };
+  const m = s.match(/^([A-Za-z])?\s*[,:;\/]?\s*(\d+)$/);
+  return m ? { d: +m[2], p: m[1] ? m[1].toUpperCase() : null } : null;
+}
+function genDij(root) {
+  let g, s, run, cols, target, A;
+  root.innerHTML = ctlHTML([6, 7, 8, 9, 10, 11, 12], 12, L2('Vrcholov', 'Вершин'), '', `<label><input type="checkbox" class="dir"> ${L2('orientovaný', 'орієнтований')}</label>`) +
+    `<p class="tq"></p><div class="gfig wide"></div>
+   <div class="scroll"><table class="dt"></table></div>
+   <div class="ctl pq"></div><div class="fb" hidden></div><div class="sl"></div>`;
+  const $ = q => root.querySelector(q);
+  function make() {
+    const n = +$('.n').value;
+    g = randGraph(n, { extra: Math.ceil(n / 2) + 2, wmin: 1, wmax: 12 });
+    const V = Object.keys(g.nodes).sort(); s = V[rnd(0, V.length - 1)];
+    if ($('.dir').checked) g = orientFrom(g, s);
+    A = mkAdj(g); run = dijRun(g, s); cols = [s, ...V.filter(v => v !== s)];
+    const reach = cols.slice(1).filter(v => run.d[v] < INF).sort((a, b) => run.d[b] - run.d[a]);
+    target = reach[rnd(0, Math.max(0, Math.min(2, reach.length - 1)))];
+    $('.tq').innerHTML = L2(`Nájdite najkratšiu cestu z vrcholu <b>${s}</b> do vrcholu <b>${target}</b>${g.directed ? ' v orientovanom grafe' : ''}. Vyplňte tabuľku (${n} riadkov).`, `Знайдіть найкоротший шлях із вершини <b>${s}</b> у вершину <b>${target}</b>${g.directed ? ' в орієнтованому графі' : ''}. Заповніть таблицю (${n} рядків).`);
+    $('.gfig').innerHTML = G(wspec(g, { hl: [s] }));
+    let h = '<thead><tr><th>#</th>' + cols.map(v => `<th>${v}</th>`).join('') + `<th>${L2('fixujeme', 'фіксуємо')}</th></tr></thead><tbody>`;
+    for (let r = 0; r < n; r++) {
+      h += `<tr><td class="rn">${r + 1}</td>` + cols.map(v => r === 0 ? `<td class="given" data-v="${v}">${v === s ? '0' : '∞'}</td>` : `<td data-v="${v}"><input class="ci" data-v="${v}" autocomplete="off" spellcheck="false" aria-label="${v}"></td>`).join('') +
+        `<td><select class="fs" aria-label="fix"><option value="">?</option>${cols.map(v => `<option>${v}</option>`).join('')}</select></td></tr>`;
+    }
+    $('.dt').innerHTML = h + '</tbody>';
+    $('.pq').innerHTML = `<label>${L2('Najkratšia cesta', 'Найкоротший шлях')} ${s} → ${target}: <input class="tx pth" placeholder="${s}-…-${target}" autocomplete="off"></label><label>${L2('dĺžka', 'довжина')}: <input class="ci len" autocomplete="off"></label>`;
+    $('.fb').hidden = true; $('.sl').innerHTML = ''; sync();
+  }
+  function sync() {
+    const trs = [...root.querySelectorAll('.dt tbody tr')], chosen = trs.map(tr => tr.querySelector('.fs').value);
+    trs.forEach((tr, r) => {
+      const before = chosen.slice(0, r);
+      tr.querySelectorAll('td[data-v]').forEach(td => {
+        const v = td.dataset.v, inp = td.querySelector('input');
+        td.classList.toggle('fx', before.includes(v));
+        td.classList.toggle('fxn', chosen[r] === v && !before.includes(v));
+        if (inp) inp.disabled = before.includes(v);
+      });
+    });
+  }
+  const w = (u, v) => { const e = A[u].find(x => x[0] === v); return e ? e[1] : undefined; };
+  function check() {
+    clearMarks(root);
+    const trs = [...root.querySelectorAll('.dt tbody tr')], d = {}, p = {}, fixed = [], errs = [];
+    let cellErr = 0, selErr = 0;
+    cols.forEach(v => d[v] = INF); d[s] = 0;
+    trs.forEach((tr, r) => {
+      if (r > 0) {
+        const u = fixed[r - 1];
+        A[u].forEach(([v, ww]) => { if (!fixed.includes(v) && d[u] + ww < d[v]) { d[v] = d[u] + ww; p[v] = u; } });
+        tr.querySelectorAll('input.ci').forEach(inp => {
+          const v = inp.dataset.v, td = inp.parentNode;
+          if (fixed.includes(v)) return;
+          if (inp.disabled) { td.classList.add('bad-c'); cellErr++; return; }
+          const val = parseCell(inp.value);
+          let ok = !!val && val.d === d[v];
+          if (ok && val.p) ok = d[v] !== INF && fixed.some(u => u.toUpperCase() === val.p && w(u, v) !== undefined && d[u] + w(u, v) === d[v]);
+          td.classList.add(ok ? 'ok-c' : 'bad-c'); if (!ok) cellErr++;
+        });
+      }
+      const sel = tr.querySelector('.fs'), un = cols.filter(v => !fixed.includes(v)), m = Math.min(...un.map(v => d[v])), cand = un.filter(v => d[v] === m);
+      if (cand.includes(sel.value)) { sel.classList.add('ok-c'); fixed.push(sel.value); } else { sel.classList.add('bad-c'); selErr++; fixed.push(cand.sort()[0]); }
+    });
+    if (cellErr) errs.push(L2(`nesprávne bunky v tabuľke: ${cellErr}`, `неправильних клітинок у таблиці: ${cellErr}`));
+    if (selErr) errs.push(L2(`nesprávne zvolený fixovaný vrchol: ${selErr}× (vždy ten s najmenším W)`, `неправильно вибрана вершина для фіксації: ${selErr}× (завжди та, що має найменше W)`));
+    const pi = $('.pth'), li = $('.len'), letters = (pi.value.toUpperCase().match(/[A-Z]/g) || []);
+    let okP = letters[0] === s && letters[letters.length - 1] === target && letters.length > 1, sum = 0;
+    for (let i = 1; okP && i < letters.length; i++) { const x = w(letters[i - 1], letters[i]); if (x === undefined) okP = false; else sum += x; }
+    okP = okP && sum === run.d[target];
+    pi.classList.add(okP ? 'ok-c' : 'bad-c'); if (!okP) errs.push(L2(`cesta ${s} → ${target} nie je najkratšia alebo neexistuje`, `шлях ${s} → ${target} не найкоротший або не існує`));
+    const okL = num(li.value) === run.d[target]; li.classList.add(okL ? 'ok-c' : 'bad-c'); if (!okL) errs.push(L2('dĺžka cesty nesedí', 'довжина шляху неправильна'));
+    fbShow($('.fb'), !errs.length, errs);
+  }
+  function solve() {
+    const trs = [...root.querySelectorAll('.dt tbody tr')];
+    trs.forEach((tr, r) => { tr.querySelector('.fs').value = run.rows[r].fix; });
+    sync();
+    trs.forEach((tr, r) => tr.querySelectorAll('input.ci').forEach(inp => { const L = run.rows[r].labels[inp.dataset.v]; inp.value = L ? (L.d === INF ? '∞' : (L.p || '') + L.d) : ''; }));
+    const P = dijPath(run, s, target);
+    $('.pth').value = P.join('-'); $('.len').value = run.d[target];
+    check();
+    const ec = {}; P.slice(1).forEach((v, i) => ec[eIdx(g, P[i], v)] = { c: 'c1' });
+    $('.gfig').innerHTML = G(wspec(g, { hl: [s, target], ec }));
+    const sep = g.directed ? '→' : '–', ws = P.slice(1).map((v, i) => w(P[i], v)).join(' + ');
+    $('.sl').innerHTML = `<details open><summary>${L2('Hodnotiace funkcie – všetky fázy (takto to píšte na písomke)', 'Оцінювальні функції – усі фази (так писати на контрольній)')}</summary>${evalBlock(run, run.rows.length)}
+      <p>${L2(`Cestu čítame odzadu cez predchodcov: ${P.slice().reverse().join(' ← ')}.<br>Cesta(${s},${target}) = <b>${P.join(sep)}</b>, váha = ${ws} = <b>${run.d[target]}</b>`, `Шлях читаємо з кінця через попередників: ${P.slice().reverse().join(' ← ')}.<br>Шлях(${s},${target}) = <b>${P.join(sep)}</b>, вага = ${ws} = <b>${run.d[target]}</b>`)}</p></details>`;
+  }
+  root.addEventListener('change', e => { if (e.target.matches('.fs')) sync(); if (e.target.matches('.n,.dir')) make(); });
+  root.addEventListener('click', e => { if (e.target.closest('.new')) make(); if (e.target.closest('.chk')) check(); if (e.target.closest('.sol')) solve(); });
+  make();
+}
+
+/* ---------- Minimum spanning tree: Kruskal / Prim / Borůvka ---------- */
+const eName = (g, i) => `${g.edges[i][0]}${g.edges[i][1]}`;
+function mstRun(g, alg, root) {
+  const V = Object.keys(g.nodes).sort(), n = V.length, steps = [], tree = [], log = [];
+  const ew = i => g.edges[i][2], byW = (a, b) => ew(a) - ew(b) || a - b;
+  const par = {}; V.forEach(v => par[v] = v); const f = x => par[x] === x ? x : (par[x] = f(par[x]));
+  const treeEc = () => { const ec = {}; tree.forEach(i => ec[i] = { c: 'c3' }); return ec; };
+  if (alg === 'kruskal') {
+    const rej = [];
+    for (const i of g.edges.map((e, i) => i).sort(byW)) {
+      if (tree.length === n - 1) break;
+      const [a, b, w] = g.edges[i], ok = f(a) !== f(b);
+      if (ok) { par[f(a)] = f(b); tree.push(i); } else rej.push(i);
+      const ec = treeEc(); rej.forEach(j => ec[j] = { c: 'bad' });
+      const tot = tree.reduce((s, j) => s + ew(j), 0);
+      const sk = `Hrana <b>${a}${b}</b> (${w}): ` + (ok ? 'spája dve rôzne časti → pridáme ✓' : 'vytvorila by cyklus → preskočíme ✗') + `. Váha zatiaľ: ${tot}.`;
+      const uk = `Ребро <b>${a}${b}</b> (${w}): ` + (ok ? 'з’єднує дві різні частини → додаємо ✓' : 'утворило б цикл → пропускаємо ✗') + `. Вага поки що: ${tot}.`;
+      steps.push({ ec, sk, uk }); log.push(`${a}${b} (${w}) ${ok ? '✓' : '✗ ' + L2('cyklus', 'цикл')}`);
+    }
+  } else if (alg === 'prim') {
+    const T = [root];
+    while (T.length < n) {
+      const S = g.edges.map((e, i) => i).filter(i => T.includes(g.edges[i][0]) !== T.includes(g.edges[i][1])).sort(byW);
+      if (!S.length) break;
+      const pick = S[0], v = T.includes(g.edges[pick][0]) ? g.edges[pick][1] : g.edges[pick][0];
+      const ec = treeEc(); S.forEach(i => ec[i] = { c: 'c4' }); ec[pick] = { c: 'c1' };
+      const Ss = S.map(i => `${eName(g, i)}(${ew(i)})`).join(', ');
+      steps.push({ ec, sk: `T = {${T.join(', ')}}<br>S = {${Ss}}<br>→ najmenšia je <b>${eName(g, pick)} (${ew(pick)})</b>, pridáme vrchol <b>${v}</b>.`, uk: `T = {${T.join(', ')}}<br>S = {${Ss}}<br>→ найменше <b>${eName(g, pick)} (${ew(pick)})</b>, додаємо вершину <b>${v}</b>.` });
+      log.push(`T = {${T.join(', ')}} · S = {${Ss}} → <b>${eName(g, pick)} (${ew(pick)})</b>`);
+      tree.push(pick); T.push(v);
+    }
+    log.push(`T = {${T.join(', ')}} = V(G)`);
+  } else {
+    let round = 0;
+    while (tree.length < n - 1) {
+      round++;
+      const comps = {}; V.forEach(v => (comps[f(v)] = comps[f(v)] || []).push(v));
+      const pick = new Map();
+      Object.entries(comps).forEach(([r, vs]) => {
+        const out = g.edges.map((e, i) => i).filter(i => (f(g.edges[i][0]) === r) !== (f(g.edges[i][1]) === r)).sort(byW);
+        if (out.length) pick.set(r, out[0]);
+      });
+      const lines = [...pick.entries()].map(([r, i]) => `{${comps[r].join(',')}} → ${eName(g, i)} (${ew(i)})`);
+      const added = [];
+      [...new Set(pick.values())].forEach(i => { const [a, b] = g.edges[i]; if (f(a) !== f(b)) { par[f(a)] = f(b); tree.push(i); added.push(i); } });
+      const ec = treeEc(); added.forEach(i => ec[i] = { c: 'c1' });
+      steps.push({ ec, sk: `<b>${round}. kolo</b> – každý komponent vyberie najlacnejšiu hranu von:<br>${lines.join('<br>')}`, uk: `<b>${round}-й раунд</b> – кожна компонента вибирає найдешевше ребро назовні:<br>${lines.join('<br>')}` });
+      log.push(`${L2(round + '. kolo', round + '-й раунд')}: ${lines.join('; ')}`);
+      if (!added.length) break;
+    }
+  }
+  const total = tree.reduce((s, i) => s + ew(i), 0);
+  steps.push({ ec: treeEc(), sk: `Hotovo: ${tree.length} hrán = n − 1. Váha kostry = ${tree.map(ew).join(' + ')} = <b>${total}</b>.`, uk: `Готово: ${tree.length} ребер = n − 1. Вага остова = ${tree.map(ew).join(' + ')} = <b>${total}</b>.` });
+  log.push(`<b>${L2('Váha kostry', 'Вага остова')} = ${tree.map(ew).join(' + ')} = ${total}</b>`);
+  return { steps, tree, total, log };
+}
+const MSTA = { kruskal: L2('Kruskal', 'Крускал'), prim: L2('Prim', 'Прим'), boruvka: L2('Borůvka', 'Борувка') };
+function mstDemo(el, g, { algs = ['kruskal', 'prim', 'boruvka'], root } = {}) {
+  el.innerHTML = `<div class="ctl"><label>${L2('Algoritmus', 'Алгоритм')}: <select class="alg">${algs.map(a => `<option value="${a}">${MSTA[a]}</option>`).join('')}</select></label>
+   <label class="rw">${L2('koreň', 'корінь')}: <select class="rt">${Object.keys(g.nodes).sort().map(v => `<option ${v === root ? 'selected' : ''}>${v}</option>`).join('')}</select></label></div><div class="stp player"></div>`;
+  const intro = {
+    kruskal: ['Hrany berieme od najmenšej váhy. Zelená = v kostre, červená prerušovaná = cyklus. Klikaj ▶.', 'Беремо ребра від найменшої ваги. Зелене = в остові, червоне пунктирне = цикл. Натискай ▶.'],
+    prim: ['Začneme v koreni. Oranžové = množina S (hrany z T von), červená = vybraná. Klikaj ▶.', 'Починаємо в корені. Помаранчеві = множина S (ребра з T назовні), червоне = вибране. Натискай ▶.'],
+    boruvka: ['Na začiatku je každý vrchol samostatný komponent. Klikaj ▶.', 'На початку кожна вершина – окрема компонента. Натискай ▶.']
+  };
+  const go = () => {
+    const alg = el.querySelector('.alg').value; el.querySelector('.rw').style.display = alg === 'prim' ? '' : 'none';
+    const r = mstRun(g, alg, el.querySelector('.rt').value);
+    stepper(el.querySelector('.stp'), r.steps.length, k => k === 0
+      ? { svg: G(wspec(g, { hl: alg === 'prim' ? [el.querySelector('.rt').value] : [] })), sk: intro[alg][0], uk: intro[alg][1] }
+      : Object.assign({ svg: G(wspec(g, { ec: r.steps[k - 1].ec })) }, r.steps[k - 1]));
+  };
+  el.addEventListener('change', go); go();
+}
+function matrixHTML(g, sel) {
+  const V = Object.keys(g.nodes).sort();
+  return '<table class="mx"><tr><th></th>' + V.map(v => `<th>${v}</th>`).join('') + '</tr>' + V.map(a => `<tr><th>${a}</th>` + V.map(b => {
+    if (a === b) return '<td class="dg0">·</td>';
+    const i = eIdx(g, a, b); return i < 0 ? '<td class="no">–</td>' : `<td class="mc${sel && sel.has(i) ? ' sel' : ''}" data-e="${i}">${g.edges[i][2]}</td>`;
+  }).join('') + '</tr>').join('') + '</table>';
+}
+function genKr(root) {
+  let g, sel = new Set(), solved = false, rt;
+  root.innerHTML = ctlHTML([6, 7, 8, 9, 10, 11, 12], 9, L2('Vrcholov', 'Вершин'), '', `<label>${L2('Algoritmus', 'Алгоритм')}: <select class="alg"><option value="kruskal">${MSTA.kruskal}</option><option value="prim">${MSTA.prim}</option><option value="boruvka">${MSTA.boruvka}</option></select></label>
+    <label>${L2('Zadanie', 'Завдання')}: <select class="view"><option value="g">${L2('graf', 'граф')}</option><option value="t">${L2('tabuľka', 'таблиця')}</option></select></label>`) +
+    `<p class="tq"></p><div class="gfig wide"></div><div class="scroll mxw"></div><div class="stat"></div><div class="fb" hidden></div><ol class="log"></ol>`;
+  const $ = q => root.querySelector(q), n = () => Object.keys(g.nodes).length;
+  function draw() {
+    const tab = $('.view').value === 't', ec = {}; sel.forEach(i => ec[i] = { c: 'c3' });
+    $('.gfig').style.display = tab && !solved ? 'none' : '';
+    $('.gfig').innerHTML = G(wspec(g, { ec, click: !solved && !tab, hl: $('.alg').value === 'prim' ? [rt] : [] }));
+    $('.mxw').innerHTML = tab ? matrixHTML(g, sel) : '';
+    let w = 0; sel.forEach(i => w += g.edges[i][2]);
+    $('.stat').innerHTML = L2(`Vybraté hrany: <b>${sel.size}</b> (treba ${n() - 1}) · váha: <b>${w}</b>`, `Вибрано ребер: <b>${sel.size}</b> (потрібно ${n() - 1}) · вага: <b>${w}</b>`);
+  }
+  function task() {
+    const a = $('.alg').value, tab = $('.view').value === 't';
+    $('.tq').innerHTML = L2(`Nájdite minimálnu kostru ${a === 'prim' ? `Primovým algoritmom s koreňom <b>${rt}</b>` : a === 'kruskal' ? 'Kruskalovým algoritmom' : 'Borůvkovým algoritmom'}. ${tab ? 'Graf je zadaný tabuľkou – klikaj na bunky s váhami.' : 'Klikaj na hrany.'}`,
+      `Знайдіть мінімальний остов ${a === 'prim' ? `алгоритмом Прима з коренем <b>${rt}</b>` : a === 'kruskal' ? 'алгоритмом Крускала' : 'алгоритмом Борувки'}. ${tab ? 'Граф задано таблицею – натискай на клітинки з вагами.' : 'Натискай на ребра.'}`);
+  }
+  function make() { g = randGraph(+$('.n').value, { extra: rnd(4, 7), wmin: 1, wmax: 12 }); rt = Object.keys(g.nodes)[rnd(0, n() - 1)]; sel = new Set(); solved = false; $('.fb').hidden = true; $('.log').innerHTML = ''; task(); draw(); }
+  function check() {
+    const V = Object.keys(g.nodes), par = {}; V.forEach(v => par[v] = v);
+    const f = x => par[x] === x ? x : (par[x] = f(par[x])); let cyc = false, w = 0;
+    sel.forEach(i => { const [a, b, x] = g.edges[i]; w += x; if (f(a) === f(b)) cyc = true; else par[f(a)] = f(b); });
+    const best = mstRun(g, 'kruskal').total, errs = [];
+    if (cyc) errs.push(L2('vybraté hrany obsahujú cyklus – kostra je strom', 'вибрані ребра містять цикл – остов має бути деревом'));
+    else if (sel.size < V.length - 1) errs.push(L2(`ešte nie sú pospájané všetky vrcholy (kostra má n − 1 = ${V.length - 1} hrán)`, `ще не всі вершини з’єднані (в остові n − 1 = ${V.length - 1} ребер)`));
+    else if (w !== best) errs.push(L2(`je to kostra, ale nie minimálna: váha ${w}, minimum je menšie`, `це остов, але не мінімальний: вага ${w}, мінімум менший`));
+    fbShow($('.fb'), !errs.length, errs);
+    if (!errs.length) $('.fb').innerHTML += ' ' + L2(`Váha ${w}.`, `Вага ${w}.`);
+  }
+  function solve() {
+    const r = mstRun(g, $('.alg').value, rt);
+    sel = new Set(r.tree); solved = true; draw();
+    $('.log').innerHTML = r.log.map(x => `<li>${x}</li>`).join(''); $('.fb').hidden = true;
+  }
+  root.addEventListener('click', e => {
+    const h = e.target.closest('.hit,.mc');
+    if (h && !solved) { const i = +h.dataset.e; sel.has(i) ? sel.delete(i) : sel.add(i); draw(); return; }
+    if (e.target.closest('.new')) make(); if (e.target.closest('.chk')) check(); if (e.target.closest('.sol')) solve();
+  });
+  root.addEventListener('change', e => { if (e.target.matches('.n')) make(); if (e.target.matches('.alg,.view')) { solved = false; sel = new Set(); $('.log').innerHTML = ''; $('.fb').hidden = true; task(); draw(); } });
+  make();
+}
+
+/* ---------- Hamiltonian cycle / path (TSP heuristics), undirected and directed ---------- */
+const ALGN = {
+  nn: [L2('najbližší sused (nearest neighbor)', 'найближчий сусід (nearest neighbor)')],
+  rnn: [L2('opakovaný najbližší sused', 'повторний найближчий сусід')],
+  cl: [L2('najlacnejšia hrana (cheapest link)', 'найдешевше ребро (cheapest link)')],
+  ni: [L2('najbližšie vloženie (nearest insertion)', 'найближча вставка (nearest insertion)')],
+  bf: [L2('hrubá sila (všetky možnosti)', 'повний перебір (усі варіанти)')]
+};
+const ALGO = [['nn', L2('Nearest neighbor (najbližší sused)', 'Nearest neighbor (найближчий сусід)')], ['rnn', L2('Repetitive NN (opakovaný)', 'Repetitive NN (повторний)')],
+  ['cl', L2('Cheapest link (najlacnejšia hrana)', 'Cheapest link (найдешевше ребро)')], ['ni', L2('Nearest insertion (najbližšie vloženie)', 'Nearest insertion (найближча вставка)')], ['bf', L2('Hrubá sila', 'Повний перебір')]];
+function kgraph(V, W, directed) {
+  const n = V.length, nodes = {}, R = n === 4 ? 100 : 112;
+  V.forEach((v, i) => { const a = (-90 + 360 * i / n + (n === 4 ? -45 : 0)) * Math.PI / 180; nodes[v] = [150 + R * Math.cos(a), 140 + R * Math.sin(a)]; });
+  const edges = [], lt = [], bend = [];
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+    const side = j - i === 1 || (i === 0 && j === n - 1);
+    if (directed) { edges.push([V[i], V[j], W[V[i]][V[j]]], [V[j], V[i], W[V[j]][V[i]]]); lt.push(side ? .5 : .36, side ? .5 : .36); bend.push(11, 11); }
+    else { edges.push([V[i], V[j], W[V[i]][V[j]]]); lt.push(side ? .5 : .3); bend.push(0); }
+  }
+  return { w: 300, h: 280, nodes, edges, lt, bend, directed };
+}
+function randW(V, directed) {
+  const pairs = []; for (let i = 0; i < V.length; i++) for (let j = 0; j < V.length; j++) if (i !== j && (directed || i < j)) pairs.push([V[i], V[j]]);
+  const vals = shuffle([...Array(pairs.length + 10).keys()].map(x => x + 1)).slice(0, pairs.length), W = {};
+  V.forEach(v => W[v] = {});
+  pairs.forEach(([a, b], k) => { W[a][b] = vals[k]; if (!directed) W[b][a] = vals[k]; });
+  return W;
+}
+function tspSolve(V, W, alg, start, directed) {
+  const n = V.length, w = (a, b) => W[a][b], log = [], SEP = directed ? '→' : '–';
+  const cw = c => c.reduce((s, v, i) => s + w(v, c[(i + 1) % n]), 0), pw = p => p.slice(1).reduce((s, v, i) => s + w(p[i], v), 0);
+  const fmt = c => c.concat(c[0]).join(SEP), sumC = c => c.map((v, i) => w(v, c[(i + 1) % n])).join(' + ') + ' = ' + cw(c), sumP = p => p.slice(1).map((v, i) => w(p[i], v)).join(' + ') + ' = ' + pw(p);
+  const rot = (c, s) => { const i = c.indexOf(s); return c.slice(i).concat(c.slice(0, i)); };
+  const pathFromCycle = c => { let bi = 0; c.forEach((v, i) => { if (w(v, c[(i + 1) % n]) > w(c[bi], c[(bi + 1) % n])) bi = i; }); return rot(c, c[(bi + 1) % n]); };
+  const out = (cyc, path, extra = {}) => Object.assign({ cyc, weight: cw(cyc), path, pweight: pw(path), log }, extra);
+  const CYC = L2('kružnica', 'цикл'), PATH = L2('cesta', 'шлях');
+  if (alg === 'nn') {
+    const r = [start];
+    while (r.length < n) {
+      const u = r[r.length - 1], v = V.filter(x => !r.includes(x)).reduce((a, b) => w(u, b) < w(u, a) ? b : a);
+      log.push(L2(`Z <b>${u}</b>: najlacnejšia hrana k nenavštívenému vrcholu je ${u}${SEP}${v} (${w(u, v)})`, `З <b>${u}</b>: найдешевше ребро до невідвіданої вершини – ${u}${SEP}${v} (${w(u, v)})`));
+      r.push(v);
+    }
+    log.push(L2(`<b>Cesta</b> (všetky vrcholy navštívené, nevraciame sa): ${r.join(SEP)} = ${sumP(r)}`, `<b>Шлях</b> (усі вершини відвідано, не повертаємося): ${r.join(SEP)} = ${sumP(r)}`));
+    log.push(L2(`<b>Kružnica</b>: uzavrieme hranou ${r[n - 1]}${SEP}${start} (${w(r[n - 1], start)}): ${fmt(r)} = ${sumC(r)}`, `<b>Цикл</b>: замикаємо ребром ${r[n - 1]}${SEP}${start} (${w(r[n - 1], start)}): ${fmt(r)} = ${sumC(r)}`));
+    return out(r, r);
+  }
+  if (alg === 'rnn') {
+    const all = V.map(s => tspSolve(V, W, 'nn', s, directed)), best = Math.min(...all.map(x => x.weight)), bestP = Math.min(...all.map(x => x.pweight));
+    log.length = 0;
+    all.forEach(x => log.push(`NN ${x.cyc[0]}: ${CYC} ${fmt(x.cyc)} = ${x.weight}${x.weight === best ? ' ✓' : ''} · ${PATH} ${x.path.join(SEP)} = ${x.pweight}${x.pweight === bestP ? ' ✓' : ''}`));
+    const c = rot(all.find(x => x.weight === best).cyc, start), p = all.find(x => x.pweight === bestP).path;
+    log.push(L2(`Najlepšia kružnica (${best}), zapísaná od ${start}: <b>${fmt(c)}</b>; najlepšia cesta: <b>${p.join(SEP)}</b> = ${bestP}`, `Найкращий цикл (${best}), записаний від ${start}: <b>${fmt(c)}</b>; найкращий шлях: <b>${p.join(SEP)}</b> = ${bestP}`));
+    return out(c, p, { alts: all.filter(x => x.weight === best).map(x => x.cyc), palts: all.filter(x => x.pweight === bestP).map(x => x.path) });
+  }
+  if (alg === 'cl') {
+    const E = []; V.forEach(a => V.forEach(b => { if (a !== b && (directed || a < b)) E.push([a, b, w(a, b)]); }));
+    E.sort((x, y) => x[2] - y[2]);
+    const deg = {}, din = {}, dout = {}, par = {}; V.forEach(v => { deg[v] = din[v] = dout[v] = 0; par[v] = v; });
+    const f = x => par[x] === x ? x : (par[x] = f(par[x])), ch = [];
+    for (const [a, b, x] of E) {
+      if (ch.length === n) break;
+      if (directed ? (dout[a] || din[b]) : (deg[a] === 2 || deg[b] === 2)) {
+        log.push(`${a}${SEP}${b} (${x}) ✗ – ` + (directed
+          ? (dout[a] ? L2(`z ${a} už jedna šípka vychádza`, `з ${a} уже виходить одна дуга`) : L2(`do ${b} už jedna šípka vchádza`, `у ${b} уже входить одна дуга`))
+          : L2('vrchol by mal 3 hrany', 'вершина мала б 3 ребра')));
+        continue;
+      }
+      if (f(a) === f(b) && ch.length < n - 1) { log.push(`${a}${SEP}${b} (${x}) ✗ – ` + L2('predčasne by uzavrela cyklus', 'передчасно замкнуло б цикл')); continue; }
+      ch.push([a, b]); deg[a]++; deg[b]++; dout[a]++; din[b]++; par[f(a)] = f(b);
+      log.push(`${a}${SEP}${b} (${x}) ✓` + (ch.length === n - 1 ? ' ' + L2('← máme n − 1 hrán = hamiltonovská <b>cesta</b>', '← маємо n − 1 ребер = гамільтонів <b>шлях</b>') : ch.length === n ? ' ' + L2('← uzavrie <b>kružnicu</b>', '← замикає <b>цикл</b>') : ''));
+    }
+    const pe = ch.slice(0, n - 1), adj = {}; V.forEach(v => adj[v] = []);
+    pe.forEach(([a, b]) => { adj[a].push(b); if (!directed) adj[b].push(a); });
+    const st = directed ? V.find(v => !pe.some(([, b]) => b === v)) : V.filter(v => adj[v].length === 1).sort()[0];
+    const p = [st]; while (p.length < n) p.push(adj[p[p.length - 1]].find(v => !p.includes(v)));
+    const c = rot(p, directed ? p[0] : start);
+    log.push(L2(`<b>Cesta</b>: ${p.join(SEP)} = ${sumP(p)}; <b>kružnica</b>: ${fmt(c)} = ${sumC(c)}`, `<b>Шлях</b>: ${p.join(SEP)} = ${sumP(p)}; <b>цикл</b>: ${fmt(c)} = ${sumC(c)}`));
+    return out(c, p);
+  }
+  if (alg === 'ni') {
+    let best = null;
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (!best || w(V[i], V[j]) < best[2]) best = [V[i], V[j], w(V[i], V[j])];
+    const [u, v] = best; let t = [u, v];
+    log.push(L2(`Najlacnejšia hrana: ${u}–${v} (${best[2]})`, `Найдешевше ребро: ${u}–${v} (${best[2]})`));
+    const rest1 = V.filter(x => !t.includes(x)), x1 = rest1.reduce((a, b) => w(u, b) + w(v, b) < w(u, a) + w(v, a) ? b : a);
+    log.push(rest1.map(x => { const s = `Δ${u}${v}${x}: ${w(u, x)} + ${w(v, x)} = ${w(u, x) + w(v, x)}`; return x === x1 ? `<b>${s}</b>` : s; }).join('; '));
+    t = [u, v, x1];
+    log.push(L2(`→ trojuholník ${fmt(t)}`, `→ трикутник ${fmt(t)}`));
+    while (t.length < n) {
+      const opts = [];
+      V.filter(x => !t.includes(x)).forEach(x => t.forEach((a, i) => { const b = t[(i + 1) % t.length]; opts.push({ x, i, a, b, inc: w(a, x) + w(x, b) - w(a, b) }); }));
+      const o = opts.reduce((p, q) => q.inc < p.inc ? q : p);
+      log.push(opts.map(q => { const s = `Δ${q.a}${q.x}${q.b}: ${w(q.a, q.x)} + ${w(q.x, q.b)} − ${w(q.a, q.b)} = ${q.inc}`; return q === o ? `<b>${s}</b>` : s; }).join('; '));
+      t.splice(o.i + 1, 0, o.x);
+      log.push(L2(`→ vložíme ${o.x} medzi ${o.a} a ${o.b}: ${fmt(t)}`, `→ вставляємо ${o.x} між ${o.a} і ${o.b}: ${fmt(t)}`));
+    }
+    const c = rot(t, start), p = pathFromCycle(c);
+    log.push(L2(`<b>Kružnica</b>: ${fmt(c)} = ${sumC(c)}`, `<b>Цикл</b>: ${fmt(c)} = ${sumC(c)}`));
+    log.push(L2(`<b>Cesta</b>: z kružnice vynecháme najdrahšiu hranu → ${p.join('–')} = ${sumP(p)}`, `<b>Шлях</b>: з циклу прибираємо найдорожче ребро → ${p.join('–')} = ${sumP(p)}`));
+    return out(c, p);
+  }
+  const perms = a => a.length <= 1 ? [a] : a.flatMap((x, i) => perms(a.slice(0, i).concat(a.slice(i + 1))).map(p => [x, ...p]));
+  const s0 = V.includes(start) ? start : V[0], rest = V.filter(v => v !== s0);
+  const cyc = perms(rest).filter(p => directed || p[0] < p[p.length - 1]).map(p => [s0, ...p]), best = Math.min(...cyc.map(cw));
+  const paths = perms(V).filter(p => directed || p[0] < p[p.length - 1]), bestP = Math.min(...paths.map(pw));
+  const cnt = directed ? `(${n}−1)!` : `(${n}−1)!/2`;
+  log.push(L2(`Rôznych kružníc: ${cnt} = ${cyc.length}`, `Різних циклів: ${cnt} = ${cyc.length}`));
+  if (cyc.length <= 12) cyc.forEach(c => log.push(`${fmt(c)}: ${sumC(c)}${cw(c) === best ? ' ✓' : ''}`));
+  const c = cyc.find(x => cw(x) === best), p = paths.find(x => pw(x) === bestP);
+  log.push(L2(`Optimum – kružnica: <b>${fmt(c)}</b> = ${best}; cesta: <b>${p.join(SEP)}</b> = ${bestP}`, `Оптимум – цикл: <b>${fmt(c)}</b> = ${best}; шлях: <b>${p.join(SEP)}</b> = ${bestP}`));
+  return out(c, p);
+}
+function genTsp(root, fixed) {
+  let V, W, g, sol, directed = false;
+  root.innerHTML = `<div class="ctl">${fixed ? '' : `<label>K<sub>n</sub>: <select class="n"><option>4</option><option selected>5</option><option>6</option></select></label>
+   <label><input type="checkbox" class="dir"> ${L2('digraf (orientovaný)', 'орграф (орієнтований)')}</label>`}
+   <label><select class="alg">${ALGO.map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select></label>
+   <label class="stw">${L2('štart', 'старт')}: <select class="st"></select></label>
+   ${fixed ? '' : `<button type="button" class="btn new">${L2('Nové váhy', 'Нові ваги')}</button>`}</div>
+   <div class="gfig"></div>
+   ${fixed ? '' : `<p class="tq"></p>
+   <div class="ctl"><label>${L2('kružnica (cycle)', 'цикл (cycle)')}: <input class="tx rt" placeholder="A-B-C-…-A" autocomplete="off"></label><label>${L2('váha', 'вага')}: <input class="ci cwt" autocomplete="off"></label></div>
+   <div class="ctl"><label>${L2('cesta (path)', 'шлях (path)')}: <input class="tx pt" placeholder="A-B-…" autocomplete="off"></label><label>${L2('váha', 'вага')}: <input class="ci pwt" autocomplete="off"></label>
+   <button type="button" class="btn pri chk">${BTN.chk}</button><button type="button" class="btn sol">${BTN.sol}</button></div>`}
+   <div class="fb" hidden></div><ol class="log"></ol>`;
+  const $ = q => root.querySelector(q);
+  const alg = () => $('.alg').value, st = () => ['nn', 'rnn', 'cl', 'ni'].includes(alg()) && $('.st').value ? $('.st').value : V[0];
+  function draw(c) {
+    const ec = {};
+    if (c) c.forEach((v, i) => { ec[eIdx(g, v, c[(i + 1) % c.length])] = { c: 'c1' }; });
+    $('.gfig').innerHTML = G(wspec(g, { ec, hl: c ? [c[0]] : [] }));
+  }
+  function setup() {
+    if (fixed) { V = fixed.V; W = fixed.W; directed = false; }
+    else { directed = $('.dir').checked; if (directed && +$('.n').value > 5) $('.n').value = '5'; V = LET.slice(0, +$('.n').value).split(''); W = randW(V, directed); }
+    [...$('.alg').options].forEach(o => o.disabled = directed && o.value === 'ni');
+    if (directed && alg() === 'ni') $('.alg').value = 'nn';
+    g = kgraph(V, W, directed);
+    $('.st').innerHTML = V.map(v => `<option>${v}</option>`).join('');
+    $('.st').value = fixed ? V[0] : V[rnd(0, V.length - 1)];
+    task();
+  }
+  function showSol() {
+    sol = tspSolve(V, W, alg(), st(), directed);
+    draw(sol.cyc);
+    $('.log').innerHTML = sol.log.map(x => `<li>${x}</li>`).join('');
+  }
+  function task() {
+    $('.stw').style.display = ['nn', 'rnn', 'cl', 'ni'].includes(alg()) ? '' : 'none';
+    if (fixed) { showSol(); return; }
+    sol = tspSolve(V, W, alg(), st(), directed);
+    $('.log').innerHTML = ''; $('.fb').hidden = true; draw(null); ['.rt', '.cwt', '.pt', '.pwt'].forEach(q => $(q).value = ''); clearMarks(root);
+    const name = ALGN[alg()][0], dg = directed ? L2(' v orientovanom grafe (digrafe)', ' в орієнтованому графі (орграфі)') : '';
+    $('.tq').innerHTML = L2(`Nájdite hamiltonovskú <b>kružnicu</b> (cycle) aj <b>cestu</b> (path)${dg} metódou <b>${name}</b>${alg() === 'nn' ? ` so štartom vo vyznačenom vrchole <b>${st()}</b>` : ''}. Zapíšte poradie vrcholov a váhy.`,
+      `Знайдіть гамільтонів <b>цикл</b> (cycle) і <b>шлях</b> (path)${dg} методом <b>${name}</b>${alg() === 'nn' ? ` зі стартом у позначеній вершині <b>${st()}</b>` : ''}. Запишіть порядок вершин і ваги.`);
+  }
+  function check() {
+    clearMarks(root);
+    const n = V.length, parse = s => (s.toUpperCase().match(/[A-Z]/g) || []);
+    const C = parse($('.rt').value); if (C.length > 1 && C[0] === C[C.length - 1]) C.pop();
+    const P = parse($('.pt').value);
+    const ok = L => L.length === n && new Set(L).size === n && L.every(v => V.includes(v));
+    const key = (a, b) => directed ? a + '>' + b : [a, b].sort().join('');
+    const ecS = c => c.map((v, i) => key(v, c[(i + 1) % c.length])).sort().join(','), epS = p => p.slice(1).map((v, i) => key(p[i], v)).sort().join(',');
+    const cw = c => c.reduce((s, v, i) => s + W[v][c[(i + 1) % n]], 0), pw = p => p.slice(1).reduce((s, v, i) => s + W[p[i]][v], 0);
+    let okC = false, okP = false;
+    if (ok(C)) okC = alg() === 'bf' ? cw(C) === sol.weight : alg() === 'rnn' ? sol.alts.some(c => ecS(c) === ecS(C)) : ecS(C) === ecS(sol.cyc);
+    if (ok(P)) okP = alg() === 'bf' ? pw(P) === sol.pweight : alg() === 'rnn' ? sol.palts.some(p => epS(p) === epS(P)) : epS(P) === epS(sol.path) && (alg() !== 'nn' || P[0] === sol.path[0] || (!directed && P[n - 1] === sol.path[0]));
+    const okW = num($('.cwt').value) === sol.weight, okPW = num($('.pwt').value) === sol.pweight, errs = [];
+    [[$('.rt'), okC], [$('.cwt'), okW], [$('.pt'), okP], [$('.pwt'), okPW]].forEach(([el, o]) => el.classList.add(o ? 'ok-c' : 'bad-c'));
+    if (!ok(C)) errs.push(L2(`kružnica musí prejsť všetkými ${n} vrcholmi práve raz`, `цикл має пройти всі ${n} вершин рівно один раз`)); else if (!okC) errs.push(L2('tento algoritmus dá inú kružnicu', 'цей алгоритм дає інший цикл'));
+    if (!okW) errs.push(L2('váha kružnice nesedí', 'вага циклу неправильна'));
+    if (!ok(P)) errs.push(L2(`cesta musí prejsť všetkými ${n} vrcholmi práve raz (bez návratu)`, `шлях має пройти всі ${n} вершин рівно один раз (без повернення)`)); else if (!okP) errs.push(L2('tento algoritmus dá inú cestu', 'цей алгоритм дає інший шлях'));
+    if (!okPW) errs.push(L2('váha cesty nesedí', 'вага шляху неправильна'));
+    fbShow($('.fb'), !errs.length, errs);
+  }
+  root.addEventListener('change', e => { if (e.target.matches('.n,.dir')) setup(); if (e.target.matches('.alg,.st')) task(); });
+  root.addEventListener('click', e => {
+    if (e.target.closest('.new')) setup(); if (e.target.closest('.chk')) check();
+    if (e.target.closest('.sol')) { showSol(); $('.rt').value = sol.cyc.concat(sol.cyc[0]).join('-'); $('.cwt').value = sol.weight; $('.pt').value = sol.path.join('-'); $('.pwt').value = sol.pweight; check(); }
+  });
+  setup();
+}
+
+/* ---------- Critical path ---------- */
+function cpSolve(T, P = 2) {
+  const by = {}, succ = {}; T.forEach(t => { by[t.id] = t; succ[t.id] = []; });
+  T.forEach(t => t.pre.forEach(p => succ[p].push(t.id)));
+  const crit = {}, cf = id => crit[id] ?? (crit[id] = by[id].dur + Math.max(0, ...succ[id].map(cf)));
+  T.forEach(t => cf(t.id));
+  const total = Math.max(...T.map(t => crit[t.id]));
+  let cur = T.filter(t => crit[t.id] === total).map(t => t.id).sort()[0];
+  const path = [cur];
+  for (;;) { const nx = succ[cur].filter(s => crit[s] === crit[cur] - by[cur].dur).sort()[0]; if (!nx) break; path.push(nx); cur = nx; }
+  const sum = T.reduce((s, t) => s + t.dur, 0), sched = cpSched(T, crit, P), lb = Math.max(total, Math.ceil(sum / P));
+  return { crit, total, path, sum, succ, sched, P, lb, optimal: sched.makespan === lb };
+}
+function cpSched(T, crit, P = 2) {
+  const fin = {}, slots = [...Array(P)].map(() => []), busy = Array(P).fill(0), cur = Array(P).fill(null), started = new Set();
+  const order = T.slice().sort((a, b) => crit[b.id] - crit[a.id] || a.id.localeCompare(b.id));
+  let t = 0;
+  while (started.size < T.length || t < Math.max(0, ...Object.values(fin))) {
+    for (let q = 0; q < P; q++) if (busy[q] <= t) {
+      const x = order.find(x => !started.has(x.id) && x.pre.every(p => fin[p] !== undefined && fin[p] <= t));
+      if (x) { started.add(x.id); fin[x.id] = t + x.dur; busy[q] = t + x.dur; cur[q] = x.id; } else cur[q] = null;
+    }
+    for (let q = 0; q < P; q++) slots[q].push(busy[q] > t && cur[q] ? cur[q] : 'X');
+    if (++t > 300) break;
+  }
+  return { slots, makespan: t, order: order.map(x => x.id) };
+}
+function cpDraw(T, sol) {
+  const by = {}; T.forEach(t => by[t.id] = t);
+  const lvl = {}, lf = id => lvl[id] ?? (lvl[id] = 1 + Math.max(0, ...by[id].pre.map(lf)));
+  T.forEach(t => lf(t.id));
+  const L = Math.max(...T.map(t => lvl[t.id])), groups = [];
+  for (let l = 1; l <= L; l++) groups[l] = T.filter(t => lvl[t.id] === l).map(t => t.id);
+  const gap = 64, cw = 92, maxc = Math.max(...groups.slice(1).map(x => x.length)), h = Math.max(150, gap * (maxc - 1) + 70), w = 70 + (L + 1) * cw;
+  const nodes = {}, ypos = {};
+  for (let l = 1; l <= L; l++) {
+    let gr = groups[l].slice().sort();
+    if (l > 1) gr = gr.map(id => [id, by[id].pre.reduce((s, p) => s + ypos[p], 0) / by[id].pre.length]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+    const top = (h - (gr.length - 1) * gap) / 2 + 10;
+    gr.forEach((id, i) => { ypos[id] = top + i * gap; nodes[id] = [35 + l * cw, ypos[id]]; });
+  }
+  nodes._s = [24, h / 2 + 10]; nodes._e = [35 + (L + 1) * cw, h / 2 + 10];
+  const succ = {}; T.forEach(t => succ[t.id] = []); T.forEach(t => t.pre.forEach(p => succ[p].push(t.id)));
+  const P = sol ? sol.path : [], onP = (a, b) => { const i = P.indexOf(a); return i >= 0 && P[i + 1] === b; };
+  const edges = [];
+  T.filter(t => !t.pre.length).forEach(t => edges.push(['_s', t.id, { dir: 1, c: P[0] === t.id ? 'c1' : '' }]));
+  T.forEach(t => t.pre.forEach(p => edges.push([p, t.id, { dir: 1, c: onP(p, t.id) ? 'c1' : '' }])));
+  T.filter(t => !succ[t.id].length).forEach(t => edges.push([t.id, '_e', { dir: 1, c: P[P.length - 1] === t.id ? 'c1' : '' }]));
+  const deg = {}, degOff = {};
+  T.forEach(t => { deg[t.id] = sol ? `${t.dur} · [${sol.crit[t.id]}]` : `(${t.dur})`; degOff[t.id] = [0, -26]; });
+  if (sol) { deg._s = `[${sol.total}]`; deg._e = '[0]'; degOff._s = [0, -26]; degOff._e = [0, -26]; }
+  return G({ w: w + 10, h: h + 20, nodes, labels: { _s: '▶', _e: '■' }, r: 15, edges, deg, degOff, hl: P });
+}
+function gantt(s, T) {
+  const ids = T.map(t => t.id);
+  let h = '<table class="gantt"><tr><th></th>' + s.slots[0].map((_, i) => `<th>${i + 1}</th>`).join('') + '</tr>';
+  s.slots.forEach((row, q) => { h += `<tr><th>P${q + 1}</th>` + row.map(x => x === 'X' ? '<td class="idle">×</td>' : `<td style="background:color-mix(in srgb,var(--tg-c${ids.indexOf(x) % 5 + 1}) 30%,transparent)">${x}</td>`).join('') + '</tr>'; });
+  return h + '</table>';
+}
+const fr = x => Number.isInteger(x) ? x : x.toFixed(2).replace(/0$/, '');
+function cpExplain(T, sol) {
+  const pr = sol.sched.order.map(id => `${id}[${sol.crit[id]}]`).join(' &gt; '), avg = sol.sum / sol.P;
+  return `<ol class="log"><li>${L2('Kritické časy počítame odzadu: End = [0], úloha = jej čas + max. kritický čas nasledovníkov.', 'Критичні часи рахуємо з кінця: End = [0], задача = її час + макс. критичний час наступників.')}</li>
+    <li>${L2('Kritická cesta', 'Критичний шлях')}: <b>Start → ${sol.path.join(' → ')} → End</b> = ${sol.path.map(id => T.find(t => t.id === id).dur).join(' + ')} = ${sol.total}</li>
+    <li>${L2('Priemerný čas', 'Середній час')}: t̄ = Σ ${L2('časov', 'часів')} / ${L2('počet procesorov', 'кількість виконавців')} = ${sol.sum} / ${sol.P} = ${fr(avg)}; ${L2('dolný odhad', 'нижня оцінка')} = max(${sol.total}, ⌈${fr(avg)}⌉) = <b>${sol.lb}</b></li>
+    <li>${L2('Prioritný zoznam (kritický čas zostupne)', 'Список пріоритетів (критичний час за спаданням)')}: ${pr}</li>
+    <li>${L2('Rozvrh', 'Розклад')} (× = ${L2('procesor čaká', 'виконавець чекає')}) ${L2('trvá', 'триває')} <b>${sol.sched.makespan}</b>. ${sol.optimal ? L2('= dolný odhad → rozvrh <b>je optimálny</b>.', '= нижній оцінці → розклад <b>оптимальний</b>.') : L2(`&gt; dolný odhad ${sol.lb} → optimalitu nevieme potvrdiť (lepší rozvrh môže, ale nemusí existovať).`, `&gt; нижньої оцінки ${sol.lb} → оптимальність підтвердити не можна (кращий розклад може існувати, а може й ні).`)}</li></ol><div class="scroll">${gantt(sol.sched, T)}</div>`;
+}
+function cpExample(el, T, Ps) {
+  el.innerHTML = `<div class="ctl"><label>${L2('Procesorov', 'Виконавців')}: <select class="p">${Ps.map(p => `<option>${p}</option>`).join('')}</select></label></div><div class="gfig cpfig"></div><div class="ex"></div>`;
+  const go = () => { const sol = cpSolve(T, +el.querySelector('.p').value); el.querySelector('.cpfig').innerHTML = cpDraw(T, sol); el.querySelector('.ex').innerHTML = cpExplain(T, sol); };
+  el.addEventListener('change', go); go();
+}
+function cpTable(T) {
+  return `<table class="tbl"><tr><th>${L2('Úloha', 'Задача')}</th><th>${L2('Čas', 'Час')}</th><th>${L2('Predchodcovia', 'Попередники')}</th></tr>` + T.map(t => `<tr><td><b>${t.id}</b></td><td>${t.dur}</td><td>${t.pre.join(', ') || '–'}</td></tr>`).join('') + `<tr><td>Σ</td><td>${T.reduce((s, t) => s + t.dur, 0)}</td><td></td></tr></table>`;
+}
+function cpGen(n) {
+  const names = shuffle('ABCDFGHJKLMNPRTUV'.split('')).slice(0, n), T = [];
+  for (let i = 0; i < n; i++) {
+    let pre = [];
+    if (i >= 2) { const k = Math.random() < .2 ? 0 : rnd(1, Math.min(2, i)); pre = shuffle(T.map(t => t.id)).slice(0, k); }
+    T.push({ id: names[i], dur: rnd(1, 7), pre: pre.sort() });
+  }
+  return T;
+}
+function genCp(root) {
+  let T, sol;
+  root.innerHTML = ctlHTML([5, 6, 7, 8, 9], 8, L2('Úloh', 'Задач'), L2('Nové zadanie', 'Нове завдання'), `<label>${L2('Procesorov', 'Виконавців')}: <select class="p"><option>2</option><option>3</option></select></label>
+     <label><input type="checkbox" class="hide"> ${L2('zadanie len tabuľkou', 'завдання лише таблицею')}</label>`) +
+    `<div class="gfig cpfig"></div>
+   <div class="scroll"><table class="tbl cpt"></table></div>
+   <div class="ctl"><label>${L2('Kritický čas projektu', 'Критичний час проєкту')}: <input class="ci tot" autocomplete="off"></label>
+   <label>${L2('Priemerný čas Σ/p', 'Середній час Σ/p')}: <input class="ci avg" autocomplete="off"></label>
+   <label>${L2('Dĺžka rozvrhu', 'Тривалість розкладу')}: <input class="ci mk" autocomplete="off"></label>
+   <label>${L2('Je rozvrh optimálny?', 'Чи розклад оптимальний?')} <select class="opt"><option value="">?</option><option value="y">${L2('áno', 'так')}</option><option value="n">${L2('nedá sa potvrdiť', 'не можна підтвердити')}</option></select></label></div>
+   <div class="fb" hidden></div><div class="cps"></div>`;
+  const $ = q => root.querySelector(q);
+  function make() {
+    T = cpGen(+$('.n').value); sol = cpSolve(T, +$('.p').value);
+    $('.cpfig').innerHTML = cpDraw(T, null); $('.cpfig').style.display = $('.hide').checked ? 'none' : '';
+    $('.cpt').innerHTML = `<tr><th>${L2('Úloha', 'Задача')}</th><th>${L2('Čas', 'Час')}</th><th>${L2('Predchodcovia', 'Попередники')}</th><th>${L2('Krit. čas', 'Крит. час')}</th></tr>` +
+      T.slice().sort((a, b) => a.id.localeCompare(b.id)).map(t => `<tr><td><b>${t.id}</b></td><td>${t.dur}</td><td>${t.pre.join(', ') || '–'}</td><td><input class="ci cr" data-id="${t.id}" autocomplete="off"></td></tr>`).join('');
+    root.querySelectorAll('.ctl input.ci').forEach(i => i.value = ''); $('.opt').value = '';
+    $('.fb').hidden = true; $('.cps').innerHTML = ''; clearMarks(root);
+  }
+  function check() {
+    clearMarks(root); sol = cpSolve(T, +$('.p').value);
+    let bad = 0; const errs = [];
+    root.querySelectorAll('.cr').forEach(i => { const ok = num(i.value) === sol.crit[i.dataset.id]; i.classList.add(ok ? 'ok-c' : 'bad-c'); if (!ok) bad++; });
+    if (bad) errs.push(L2(`nesprávne kritické časy: ${bad}`, `неправильних критичних часів: ${bad}`));
+    const avg = sol.sum / sol.P, a = num($('.avg').value), okA = Math.abs(a - avg) < 0.06 || a === Math.ceil(avg);
+    [['tot', num($('.tot').value) === sol.total, L2('kritický čas projektu nesedí', 'критичний час проєкту неправильний')],
+      ['avg', okA, L2('priemerný čas nesedí', 'середній час неправильний')],
+      ['mk', num($('.mk').value) === sol.sched.makespan, L2('dĺžka rozvrhu (algoritmus kritickej cesty) nesedí', 'тривалість розкладу (алгоритм критичного шляху) неправильна')],
+      ['opt', $('.opt').value === (sol.optimal ? 'y' : 'n'), L2('vyhodnotenie optimality nesedí', 'оцінка оптимальності неправильна')]].forEach(([c, ok, msg]) => {
+      $('.' + c).classList.add(ok ? 'ok-c' : 'bad-c'); if (!ok) errs.push(msg);
+    });
+    fbShow($('.fb'), !errs.length, errs);
+  }
+  function solve() {
+    sol = cpSolve(T, +$('.p').value);
+    root.querySelectorAll('.cr').forEach(i => i.value = sol.crit[i.dataset.id]);
+    $('.tot').value = sol.total; $('.avg').value = fr(sol.sum / sol.P); $('.mk').value = sol.sched.makespan; $('.opt').value = sol.optimal ? 'y' : 'n';
+    check();
+    $('.cpfig').style.display = ''; $('.cpfig').innerHTML = cpDraw(T, sol);
+    $('.cps').innerHTML = cpExplain(T, sol);
+  }
+  root.addEventListener('click', e => { if (e.target.closest('.new')) make(); if (e.target.closest('.chk')) check(); if (e.target.closest('.sol')) solve(); });
+  root.addEventListener('change', e => { if (e.target.matches('.n')) make(); if (e.target.matches('.hide')) $('.cpfig').style.display = $('.hide').checked ? 'none' : ''; if (e.target.matches('.p')) { $('.cps').innerHTML = ''; $('.fb').hidden = true; clearMarks(root); } });
+  make();
+}
+
+/* ---------- Eulerization ---------- */
+function apsp(g) {
+  const V = Object.keys(g.nodes), A = mkAdj(g), D = {}, P = {};
+  V.forEach(s => {
+    const d = {}, p = {}, done = new Set(); V.forEach(v => d[v] = INF); d[s] = 0;
+    while (done.size < V.length) {
+      let u = null; V.forEach(v => { if (!done.has(v) && (u === null || d[v] < d[u])) u = v; });
+      if (d[u] === INF) break; done.add(u);
+      A[u].forEach(([v, w, i]) => { if (d[u] + w < d[v]) { d[v] = d[u] + w; p[v] = [u, i]; } });
+    }
+    D[s] = d; P[s] = p;
+  });
+  return { D, P };
+}
+function pathOf(P, s, t) { const es = [], vs = [t]; let v = t; while (v !== s) { const [u, i] = P[s][v]; es.unshift(i); vs.unshift(u); v = u; } return { es, vs }; }
+function minMatch(list, D) {
+  const memo = new Map();
+  const f = rem => {
+    if (!rem.length) return { c: 0, pairs: [] };
+    const key = rem.join(); if (memo.has(key)) return memo.get(key);
+    let best = null;
+    for (let j = 1; j < rem.length; j++) {
+      const r = f(rem.filter((x, k) => k !== 0 && k !== j)), c = D[rem[0]][rem[j]] + r.c;
+      if (!best || c < best.c) best = { c, pairs: [[rem[0], rem[j]], ...r.pairs] };
+    }
+    memo.set(key, best); return best;
+  };
+  return f(list);
+}
+function eulerSolve(g) {
+  const A = mkAdj(g), V = Object.keys(g.nodes).sort(), odd = V.filter(v => A[v].length % 2), { D, P } = apsp(g);
+  const eu = minMatch(odd, D);
+  let semi = { c: 0, pairs: [], ends: odd.length === 2 ? odd.slice() : [] };
+  if (odd.length > 2) {
+    semi = null;
+    for (let i = 0; i < odd.length; i++) for (let j = i + 1; j < odd.length; j++) {
+      const r = minMatch(odd.filter((_, k) => k !== i && k !== j), D);
+      if (!semi || r.c < semi.c) semi = { ...r, ends: [odd[i], odd[j]] };
+    }
+  }
+  return { odd, eu, semi, D, P };
+}
+function dupEdges(g, P, pairs, color) {
+  const cnt = {}, out = [];
+  pairs.forEach(([a, b]) => pathOf(P, a, b).es.forEach(i => { cnt[i] = (cnt[i] || 0) + 1; const [x, y] = g.edges[i]; out.push([x, y, { bend: 13 * cnt[i], c: color + ' dup' }]); }));
+  return out;
+}
+function eulerCircuit(g, extraIdx, start) {
+  const E = g.edges.map(([a, b], i) => [a, b, i]).concat(extraIdx.map(i => [g.edges[i][0], g.edges[i][1], i])), used = new Array(E.length).fill(false), adj = {};
+  Object.keys(g.nodes).forEach(v => adj[v] = []);
+  E.forEach(([a, b], k) => { adj[a].push([b, k]); adj[b].push([a, k]); });
+  Object.values(adj).forEach(l => l.sort((x, y) => x[0].localeCompare(y[0])));
+  const st = [start], out = [];
+  while (st.length) { const v = st[st.length - 1], e = adj[v].find(([, k]) => !used[k]); if (e) { used[e[1]] = true; st.push(e[0]); } else out.push(st.pop()); }
+  return out.reverse();
+}
+function pairTxt(g, P, D, [a, b]) { const p = pathOf(P, a, b); return `${a}–${b}: ${p.vs.join('–')} (${p.es.map(i => g.edges[i][2]).join(' + ')} = ${D[a][b]})`; }
+function genEu(root) {
+  let g, sol;
+  root.innerHTML = ctlHTML([5, 6, 7, 8, 9, 10], 8, L2('Vrcholov', 'Вершин')) + `<div class="gfig wide"></div>
+   <div class="ctl"><label>${L2('Nepárne vrcholy', 'Непарні вершини')}: <input class="tx od" placeholder="B, D, …" autocomplete="off"></label>
+   <label>${L2('Typ grafu', 'Тип графа')}: <select class="ty"><option value="">?</option><option value="e">${L2('eulerovský', 'ейлерів')}</option><option value="s">${L2('semieulerovský', 'напівейлерів')}</option><option value="n">${L2('ani jeden', 'ні те, ні інше')}</option></select></label></div>
+   <div class="ctl"><label>${L2('Eulerizácia: min. pridaná váha', 'Ейлеризація: мін. додана вага')}: <input class="ci eu" autocomplete="off"></label>
+   <label>${L2('Semieulerizácia', 'Напівейлеризація')}: <input class="ci se" autocomplete="off"></label></div>
+   <div class="fb" hidden></div><ol class="log"></ol>`;
+  const $ = q => root.querySelector(q);
+  const type = () => sol.odd.length === 0 ? 'e' : sol.odd.length === 2 ? 's' : 'n';
+  function make() {
+    g = randGraph(+$('.n').value, { extra: rnd(2, 6), wmin: 1, wmax: 9 }); sol = eulerSolve(g);
+    $('.gfig').innerHTML = G(wspec(g));
+    root.querySelectorAll('.ctl input').forEach(i => i.value = ''); $('.ty').value = '';
+    $('.fb').hidden = true; $('.log').innerHTML = ''; clearMarks(root);
+  }
+  function check() {
+    clearMarks(root);
+    const errs = [], L = [...new Set(($('.od').value.toUpperCase().match(/[A-Z]/g) || []))].sort().join();
+    [[$('.od'), L === sol.odd.join(), L2('nepárne vrcholy nesedia (spočítaj stupne)', 'непарні вершини неправильні (порахуй степені)')],
+      [$('.ty'), $('.ty').value === type(), L2('typ grafu nesedí', 'тип графа неправильний')],
+      [$('.eu'), num($('.eu').value) === sol.eu.c, L2('pridaná váha pri eulerizácii nesedí', 'додана вага при ейлеризації неправильна')],
+      [$('.se'), num($('.se').value) === sol.semi.c, L2('pridaná váha pri semieulerizácii nesedí', 'додана вага при напівейлеризації неправильна')]]
+      .forEach(([el, ok, msg]) => { el.classList.add(ok ? 'ok-c' : 'bad-c'); if (!ok) errs.push(msg); });
+    fbShow($('.fb'), !errs.length, errs);
+  }
+  function solve() {
+    $('.od').value = sol.odd.join(', ') || '–'; $('.ty').value = type(); $('.eu').value = sol.eu.c; $('.se').value = sol.semi.c;
+    check();
+    const A = mkAdj(g), deg = {}, degOff = {};
+    Object.keys(g.nodes).forEach(v => { deg[v] = A[v].length; degOff[v] = [17, -17]; });
+    $('.gfig').innerHTML = G(wspec(g, { hl: sol.odd, deg, degOff, extra: dupEdges(g, sol.P, sol.eu.pairs, 'c1') }));
+    const degs = Object.keys(g.nodes).map(v => v + '=' + deg[v]).join(', ');
+    const lg = [L2(`Stupne: ${degs}`, `Степені: ${degs}`)];
+    if (!sol.odd.length) lg.push(L2('Všetky stupne sú párne → graf je eulerovský, nič netreba pridávať.', 'Усі степені парні → граф ейлерів, нічого додавати не потрібно.'));
+    else {
+      const eup = sol.eu.pairs.map(p => pairTxt(g, sol.P, sol.D, p)).join('; ');
+      lg.push(L2(`Eulerizácia – najlepšie spárovanie (červená prerušovaná): ${eup} → <b>+${sol.eu.c}</b>`, `Ейлеризація – найкраще розбиття на пари (червоний пунктир): ${eup} → <b>+${sol.eu.c}</b>`));
+      const sp = sol.semi.pairs.map(p => pairTxt(g, sol.P, sol.D, p)).join('; ');
+      lg.push(sol.odd.length === 2 ? L2(`Semieulerizácia: graf už je semieulerovský (ťah ${sol.odd[0]} → ${sol.odd[1]}) → <b>+0</b>`, `Напівейлеризація: граф уже напівейлерів (ланцюг ${sol.odd[0]} → ${sol.odd[1]}) → <b>+0</b>`)
+        : L2(`Semieulerizácia: necháme ${sol.semi.ends.join(' a ')} nepárne (štart a cieľ), spárujeme ${sp} → <b>+${sol.semi.c}</b>`, `Напівейлеризація: залишаємо ${sol.semi.ends.join(' і ')} непарними (старт і фініш), пари: ${sp} → <b>+${sol.semi.c}</b>`));
+    }
+    $('.log').innerHTML = lg.map(x => `<li>${x}</li>`).join('');
+  }
+  root.addEventListener('click', e => { if (e.target.closest('.new')) make(); if (e.target.closest('.chk')) check(); if (e.target.closest('.sol')) solve(); });
+  root.addEventListener('change', e => { if (e.target.matches('.n')) make(); });
+  make();
+}
+
+/* ---------- DFS / BFS ---------- */
+function searchRun(adj, s) {
+  const dfs = [], dlog = [], seen = new Set(), stackNow = [s];
+  const go = (v, par) => {
+    seen.add(v); dfs.push(v);
+    const st = stackNow.join(', ');
+    dlog.push(L2(`navštívime <b>${v}</b>${par ? ` (z ${par})` : ''}; zásobník: [${st}]`, `відвідуємо <b>${v}</b>${par ? ` (з ${par})` : ''}; стек: [${st}]`));
+    for (const u of adj[v]) if (!seen.has(u)) { stackNow.push(u); go(u, v); stackNow.pop(); }
+    dlog.push(L2(`${v}: všetci susedia navštívení → návrat`, `${v}: усіх сусідів відвідано → повернення`));
+  };
+  go(s, null);
+  const bfs = [s], blog = [], q = [s], bs = new Set([s]);
+  blog.push(L2(`štart: front [${q.join(', ')}]`, `старт: черга [${q.join(', ')}]`));
+  while (q.length) {
+    const v = q.shift(), add = adj[v].filter(u => !bs.has(u));
+    add.forEach(u => { bs.add(u); q.push(u); bfs.push(u); });
+    const a = add.length ? add.join(', ') : '—', qq = q.join(', ');
+    blog.push(L2(`vyberieme <b>${v}</b>, pridáme ${a} → front [${qq}]`, `беремо <b>${v}</b>, додаємо ${a} → черга [${qq}]`));
+  }
+  return { dfs, bfs, dlog, blog };
+}
+function genSearch(root) {
+  let g, s, adj, r;
+  root.innerHTML = ctlHTML([6, 7, 8, 9, 10, 11, 12], 9, L2('Vrcholov', 'Вершин')) + `<p class="tq"></p><div class="gfig wide"></div>
+   <div class="ctl"><label>DFS (${L2('do hĺbky', 'у глибину')}): <input class="tx df" placeholder="A, B, …" autocomplete="off"></label></div>
+   <div class="ctl"><label>BFS (${L2('do šírky', 'у ширину')}): <input class="tx bf" placeholder="A, B, …" autocomplete="off"></label></div>
+   <div class="fb" hidden></div><div class="sl"></div>`;
+  const $ = q => root.querySelector(q);
+  function make() {
+    g = randGraph(+$('.n').value, { extra: rnd(2, 5) }); const V = Object.keys(g.nodes); s = V[rnd(0, V.length - 1)];
+    adj = {}; const A = mkAdj(g); V.forEach(v => adj[v] = A[v].map(x => x[0]).sort());
+    r = searchRun(adj, s);
+    $('.tq').innerHTML = L2(`Prehľadajte graf zo štartu <b>${s}</b> do hĺbky (DFS) aj do šírky (BFS). Susedov berieme v abecednom poradí.`, `Обійдіть граф зі старту <b>${s}</b> у глибину (DFS) і в ширину (BFS). Сусідів беремо в алфавітному порядку.`);
+    $('.gfig').innerHTML = G(wspec(g, { hl: [s], nolabel: 1 }));
+    $('.df').value = $('.bf').value = ''; $('.fb').hidden = true; $('.sl').innerHTML = ''; clearMarks(root);
+  }
+  function check() {
+    clearMarks(root); const errs = [], L = x => (x.toUpperCase().match(/[A-Z]/g) || []).join();
+    const okD = L($('.df').value) === r.dfs.join(), okB = L($('.bf').value) === r.bfs.join();
+    $('.df').classList.add(okD ? 'ok-c' : 'bad-c'); $('.bf').classList.add(okB ? 'ok-c' : 'bad-c');
+    if (!okD) errs.push(L2('poradie DFS nesedí', 'порядок DFS неправильний')); if (!okB) errs.push(L2('poradie BFS nesedí', 'порядок BFS неправильний'));
+    fbShow($('.fb'), !errs.length, errs);
+  }
+  function solve() {
+    $('.df').value = r.dfs.join(', '); $('.bf').value = r.bfs.join(', '); check();
+    $('.sl').innerHTML = `<div class="bi2"><div><b>DFS</b><ol class="log">${r.dlog.map(x => `<li>${x}</li>`).join('')}</ol></div><div><b>BFS</b><ol class="log">${r.blog.map(x => `<li>${x}</li>`).join('')}</ol></div></div>`;
+  }
+  root.addEventListener('click', e => { if (e.target.closest('.new')) make(); if (e.target.closest('.chk')) check(); if (e.target.closest('.sol')) solve(); });
+  root.addEventListener('change', e => { if (e.target.matches('.n')) make(); });
+  make();
+}
+function treeLayout(children, rootId, dx = 34, dy = 58) {
+  const pos = {}; let x = 0;
+  const place = (v, d) => { const ch = children[v] || []; if (!ch.length) { pos[v] = [20 + x * dx, 22 + d * dy]; x++; } else { ch.forEach(c => place(c, d + 1)); pos[v] = [(pos[ch[0]][0] + pos[ch[ch.length - 1]][0]) / 2, 22 + d * dy]; } };
+  place(rootId, 0);
+  const W = Math.max(...Object.values(pos).map(p => p[0])) + 22, H = Math.max(...Object.values(pos).map(p => p[1])) + 22;
+  return { pos, W, H };
+}
+
+/* ---------- fixed examples from the notes and the sample exam ---------- */
+const mkG = (pos, edgeStr, w, h, directed) => ({ w, h, nodes: pos, directed, edges: edgeStr.split(' ').map(t => [t[0], t[1], +t.slice(2)]) });
+const gridPos = rows => { const P = {}; rows.forEach((row, y) => [...row].forEach((v, x) => { if (v !== '.') P[v] = [35 + x * 90, 30 + y * 80]; })); return P; };
+const DG = mkG(gridPos(['xbcd', 'hgfe', 'ijkm', 'qp.y']), 'xb5 bc4 cd6 xh2 bg1 cf7 de4 hg1 gf2 fe3 hi1 gj3 fk5 em1 ij10 jk5 km5 iq3 jp1 my3 qp2 py10', 340, 300);
+const EG = mkG(gridPos(['abcd', 'hgfe', 'ijkm', 'qpon']), 'ab10 bc10 cd10 ah1 bg1 cf1 de1 hg2 gf2 fe4 hi1 gj1 fk1 em1 ij3 km3 iq6 jp5 ko5 mn6 qp7 po7 on7', 340, 300);
+const XG = mkG({ x: [110, 30], a: [290, 30], b: [200, 95], c: [30, 160], d: [110, 160], e: [290, 160], f: [370, 160], g: [200, 225], h: [110, 290], y: [290, 290] },
+  'xa2 xc6 xd10 xb4 ab7 ae4 af3 bd6 be9 cd7 ch8 de5 dg2 dh9 eg4 ef2 ey10 gh3 gy5 fy11 hy2', 400, 320);
+const DRG = mkG({ x: [30, 30], a: [170, 30], b: [310, 30], g: [100, 95], h: [240, 95], f: [30, 160], c: [310, 160], j: [100, 225], i: [240, 225], e: [30, 290], d: [170, 290], y: [310, 290] },
+  'xa2 ab10 xf5 ag2 ha7 hg7 gf4 gj4 jh10 hi6 hc2 cb1 ci3 yc2 fj2 ji5 jd15 id4 de4 ef10 dy5', 340, 320, true);
+const LG = mkG({ a: [30, 60], b: [150, 60], c: [270, 60], f: [30, 170], g: [150, 170], d: [270, 170], e: [150, 260] }, 'ab10 bc2 ac7 af6 bf3 bg5 bd3 fg3 gd1 cd7 fe2 ed7', 300, 290);
+LG.bend = LG.edges.map(([a, b]) => a + b === 'ac' ? -40 : 0); LG.lt = LG.edges.map(() => .5);
+const PG = mkG(Object.fromEntries('abcde mnopf kjihg'.split(' ').flatMap((row, y) => [...row].map((v, x) => [v, [30 + x * 85, 30 + y * 90]]))),
+  'ab1 bc1 cd3 de4 am5 bn6 co5 dp2 ef2 mn2 no1 op1 pf1 mk2 nj5 oi1 ph3 fg5 kj2 ji4 ih2 hg10', 400, 240);
+const CITY = { V: ['Mesa', 'Natick', 'Quechee', 'Rutland', 'Tempe', 'Vinton'], M: [[0, 18, 35, 36, 20, 45], [18, 0, 50, 42, 40, 45], [35, 50, 0, 41, 25, 19], [36, 42, 41, 0, 37, 38], [20, 40, 25, 37, 0, 15], [45, 45, 19, 38, 15, 0]] };
+const GRAPHS = { DG, EG, XG, DRG, LG, PG };
+
+/* ---------- mount ---------- */
+function init() {
+  const put = (id, html) => { const e = $id(id); if (e) e.innerHTML = html; };
+  document.querySelectorAll('.tgw [data-g]').forEach(el => { if (GR[el.dataset.g]) el.innerHTML = G(GR[el.dataset.g]); });
+  // a plain weighted graph from GRAPHS: <div data-graph="XG"></div>
+  document.querySelectorAll('.tgw [data-graph]').forEach(el => { const g = GRAPHS[el.dataset.graph]; if (g) el.innerHTML = G(wspec(g, { hl: (el.dataset.hl || '').split(',').filter(Boolean) })); });
+  // step players: <div class="player" data-dij="XG h a"></div>, <div class="player" data-mst="XG x kruskal,prim,boruvka"></div>
+  document.querySelectorAll('.tgw [data-dij]').forEach(el => { const [g, s, t] = el.dataset.dij.split(' '); dijDemo(el, GRAPHS[g], s, t); });
+  document.querySelectorAll('.tgw [data-mst]').forEach(el => { const [g, r, a] = el.dataset.mst.split(' '); mstDemo(el, GRAPHS[g], { root: r, algs: (a || 'kruskal,prim,boruvka').split(',') }); });
+
+  if ($id('euEx1')) {
+    const es = eulerSolve(EG);
+    put('euEx1', G(wspec(EG, { hl: es.odd, extra: dupEdges(EG, es.P, es.eu.pairs, 'c1') })));
+    put('euEx2', G(wspec(EG, { hl: es.semi.ends, extra: dupEdges(EG, es.P, es.semi.pairs, 'c2') })));
+  }
+  if ($id('pgTxt')) {
+    const ps = eulerSolve(PG), dupIdx = ps.eu.pairs.flatMap(([a, b]) => pathOf(ps.P, a, b).es), circ = eulerCircuit(PG, dupIdx, 'j');
+    const total = PG.edges.reduce((s, e) => s + e[2], 0), pairs = ps.eu.pairs.map(p => pairTxt(PG, ps.P, ps.D, p)).join('; '), spairs = ps.semi.pairs.map(p => pairTxt(PG, ps.P, ps.D, p)).join('; ');
+    put('pgFig0', G(wspec(PG, { hl: ['j'] })));
+    put('pgFig1', G(wspec(PG, { hl: ps.odd, extra: dupEdges(PG, ps.P, ps.eu.pairs, 'c1') })));
+    put('pgFig2', G(wspec(PG, { hl: ps.semi.ends, extra: dupEdges(PG, ps.P, ps.semi.pairs, 'c2') })));
+    put('pgTxt', `<ol class="log"><li>${L2(`Nepárne vrcholy: <b>${ps.odd.join(', ')}</b> (${ps.odd.length})`, `Непарні вершини: <b>${ps.odd.join(', ')}</b> (${ps.odd.length})`)}</li>
+      <li>${L2('Eulerizácia (najlepšie spárovanie)', 'Ейлеризація (найкраще розбиття на пари)')}: ${pairs} → <b>+${ps.eu.c}</b></li>
+      <li>${L2(`Dĺžka pochôdzky = váha grafu ${total} + ${ps.eu.c} = <b>${total + ps.eu.c}</b>`, `Довжина обходу = вага графа ${total} + ${ps.eu.c} = <b>${total + ps.eu.c}</b>`)}</li>
+      <li>${L2('Trasa poštára z j (Hierholzer na eulerizovanom grafe)', 'Маршрут листоноші з j (Гірхольцер на ейлеризованому графі)')}: <span class="m">${circ.join('–')}</span></li>
+      <li>${L2(`Semieulerizácia: necháme ${ps.semi.ends.join(' a ')} nepárne`, `Напівейлеризація: залишаємо ${ps.semi.ends.join(' і ')} непарними`)}; ${spairs} → <b>+${ps.semi.c}</b></li></ol>`);
+  }
+  if ($id('hamC6')) {
+    const hx = {}; 'ABCDEF'.split('').forEach((v, i) => { const a = (-90 + 60 * i) * Math.PI / 180; hx[v] = [80 + 60 * Math.cos(a), 75 + 60 * Math.sin(a)]; });
+    put('hamC6', G({ w: 160, h: 150, nodes: hx, edges: [['A', 'B', { c: 'c1' }], ['B', 'C', { c: 'c1' }], ['C', 'D', { c: 'c1' }], ['D', 'E', { c: 'c1' }], ['E', 'F', { c: 'c1' }], ['F', 'A', { c: 'c1' }]] }));
+  }
+  if ($id('k4w')) {
+    const K4 = { w: 200, h: 180, nodes: { A: [30, 30], B: [170, 30], C: [170, 150], D: [30, 150] }, edges: [['A', 'B', 6], ['B', 'C', 5], ['C', 'D', 3], ['D', 'A', 1], ['A', 'C', 2], ['B', 'D', 4]], lt: [.5, .5, .5, .5, .28, .28] };
+    put('k4w', G(wspec(K4, { ec: { 3: { c: 'c1' }, 5: { c: 'c1' }, 1: { c: 'c1' }, 4: { c: 'c1' } } })));
+  }
+  if ($id('tspDemo')) {
+    const V5 = 'ABCDE'.split(''), W5 = {}; V5.forEach(v => W5[v] = {});
+    'AE4 AB1 EB5 AC20 AD16 EC9 BD9 BC13 ED15 DC17'.split(' ').forEach(t => { W5[t[0]][t[1]] = W5[t[1]][t[0]] = +t.slice(2); });
+    genTsp($id('tspDemo'), { V: V5, W: W5 });
+  }
+  if ($id('cityMx')) {
+    const V = CITY.V, ab = V.map(v => v[0]), g = { w: 330, h: 250, nodes: { M: [50, 40], N: [280, 40], Q: [290, 150], R: [165, 215], T: [40, 170], V: [170, 110] }, edges: [] };
+    V.forEach((a, i) => V.forEach((b, j) => { if (i < j) g.edges.push([ab[i], ab[j], CITY.M[i][j]]); }));
+    g.lt = g.edges.map(() => .5);
+    const r = mstRun(g, 'kruskal'), cost = (r.total * 15000).toLocaleString(UK ? 'uk-UA' : 'sk-SK');
+    put('cityMx', '<table class="mx"><tr><th></th>' + V.map(v => `<th>${v}</th>`).join('') + '</tr>' + V.map((a, i) => `<tr><th>${a}</th>` + V.map((b, j) => { const k = i === j ? -1 : eIdx(g, ab[i], ab[j]); return i === j ? '<td class="dg0">·</td>' : `<td class="${r.tree.includes(k) ? 'sel' : ''}">${CITY.M[i][j]}</td>`; }).join('') + '</tr>').join('') + '</table>');
+    put('cityTxt', `<ol class="log">${r.log.map(x => `<li>${x}</li>`).join('')}<li>${L2(`Náklady: ${r.total} km × 15 000 € = <b>${cost} €</b>`, `Витрати: ${r.total} км × 15 000 € = <b>${cost} €</b>`)}</li></ol>`);
+    put('cityFig', G(wspec(g, { ec: Object.fromEntries(r.tree.map(i => [i, { c: 'c3' }])) })));
+  }
+  const CT = [{ id: 'f', dur: 4, pre: [] }, { id: 'b', dur: 2, pre: [] }, { id: 'd', dur: 2, pre: [] }, { id: 'v', dur: 3, pre: ['d'] }, { id: 'c', dur: 6, pre: ['f'] }, { id: 's', dur: 3, pre: ['b', 'c'] }, { id: 't', dur: 2, pre: ['v', 'c'] }];
+  if ($id('cpEx')) { const cs = cpSolve(CT, 2); put('cpEx', cpDraw(CT, cs)); put('cpGantt', gantt(cs.sched, CT)); }
+  const GARDEN = [{ id: 'b', dur: 1, pre: [] }, { id: 'r', dur: 7, pre: [] }, { id: 'i', dur: 4, pre: [] }, { id: 'w', dur: 3, pre: ['b', 'r'] }, { id: 'p', dur: 7, pre: ['b', 'r'] }, { id: 'f', dur: 1, pre: ['w', 'p'] }, { id: 't', dur: 4, pre: ['i'] }, { id: 'm', dur: 6, pre: ['t'] }, { id: 'l', dur: 2, pre: ['w'] }];
+  const EXG = [{ id: 'a', dur: 2, pre: [] }, { id: 'b', dur: 3, pre: [] }, { id: 'c', dur: 5, pre: [] }, { id: 'd', dur: 7, pre: ['a', 'b'] }, { id: 'e', dur: 2, pre: ['c'] }, { id: 'f', dur: 4, pre: ['d'] }, { id: 'g', dur: 3, pre: ['d', 'e'] }, { id: 'h', dur: 4, pre: ['f', 'e'] }];
+  const EXT = [{ id: 'a', dur: 2, pre: [] }, { id: 'b', dur: 5, pre: [] }, { id: 'c', dur: 1, pre: ['a'] }, { id: 'd', dur: 2, pre: ['a', 'b'] }, { id: 'e', dur: 4, pre: ['b'] }, { id: 'f', dur: 6, pre: ['c', 'e'] }, { id: 'g', dur: 7, pre: ['d'] }, { id: 'h', dur: 6, pre: ['e'] }, { id: 'i', dur: 2, pre: ['f', 'g'] }];
+  put('cpGardenT', cpTable(GARDEN)); put('cpExTT', cpTable(EXT));
+  if ($id('cpGarden')) cpExample($id('cpGarden'), GARDEN, [2, 3]);
+  if ($id('cpExG')) cpExample($id('cpExG'), EXG, [2, 3]);
+  if ($id('cpExT')) cpExample($id('cpExT'), EXT, [2, 3]);
+  if ($id('treeFig')) {
+    const TR = { 3: [1, 4], 1: [0, 14, 16], 0: [2, 8], 2: [5], 8: [13, 19], 14: [15, 18], 4: [6, 7, 10], 6: [12, 17, 20], 7: [9], 9: [11, 21] };
+    const { pos, W, H } = treeLayout(TR, 3), edges = [], nodes = {};
+    Object.entries(pos).forEach(([k, p]) => nodes['n' + k] = p);
+    Object.entries(TR).forEach(([p, cs]) => cs.forEach(c => edges.push(['n' + p, 'n' + c])));
+    put('treeFig', G({ w: W, h: H, r: 13, fs: 11, nodes, labels: Object.fromEntries(Object.keys(pos).map(k => ['n' + k, k])), edges }));
+    const adj = {}; Object.keys(pos).forEach(k => adj[k] = (TR[k] || []).map(String));
+    const r = searchRun(adj, '3');
+    put('treeTxt', `<details><summary>${L2('Postup krok po kroku', 'Хід розв’язання по кроках')}</summary><div class="bi2"><div><b>DFS</b><ol class="log">${r.dlog.map(x => `<li>${x}</li>`).join('')}</ol></div><div><b>BFS</b><ol class="log">${r.blog.map(x => `<li>${x}</li>`).join('')}</ol></div></div></details>`);
+  }
+  [['genDij', genDij], ['genKr', genKr], ['genTsp', e => genTsp(e)], ['genCp', genCp], ['genEu', genEu], ['genSearch', genSearch]].forEach(([id, f]) => { const e = $id(id); if (e) f(e); });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+window.TG = { dijRun, mstRun, tspSolve, cpSolve, eulerSolve, searchRun, GRAPHS };
+})();

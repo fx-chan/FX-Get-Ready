@@ -1,0 +1,38 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "počet rôznych hamiltonovských kružníc",
+   "kind": "number",
+   "answer": "3",
+   "example": {
+    "value": "3"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "najlacnejšia kružnica (napr. A-…-A)",
+   "kind": "sequence",
+   "answer": [
+    "A",
+    "D",
+    "B",
+    "C"
+   ],
+   "cycle": true,
+   "reverse_ok": true,
+   "example": {
+    "value": "A-D-B-C"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "jej váha",
+   "kind": "number",
+   "answer": "12",
+   "example": {
+    "value": "12"
+   }
+  }
+ ]
+}

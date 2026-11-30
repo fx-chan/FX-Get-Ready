@@ -137,6 +137,7 @@ def block(subject_slug, block_slug):
     return render_template("block.html", subject=subj, block=blk, segments=segments, solved=solved,
                            progress=_progress(subj, blk, solved), render_md=lambda t: render_md(t, subj.math),
                            has_code=any(d.type == "code" for d in blk.drills),
+                           has_graphs='class="tgw' in blk.theory_md,
                            prev_block=subj.blocks[idx - 1] if idx > 0 else None,
                            next_block=subj.blocks[idx + 1] if idx + 1 < len(subj.blocks) else None)
 
@@ -155,6 +156,7 @@ def task(subject_slug, block_slug, task_slug):
     return render_template(page, subject=subj, block=blk, task=tsk, key=key, last_source=last,
                            last_answers=last_answers(last) if tsk.type == "answer" else None,
                            description=render_md(tsk.description_md, subj.math), solved=_solved(),
+                           has_graphs='class="tgw' in tsk.description_md,
                            next_task=blk.tasks[idx + 1] if 0 <= idx < len(blk.tasks) - 1 else None)
 
 

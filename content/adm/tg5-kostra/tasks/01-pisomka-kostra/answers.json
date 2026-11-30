@@ -1,0 +1,57 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "váha minimálnej kostry",
+   "kind": "number",
+   "answer": "28",
+   "example": {
+    "value": "28"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "počet hrán kostry",
+   "kind": "number",
+   "answer": "9",
+   "example": {
+    "value": "9"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "prvá hrana, ktorú Kruskal zamietne (cyklus)",
+   "kind": "choice",
+   "options": [
+    "ae (4)",
+    "de (5)",
+    "gy (5)",
+    "xb (4)"
+   ],
+   "answer": 0,
+   "example": {
+    "value": "0"
+   }
+  },
+  {
+   "id": "d",
+   "prompt": "Prim s koreňom $x$: poradie, v akom pribúdajú vrcholy do $T$",
+   "kind": "sequence",
+   "answer": [
+    "x",
+    "a",
+    "f",
+    "e",
+    "b",
+    "g",
+    "d",
+    "h",
+    "y",
+    "c"
+   ],
+   "example": {
+    "value": "x-a-f-e-b-g-d-h-y-c"
+   }
+  }
+ ]
+}

@@ -4,6 +4,7 @@
 {% block head %}
 {% if has_code %}<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">{% endif %}
 {% if subject.math %}{% include "_math_head.html" %}{% endif %}
+{% if has_graphs %}<link rel="stylesheet" href="{{ url_for('static', filename='graphs.css') }}">{% endif %}
 {% endblock %}
 {% block crumbs %}
 <nav class="crumbs">
@@ -121,4 +122,5 @@
 {% block scripts %}
 {% if has_code %}{% include "_codemirror.html" %}{% endif %}
 {% if subject.math %}{% include "_math_scripts.html" %}{% endif %}
+{% if has_graphs %}<script src="{{ url_for('static', filename='graphs.js') }}"></script>{% endif %}
 {% endblock %}

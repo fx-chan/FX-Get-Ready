@@ -1,0 +1,1 @@
+Použite vlastnosti stromu.

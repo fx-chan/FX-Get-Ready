@@ -71,6 +71,7 @@ UK = {
     "matica C, napr.\n1 0 0\n0 1 0\n0 0 1": "матриця C, напр.\n1 0 0\n0 1 0\n0 0 1",
     "matica A\n\nmatica B   (oddeľte prázdnym riadkom)": "матриця A\n\nматриця B   (розділяйте порожнім рядком)",
     "postupnosť vrcholov, napr. A B C A": "послідовність вершин, напр. A B C A",
+    "postupnosť vrcholov, napr. A-C-B-D": "послідовність вершин, напр. A-C-B-D",
     "zoznam hrán, napr. AB, BC, CC (slučka)": "список ребер, напр. AB, BC, CC (петля)",
     "Označte všetky platné možnosti.": "Позначте всі правильні варіанти.",
     "Premenné": "Змінні",

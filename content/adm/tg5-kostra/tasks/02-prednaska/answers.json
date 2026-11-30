@@ -1,0 +1,39 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "váha minimálnej kostry",
+   "kind": "number",
+   "answer": "17",
+   "example": {
+    "value": "17"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "počet rôznych minimálnych kostier",
+   "kind": "number",
+   "answer": "3",
+   "example": {
+    "value": "3"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "Prim s koreňom $a$: poradie, v akom pribúdajú vrcholy",
+   "kind": "sequence",
+   "answer": [
+    "a",
+    "f",
+    "e",
+    "b",
+    "c",
+    "d",
+    "g"
+   ],
+   "example": {
+    "value": "a-f-e-b-c-d-g"
+   }
+  }
+ ]
+}

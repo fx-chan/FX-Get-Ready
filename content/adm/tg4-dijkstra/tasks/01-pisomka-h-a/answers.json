@@ -1,0 +1,65 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "dĺžka najkratšej cesty $h \\to a$",
+   "kind": "number",
+   "answer": "11",
+   "example": {
+    "value": "11"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "najkratšia cesta",
+   "kind": "sequence",
+   "answer": [
+    "h",
+    "g",
+    "e",
+    "a"
+   ],
+   "example": {
+    "value": "h-g-e-a"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "poradie, v akom sa vrcholy fixujú",
+   "kind": "sequence",
+   "answer": [
+    "h",
+    "y",
+    "g",
+    "d",
+    "e",
+    "c",
+    "f",
+    "a",
+    "b",
+    "x"
+   ],
+   "example": {
+    "value": "h-y-g-d-e-c-f-a-b-x"
+   }
+  },
+  {
+   "id": "d",
+   "prompt": "konečné $W(x)$",
+   "kind": "number",
+   "answer": "13",
+   "example": {
+    "value": "13"
+   }
+  },
+  {
+   "id": "e",
+   "prompt": "počet riadkov tabuľky",
+   "kind": "number",
+   "answer": "10",
+   "example": {
+    "value": "10"
+   }
+  }
+ ]
+}

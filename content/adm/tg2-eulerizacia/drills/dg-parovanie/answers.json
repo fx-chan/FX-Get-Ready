@@ -1,0 +1,36 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "počet rôznych spárovaní štyroch vrcholov",
+   "kind": "number",
+   "answer": "3",
+   "example": {
+    "value": "3"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "najlacnejšie spárovanie",
+   "kind": "choice",
+   "options": [
+    "AB + CD",
+    "AC + BD",
+    "AD + BC"
+   ],
+   "answer": 2,
+   "example": {
+    "value": "2"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "minimálna pridaná váha pri eulerizácii",
+   "kind": "number",
+   "answer": "6",
+   "example": {
+    "value": "6"
+   }
+  }
+ ]
+}
