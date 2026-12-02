@@ -165,7 +165,8 @@ def _exam_page(subj, blk, tsk, key):
     running = attempt is not None and attempt["finished_at"] is None
     finished = attempt is not None and not running
     args = {"subject": subj, "block": blk, "task": tsk, "key": key, "running": running, "attempt": attempt,
-            "remaining": 0, "description": "", "result": None, "solution": ""}
+            "remaining": 0, "description": "", "result": None, "solution": "",
+            "has_graphs": 'class="tgw' in tsk.description_md + tsk.solution_md}
     if running:
         args["remaining"] = max(0, round(attempt["started_at"] + tsk.exam_minutes * 60 - time.time()))
         args["description"] = render_md(tsk.description_md, subj.math)

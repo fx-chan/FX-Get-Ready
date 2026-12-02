@@ -224,7 +224,7 @@
         });
       };
       button.addEventListener("click", function () {
-        if (confirm(t("Naozaj odovzdať písomku?"))) finish();
+        askInline(button, t("Naozaj odovzdať písomku?"), finish);
       });
       startTimer(finish);
       return;
@@ -274,12 +274,31 @@
   renderMath(document);
   document.querySelectorAll(".answer-widget").forEach(init);
 
+  // Inline yes/no next to the button instead of window.confirm (some embedded browsers cancel dialogs).
+  function askInline(btn, question, yes) {
+    if (btn.nextElementSibling && btn.nextElementSibling.classList.contains("ask-inline")) return;
+    var box = document.createElement("span");
+    box.className = "ask-inline";
+    box.innerHTML = '<span class="ask-q">' + esc(question) + '</span> <button type="button" class="btn primary sm ask-y">' +
+      esc(t("Áno")) + '</button> <button type="button" class="btn sm ask-n">' + esc(t("Nie")) + "</button>";
+    btn.hidden = true;
+    btn.insertAdjacentElement("afterend", box);
+    box.addEventListener("click", function (e) {
+      var y = e.target.closest(".ask-y"), n = e.target.closest(".ask-n");
+      if (!y && !n) return;
+      box.remove();
+      btn.hidden = false;
+      if (y) yes();
+    });
+  }
+
   var startBtn = document.getElementById("exam-start");
   if (startBtn) {
     startBtn.addEventListener("click", function () {
-      if (!confirm(t("Spustiť písomku? Čas sa začne odpočítavať a nedá sa zastaviť."))) return;
-      startBtn.disabled = true;
-      fetch(startBtn.dataset.url, { method: "POST", headers: { "X-CSRF-Token": CSRF } }).then(function () { location.reload(); });
+      askInline(startBtn, t("Spustiť písomku? Čas sa začne odpočítavať a nedá sa zastaviť."), function () {
+        startBtn.disabled = true;
+        fetch(startBtn.dataset.url, { method: "POST", headers: { "X-CSRF-Token": CSRF } }).then(function () { location.reload(); });
+      });
     });
   }
 })();

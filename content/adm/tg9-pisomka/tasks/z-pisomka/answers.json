@@ -1,0 +1,323 @@
+{
+ "parts": [
+  {
+   "id": "1a",
+   "prompt": "Nearest neighbor zo štartu A: kružnica (napr. A-B-…-A)",
+   "kind": "sequence",
+   "answer": [
+    "A",
+    "F",
+    "C",
+    "E",
+    "D",
+    "B"
+   ],
+   "cycle": true,
+   "reverse_ok": true,
+   "example": {
+    "value": "A-F-C-E-D-B"
+   }
+  },
+  {
+   "id": "1b",
+   "prompt": "Váha kružnice z 1a",
+   "kind": "number",
+   "answer": "38",
+   "example": {
+    "value": "38"
+   }
+  },
+  {
+   "id": "1c",
+   "prompt": "Cheapest link: kružnica",
+   "kind": "sequence",
+   "answer": [
+    "A",
+    "F",
+    "B",
+    "D",
+    "E",
+    "C"
+   ],
+   "cycle": true,
+   "reverse_ok": true,
+   "example": {
+    "value": "A-F-B-D-E-C"
+   }
+  },
+  {
+   "id": "1d",
+   "prompt": "Váha kružnice z 1c",
+   "kind": "number",
+   "answer": "36",
+   "example": {
+    "value": "36"
+   }
+  },
+  {
+   "id": "2a",
+   "prompt": "Poradie, v akom fixujete vrcholy (12 vrcholov, začína x)",
+   "kind": "sequence",
+   "answer": [
+    "x",
+    "d",
+    "a",
+    "e",
+    "h",
+    "i",
+    "b",
+    "f",
+    "j",
+    "c",
+    "g",
+    "y"
+   ],
+   "example": {
+    "value": "x-d-a-e-h-i-b-f-j-c-g-y"
+   }
+  },
+  {
+   "id": "2b",
+   "prompt": "Najkratšia cesta z x do y",
+   "kind": "sequence",
+   "answer": [
+    "x",
+    "d",
+    "e",
+    "f",
+    "j",
+    "y"
+   ],
+   "example": {
+    "value": "x-d-e-f-j-y"
+   }
+  },
+  {
+   "id": "2c",
+   "prompt": "Dĺžka najkratšej cesty",
+   "kind": "number",
+   "answer": "17",
+   "example": {
+    "value": "17"
+   }
+  },
+  {
+   "id": "3a",
+   "prompt": "Kritické časy úloh a, b, c, …, j (v tomto poradí)",
+   "kind": "vector",
+   "answer": [
+    "15",
+    "20",
+    "12",
+    "12",
+    "15",
+    "10",
+    "8",
+    "9",
+    "7",
+    "3"
+   ],
+   "example": {
+    "value": "15, 20, 12, 12, 15, 10, 8, 9, 7, 3"
+   }
+  },
+  {
+   "id": "3b",
+   "prompt": "Kritická cesta (úlohy bez Start a End)",
+   "kind": "sequence",
+   "answer": [
+    "b",
+    "e",
+    "h",
+    "i",
+    "j"
+   ],
+   "example": {
+    "value": "b-e-h-i-j"
+   }
+  },
+  {
+   "id": "3c",
+   "prompt": "Rozvrh P1 po jednotkách času, napr. b b b e … (X = čaká)",
+   "kind": "sequence",
+   "answer": [
+    "b",
+    "b",
+    "b",
+    "b",
+    "b",
+    "e",
+    "e",
+    "e",
+    "e",
+    "e",
+    "e",
+    "h",
+    "h",
+    "i",
+    "i",
+    "i",
+    "i",
+    "j",
+    "j",
+    "j"
+   ],
+   "example": {
+    "value": "b b b b b e e e e e e h h i i i i j j j"
+   }
+  },
+  {
+   "id": "3d",
+   "prompt": "Rozvrh P2 po jednotkách času (X = čaká)",
+   "kind": "sequence",
+   "answer": [
+    "a",
+    "a",
+    "a",
+    "c",
+    "c",
+    "d",
+    "d",
+    "d",
+    "d",
+    "f",
+    "f",
+    "f",
+    "g",
+    "g",
+    "g",
+    "g",
+    "g",
+    "X",
+    "X",
+    "X"
+   ],
+   "alts": [
+    [
+     "a",
+     "a",
+     "a",
+     "c",
+     "c",
+     "d",
+     "d",
+     "d",
+     "d",
+     "f",
+     "f",
+     "f",
+     "g",
+     "g",
+     "g",
+     "g",
+     "g"
+    ]
+   ],
+   "example": {
+    "value": "a a a c c d d d d f f f g g g g g X X X"
+   }
+  },
+  {
+   "id": "3e",
+   "prompt": "Dĺžka rozvrhu pre 2 pracovníkov",
+   "kind": "number",
+   "answer": "20",
+   "example": {
+    "value": "20"
+   }
+  },
+  {
+   "id": "3f",
+   "prompt": "Je rozvrh optimálny?",
+   "kind": "choice",
+   "options": [
+    "áno, rovná sa dolnému odhadu max(kritický čas, ⌈Σ/2⌉)",
+    "optimalitu nevieme potvrdiť"
+   ],
+   "answer": 0,
+   "example": {
+    "value": "0"
+   }
+  },
+  {
+   "id": "4a",
+   "prompt": "Prim s koreňom a: poradie pridávania vrcholov",
+   "kind": "sequence",
+   "answer": [
+    "a",
+    "b",
+    "x",
+    "d",
+    "c",
+    "e",
+    "g",
+    "h",
+    "f",
+    "y"
+   ],
+   "example": {
+    "value": "a-b-x-d-c-e-g-h-f-y"
+   }
+  },
+  {
+   "id": "4b",
+   "prompt": "Váha minimálnej kostry",
+   "kind": "number",
+   "answer": "63",
+   "example": {
+    "value": "63"
+   }
+  },
+  {
+   "id": "4c",
+   "prompt": "Koľko hrán Kruskal preskočí (vytvorili by cyklus), kým nájde kostru?",
+   "kind": "number",
+   "answer": "7",
+   "example": {
+    "value": "7"
+   }
+  },
+  {
+   "id": "5a",
+   "prompt": "Dĺžka minimálnej kostry (cm)",
+   "kind": "number",
+   "answer": "15.228009718084746",
+   "example": {
+    "value": "15.23"
+   }
+  },
+  {
+   "id": "5b",
+   "prompt": "Fermatov bod nahradí dve hrany kostry, ktoré sa stretajú vo vrchole",
+   "kind": "choice",
+   "options": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "answer": 0,
+   "example": {
+    "value": "0"
+   }
+  },
+  {
+   "id": "5c",
+   "prompt": "Dĺžka siete v trojuholníku cez F (= |B′D| z Torricelliho konštrukcie)",
+   "kind": "number",
+   "answer": "8.83770998429544",
+   "example": {
+    "value": "8.84"
+   }
+  },
+  {
+   "id": "5d",
+   "prompt": "Dĺžka Steinerovej siete po 1. iterácii (cm)",
+   "kind": "number",
+   "answer": "14.49456423378782",
+   "example": {
+    "value": "14.49"
+   }
+  }
+ ]
+}

@@ -216,23 +216,34 @@ function parseCell(s) {
   const m = s.match(/^([A-Za-z])?\s*[,:;\/]?\s*(\d+)$/);
   return m ? { d: +m[2], p: m[1] ? m[1].toUpperCase() : null } : null;
 }
-function genDij(root) {
+function fxCtl(fx) {
+  return fx.exam ? '' : `<div class="ctl"><button type="button" class="btn pri chk">${BTN.chk}</button><button type="button" class="btn sol">${BTN.sol}</button></div>`;
+}
+function genDij(root, fx) {
   let g, s, run, cols, target, A;
-  root.innerHTML = ctlHTML([6, 7, 8, 9, 10, 11, 12], 12, L2('Vrcholov', 'Вершин'), '', `<label><input type="checkbox" class="dir"> ${L2('orientovaný', 'орієнтований')}</label>`) +
+  root.innerHTML = (fx ? '' : ctlHTML([6, 7, 8, 9, 10, 11, 12], 12, L2('Vrcholov', 'Вершин'), '', `<label><input type="checkbox" class="dir"> ${L2('orientovaný', 'орієнтований')}</label>`)) +
     `<p class="tq"></p><div class="gfig wide"></div>
    <div class="scroll"><table class="dt"></table></div>
-   <div class="ctl pq"></div><div class="fb" hidden></div><div class="sl"></div>`;
+   <div class="ctl pq"></div>${fx ? fxCtl(fx) : ''}<div class="fb" hidden></div><div class="sl"></div>`;
   const $ = q => root.querySelector(q);
   function make() {
-    const n = +$('.n').value;
-    g = randGraph(n, { extra: Math.ceil(n / 2) + 2, wmin: 1, wmax: 12 });
-    const V = Object.keys(g.nodes).sort(); s = V[rnd(0, V.length - 1)];
-    if ($('.dir').checked) g = orientFrom(g, s);
+    let n;
+    if (fx) { g = fx.g; s = fx.s; target = fx.t; n = Object.keys(g.nodes).length; }
+    else {
+      n = +$('.n').value;
+      g = randGraph(n, { extra: Math.ceil(n / 2) + 2, wmin: 1, wmax: 12 });
+      s = Object.keys(g.nodes).sort()[rnd(0, n - 1)];
+      if ($('.dir').checked) g = orientFrom(g, s);
+    }
+    const V = Object.keys(g.nodes).sort();
     A = mkAdj(g); run = dijRun(g, s); cols = [s, ...V.filter(v => v !== s)];
-    const reach = cols.slice(1).filter(v => run.d[v] < INF).sort((a, b) => run.d[b] - run.d[a]);
-    target = reach[rnd(0, Math.max(0, Math.min(2, reach.length - 1)))];
+    if (!fx) {
+      const reach = cols.slice(1).filter(v => run.d[v] < INF).sort((a, b) => run.d[b] - run.d[a]);
+      target = reach[rnd(0, Math.max(0, Math.min(2, reach.length - 1)))];
+    }
     $('.tq').innerHTML = L2(`Nájdite najkratšiu cestu z vrcholu <b>${s}</b> do vrcholu <b>${target}</b>${g.directed ? ' v orientovanom grafe' : ''}. Vyplňte tabuľku (${n} riadkov).`, `Знайдіть найкоротший шлях із вершини <b>${s}</b> у вершину <b>${target}</b>${g.directed ? ' в орієнтованому графі' : ''}. Заповніть таблицю (${n} рядків).`);
     $('.gfig').innerHTML = G(wspec(g, { hl: [s] }));
+    if (fx && fx.nofig) { $('.gfig').remove(); $('.tq').remove(); }
     let h = '<thead><tr><th>#</th>' + cols.map(v => `<th>${v}</th>`).join('') + `<th>${L2('fixujeme', 'фіксуємо')}</th></tr></thead><tbody>`;
     for (let r = 0; r < n; r++) {
       h += `<tr><td class="rn">${r + 1}</td>` + cols.map(v => r === 0 ? `<td class="given" data-v="${v}">${v === s ? '0' : '∞'}</td>` : `<td data-v="${v}"><input class="ci" data-v="${v}" autocomplete="off" spellcheck="false" aria-label="${v}"></td>`).join('') +
@@ -241,6 +252,7 @@ function genDij(root) {
     $('.dt').innerHTML = h + '</tbody>';
     $('.pq').innerHTML = `<label>${L2('Najkratšia cesta', 'Найкоротший шлях')} ${s} → ${target}: <input class="tx pth" placeholder="${s}-…-${target}" autocomplete="off"></label><label>${L2('dĺžka', 'довжина')}: <input class="ci len" autocomplete="off"></label>`;
     $('.fb').hidden = true; $('.sl').innerHTML = ''; sync();
+    if (fx && fx.nopath) $('.pq').remove();
   }
   function sync() {
     const trs = [...root.querySelectorAll('.dt tbody tr')], chosen = trs.map(tr => tr.querySelector('.fs').value);
@@ -279,6 +291,7 @@ function genDij(root) {
     });
     if (cellErr) errs.push(L2(`nesprávne bunky v tabuľke: ${cellErr}`, `неправильних клітинок у таблиці: ${cellErr}`));
     if (selErr) errs.push(L2(`nesprávne zvolený fixovaný vrchol: ${selErr}× (vždy ten s najmenším W)`, `неправильно вибрана вершина для фіксації: ${selErr}× (завжди та, що має найменше W)`));
+    if (!$('.pth')) { fbShow($('.fb'), !errs.length, errs); return; }
     const pi = $('.pth'), li = $('.len'), letters = (pi.value.toUpperCase().match(/[A-Z]/g) || []);
     let okP = letters[0] === s && letters[letters.length - 1] === target && letters.length > 1, sum = 0;
     for (let i = 1; okP && i < letters.length; i++) { const x = w(letters[i - 1], letters[i]); if (x === undefined) okP = false; else sum += x; }
@@ -293,10 +306,10 @@ function genDij(root) {
     sync();
     trs.forEach((tr, r) => tr.querySelectorAll('input.ci').forEach(inp => { const L = run.rows[r].labels[inp.dataset.v]; inp.value = L ? (L.d === INF ? '∞' : (L.p || '') + L.d) : ''; }));
     const P = dijPath(run, s, target);
-    $('.pth').value = P.join('-'); $('.len').value = run.d[target];
+    if ($('.pth')) { $('.pth').value = P.join('-'); $('.len').value = run.d[target]; }
     check();
     const ec = {}; P.slice(1).forEach((v, i) => ec[eIdx(g, P[i], v)] = { c: 'c1' });
-    $('.gfig').innerHTML = G(wspec(g, { hl: [s, target], ec }));
+    if ($('.gfig')) $('.gfig').innerHTML = G(wspec(g, { hl: [s, target], ec }));
     const sep = g.directed ? '→' : '–', ws = P.slice(1).map((v, i) => w(P[i], v)).join(' + ');
     $('.sl').innerHTML = `<details open><summary>${L2('Hodnotiace funkcie – všetky fázy (takto to píšte na písomke)', 'Оцінювальні функції – усі фази (так писати на контрольній)')}</summary>${evalBlock(run, run.rows.length)}
       <p>${L2(`Cestu čítame odzadu cez predchodcov: ${P.slice().reverse().join(' ← ')}.<br>Cesta(${s},${target}) = <b>${P.join(sep)}</b>, váha = ${ws} = <b>${run.d[target]}</b>`, `Шлях читаємо з кінця через попередників: ${P.slice().reverse().join(' ← ')}.<br>Шлях(${s},${target}) = <b>${P.join(sep)}</b>, вага = ${ws} = <b>${run.d[target]}</b>`)}</p></details>`;
@@ -387,9 +400,9 @@ function matrixHTML(g, sel) {
     const i = eIdx(g, a, b); return i < 0 ? '<td class="no">–</td>' : `<td class="mc${sel && sel.has(i) ? ' sel' : ''}" data-e="${i}">${g.edges[i][2]}</td>`;
   }).join('') + '</tr>').join('') + '</table>';
 }
-function genKr(root) {
+function genKr(root, fx) {
   let g, sel = new Set(), solved = false, rt;
-  root.innerHTML = ctlHTML([6, 7, 8, 9, 10, 11, 12], 9, L2('Vrcholov', 'Вершин'), '', `<label>${L2('Algoritmus', 'Алгоритм')}: <select class="alg"><option value="kruskal">${MSTA.kruskal}</option><option value="prim">${MSTA.prim}</option><option value="boruvka">${MSTA.boruvka}</option></select></label>
+  root.innerHTML = fx ? `<div class="ctl" hidden><select class="alg"><option value="${fx.alg || 'kruskal'}"></option></select><select class="view"><option value="g"></option></select></div><p class="tq"></p><div class="gfig wide"></div><div class="mxw"></div><div class="stat"></div>${fxCtl(fx)}<div class="fb" hidden></div><ol class="log"></ol>` : ctlHTML([6, 7, 8, 9, 10, 11, 12], 9, L2('Vrcholov', 'Вершин'), '', `<label>${L2('Algoritmus', 'Алгоритм')}: <select class="alg"><option value="kruskal">${MSTA.kruskal}</option><option value="prim">${MSTA.prim}</option><option value="boruvka">${MSTA.boruvka}</option></select></label>
     <label>${L2('Zadanie', 'Завдання')}: <select class="view"><option value="g">${L2('graf', 'граф')}</option><option value="t">${L2('tabuľka', 'таблиця')}</option></select></label>`) +
     `<p class="tq"></p><div class="gfig wide"></div><div class="scroll mxw"></div><div class="stat"></div><div class="fb" hidden></div><ol class="log"></ol>`;
   const $ = q => root.querySelector(q), n = () => Object.keys(g.nodes).length;
@@ -406,7 +419,7 @@ function genKr(root) {
     $('.tq').innerHTML = L2(`Nájdite minimálnu kostru ${a === 'prim' ? `Primovým algoritmom s koreňom <b>${rt}</b>` : a === 'kruskal' ? 'Kruskalovým algoritmom' : 'Borůvkovým algoritmom'}. ${tab ? 'Graf je zadaný tabuľkou – klikaj na bunky s váhami.' : 'Klikaj na hrany.'}`,
       `Знайдіть мінімальний остов ${a === 'prim' ? `алгоритмом Прима з коренем <b>${rt}</b>` : a === 'kruskal' ? 'алгоритмом Крускала' : 'алгоритмом Борувки'}. ${tab ? 'Граф задано таблицею – натискай на клітинки з вагами.' : 'Натискай на ребра.'}`);
   }
-  function make() { g = randGraph(+$('.n').value, { extra: rnd(4, 7), wmin: 1, wmax: 12 }); rt = Object.keys(g.nodes)[rnd(0, n() - 1)]; sel = new Set(); solved = false; $('.fb').hidden = true; $('.log').innerHTML = ''; task(); draw(); }
+  function make() { if (fx) { g = fx.g; rt = fx.root || Object.keys(g.nodes).sort()[0]; } else { g = randGraph(+$('.n').value, { extra: rnd(4, 7), wmin: 1, wmax: 12 }); rt = Object.keys(g.nodes)[rnd(0, n() - 1)]; } sel = new Set(); solved = false; $('.fb').hidden = true; $('.log').innerHTML = ''; task(); draw(); }
   function check() {
     const V = Object.keys(g.nodes), par = {}; V.forEach(v => par[v] = v);
     const f = x => par[x] === x ? x : (par[x] = f(par[x])); let cyc = false, w = 0;
@@ -644,13 +657,13 @@ function cpSched(T, crit, P = 2) {
   }
   return { slots, makespan: t, order: order.map(x => x.id) };
 }
-function cpDraw(T, sol) {
+function cpDraw(T, sol, vert) {
   const by = {}; T.forEach(t => by[t.id] = t);
   const lvl = {}, lf = id => lvl[id] ?? (lvl[id] = 1 + Math.max(0, ...by[id].pre.map(lf)));
   T.forEach(t => lf(t.id));
   const L = Math.max(...T.map(t => lvl[t.id])), groups = [];
   for (let l = 1; l <= L; l++) groups[l] = T.filter(t => lvl[t.id] === l).map(t => t.id);
-  const gap = 64, cw = 92, maxc = Math.max(...groups.slice(1).map(x => x.length)), h = Math.max(150, gap * (maxc - 1) + 70), w = 70 + (L + 1) * cw;
+  const gap = vert ? 92 : 64, cw = vert ? 78 : 92, maxc = Math.max(...groups.slice(1).map(x => x.length)), h = Math.max(150, gap * (maxc - 1) + 70), w = 70 + (L + 1) * cw;
   const nodes = {}, ypos = {};
   for (let l = 1; l <= L; l++) {
     let gr = groups[l].slice().sort();
@@ -659,6 +672,7 @@ function cpDraw(T, sol) {
     gr.forEach((id, i) => { ypos[id] = top + i * gap; nodes[id] = [35 + l * cw, ypos[id]]; });
   }
   nodes._s = [24, h / 2 + 10]; nodes._e = [35 + (L + 1) * cw, h / 2 + 10];
+  if (vert) Object.keys(nodes).forEach(k => { const [x, y] = nodes[k]; nodes[k] = [y + 20, x]; });
   const succ = {}; T.forEach(t => succ[t.id] = []); T.forEach(t => t.pre.forEach(p => succ[p].push(t.id)));
   const P = sol ? sol.path : [], onP = (a, b) => { const i = P.indexOf(a); return i >= 0 && P[i + 1] === b; };
   const edges = [];
@@ -666,9 +680,10 @@ function cpDraw(T, sol) {
   T.forEach(t => t.pre.forEach(p => edges.push([p, t.id, { dir: 1, c: onP(p, t.id) ? 'c1' : '' }])));
   T.filter(t => !succ[t.id].length).forEach(t => edges.push([t.id, '_e', { dir: 1, c: P[P.length - 1] === t.id ? 'c1' : '' }]));
   const deg = {}, degOff = {};
-  T.forEach(t => { deg[t.id] = sol ? `${t.dur} · [${sol.crit[t.id]}]` : `(${t.dur})`; degOff[t.id] = [0, -26]; });
-  if (sol) { deg._s = `[${sol.total}]`; deg._e = '[0]'; degOff._s = [0, -26]; degOff._e = [0, -26]; }
-  return G({ w: w + 10, h: h + 20, nodes, labels: { _s: '▶', _e: '■' }, r: 15, edges, deg, degOff, hl: P });
+  const off = vert ? (sol ? [44, 0] : [30, 0]) : [0, -26];
+  T.forEach(t => { deg[t.id] = sol ? `${t.dur} · [${sol.crit[t.id]}]` : `(${t.dur})`; degOff[t.id] = off; });
+  if (sol) { deg._s = `[${sol.total}]`; deg._e = '[0]'; degOff._s = off; degOff._e = off; }
+  return G({ w: vert ? h + 80 : w + 10, h: vert ? w + 10 : h + 20, nodes, labels: { _s: '▶', _e: '■' }, r: 15, edges, deg, degOff, hl: P });
 }
 function gantt(s, T) {
   const ids = T.map(t => t.id);
@@ -693,6 +708,19 @@ function cpExample(el, T, Ps) {
 function cpTable(T) {
   return `<table class="tbl"><tr><th>${L2('Úloha', 'Задача')}</th><th>${L2('Čas', 'Час')}</th><th>${L2('Predchodcovia', 'Попередники')}</th></tr>` + T.map(t => `<tr><td><b>${t.id}</b></td><td>${t.dur}</td><td>${t.pre.join(', ') || '–'}</td></tr>`).join('') + `<tr><td>Σ</td><td>${T.reduce((s, t) => s + t.dur, 0)}</td><td></td></tr></table>`;
 }
+/* fill-in schedule table: rows P1..Pp, one cell per time unit (letter or X) */
+function ganttFill(el, T, P, sol) {
+  const len = sol.sched.makespan + 3;
+  el.innerHTML = `<p class="hint">${L2('Rozvrh: do každej bunky napíšte úlohu, ktorú pracovník robí v danej jednotke času; × (alebo X) = čaká, prázdne = koniec.', 'Розклад: у кожну клітинку напишіть задачу, яку виконавець робить у цю одиницю часу; × (або X) = чекає, порожньо = кінець.')}</p>
+    <div class="scroll"><table class="gantt gfi"><tr><th></th>${[...Array(len)].map((_, i) => `<th>${i + 1}</th>`).join('')}</tr>${[...Array(P)].map((_, q) => `<tr><th>P${q + 1}</th>${[...Array(len)].map((_, i) => `<td><input class="gc" data-q="${q}" data-t="${i}" maxlength="2" autocomplete="off" spellcheck="false"></td>`).join('')}</tr>`).join('')}</table></div>`;
+  const cells = () => [...el.querySelectorAll('input.gc')];
+  const want = (q, t) => { const x = sol.sched.slots[q][t]; return x === undefined ? '' : x === 'X' ? 'X' : x.toUpperCase(); };
+  const norm = v => { v = (v || '').trim().toUpperCase(); return v === '×' || v === '-' ? 'X' : v; };
+  return {
+    check() { let bad = 0; cells().forEach(c => { const ok = norm(c.value) === want(+c.dataset.q, +c.dataset.t); c.classList.toggle('ok-c', ok); c.classList.toggle('bad-c', !ok); if (!ok) bad++; }); return bad; },
+    fill() { cells().forEach(c => { const w = want(+c.dataset.q, +c.dataset.t); c.value = w === 'X' ? '×' : (T.find(t => t.id.toUpperCase() === w) || { id: w }).id; }); }
+  };
+}
 function cpGen(n) {
   const names = shuffle('ABCDFGHJKLMNPRTUV'.split('')).slice(0, n), T = [];
   for (let i = 0; i < n; i++) {
@@ -702,9 +730,13 @@ function cpGen(n) {
   }
   return T;
 }
-function genCp(root) {
+function genCp(root, fx) {
   let T, sol;
-  root.innerHTML = ctlHTML([5, 6, 7, 8, 9], 8, L2('Úloh', 'Задач'), L2('Nové zadanie', 'Нове завдання'), `<label>${L2('Procesorov', 'Виконавців')}: <select class="p"><option>2</option><option>3</option></select></label>
+  root.innerHTML = fx ? (fx.gen ? `<div class="ctl"><button type="button" class="btn new">${L2('Nové zadanie', 'Нове завдання')}</button>${fx.fig ? `<label><input type="checkbox" class="hide"> ${L2('skryť graf (ako na písomke)', 'сховати граф (як на контрольній)')}</label>` : ''}</div>` : '') +
+   `<div class="cp-row"><div class="scroll"><table class="tbl cpt"></table></div>${fx.fig ? '<div class="gfig cpfig"></div>' : ''}</div>
+   <div class="ctl"><label>${L2('Kritický čas projektu', 'Критичний час проєкту')}: <input class="ci tot" autocomplete="off"></label>
+   <label>${L2('Priemerný čas Σ/p', 'Середній час Σ/p')}: <input class="ci avg" autocomplete="off"></label></div>
+   <div class="gfill"></div>${fxCtl(fx)}<div class="fb" hidden></div><div class="cps"></div>` : ctlHTML([5, 6, 7, 8, 9], 8, L2('Úloh', 'Задач'), L2('Nové zadanie', 'Нове завдання'), `<label>${L2('Procesorov', 'Виконавців')}: <select class="p"><option>2</option><option>3</option></select></label>
      <label><input type="checkbox" class="hide"> ${L2('zadanie len tabuľkou', 'завдання лише таблицею')}</label>`) +
     `<div class="gfig cpfig"></div>
    <div class="scroll"><table class="tbl cpt"></table></div>
@@ -713,21 +745,28 @@ function genCp(root) {
    <label>${L2('Dĺžka rozvrhu', 'Тривалість розкладу')}: <input class="ci mk" autocomplete="off"></label>
    <label>${L2('Je rozvrh optimálny?', 'Чи розклад оптимальний?')} <select class="opt"><option value="">?</option><option value="y">${L2('áno', 'так')}</option><option value="n">${L2('nedá sa potvrdiť', 'не можна підтвердити')}</option></select></label></div>
    <div class="fb" hidden></div><div class="cps"></div>`;
-  const $ = q => root.querySelector(q);
+  const $ = q => root.querySelector(q), P = () => fx ? (fx.P || 2) : +$('.p').value;
+  let gf = null;
   function make() {
-    T = cpGen(+$('.n').value); sol = cpSolve(T, +$('.p').value);
-    $('.cpfig').innerHTML = cpDraw(T, null); $('.cpfig').style.display = $('.hide').checked ? 'none' : '';
+    T = fx ? (fx.gen ? fx.gen() : fx.T) : cpGen(+$('.n').value); sol = cpSolve(T, P());
+    if (fx) { gf = ganttFill($('.gfill'), T, P(), sol); if (fx.fig) { $('.cpfig').innerHTML = cpDraw(T, null, true); $('.cpfig').style.display = $('.hide').checked ? 'none' : ''; } }
+    else { $('.cpfig').innerHTML = cpDraw(T, null); $('.cpfig').style.display = $('.hide').checked ? 'none' : ''; }
     $('.cpt').innerHTML = `<tr><th>${L2('Úloha', 'Задача')}</th><th>${L2('Čas', 'Час')}</th><th>${L2('Predchodcovia', 'Попередники')}</th><th>${L2('Krit. čas', 'Крит. час')}</th></tr>` +
       T.slice().sort((a, b) => a.id.localeCompare(b.id)).map(t => `<tr><td><b>${t.id}</b></td><td>${t.dur}</td><td>${t.pre.join(', ') || '–'}</td><td><input class="ci cr" data-id="${t.id}" autocomplete="off"></td></tr>`).join('');
-    root.querySelectorAll('.ctl input.ci').forEach(i => i.value = ''); $('.opt').value = '';
+    root.querySelectorAll('.ctl input.ci').forEach(i => i.value = ''); if ($('.opt')) $('.opt').value = '';
     $('.fb').hidden = true; $('.cps').innerHTML = ''; clearMarks(root);
   }
   function check() {
-    clearMarks(root); sol = cpSolve(T, +$('.p').value);
+    clearMarks(root); sol = cpSolve(T, P());
     let bad = 0; const errs = [];
     root.querySelectorAll('.cr').forEach(i => { const ok = num(i.value) === sol.crit[i.dataset.id]; i.classList.add(ok ? 'ok-c' : 'bad-c'); if (!ok) bad++; });
     if (bad) errs.push(L2(`nesprávne kritické časy: ${bad}`, `неправильних критичних часів: ${bad}`));
     const avg = sol.sum / sol.P, a = num($('.avg').value), okA = Math.abs(a - avg) < 0.06 || a === Math.ceil(avg);
+    if (fx) {
+      [['tot', num($('.tot').value) === sol.total, L2('kritický čas projektu nesedí', 'критичний час проєкту неправильний')], ['avg', okA, L2('priemerný čas nesedí', 'середній час неправильний')]].forEach(([c, ok, msg]) => { $('.' + c).classList.add(ok ? 'ok-c' : 'bad-c'); if (!ok) errs.push(msg); });
+      const bad2 = gf.check(); if (bad2) errs.push(L2(`nesprávne bunky rozvrhu: ${bad2}`, `неправильних клітинок розкладу: ${bad2}`));
+      fbShow($('.fb'), !errs.length, errs); return;
+    }
     [['tot', num($('.tot').value) === sol.total, L2('kritický čas projektu nesedí', 'критичний час проєкту неправильний')],
       ['avg', okA, L2('priemerný čas nesedí', 'середній час неправильний')],
       ['mk', num($('.mk').value) === sol.sched.makespan, L2('dĺžka rozvrhu (algoritmus kritickej cesty) nesedí', 'тривалість розкладу (алгоритм критичного шляху) неправильна')],
@@ -737,15 +776,23 @@ function genCp(root) {
     fbShow($('.fb'), !errs.length, errs);
   }
   function solve() {
-    sol = cpSolve(T, +$('.p').value);
+    sol = cpSolve(T, P());
     root.querySelectorAll('.cr').forEach(i => i.value = sol.crit[i.dataset.id]);
-    $('.tot').value = sol.total; $('.avg').value = fr(sol.sum / sol.P); $('.mk').value = sol.sched.makespan; $('.opt').value = sol.optimal ? 'y' : 'n';
+    $('.tot').value = sol.total; $('.avg').value = fr(sol.sum / sol.P);
+    if (fx) {
+      gf.fill(); check();
+      if (fx.fig) { $('.cpfig').style.display = ''; $('.cpfig').innerHTML = cpDraw(T, sol, true); $('.cps').innerHTML = cpExplain(T, sol); }
+      else $('.cps').innerHTML = `<div class="gfig cpfig">${cpDraw(T, sol)}</div>` + cpExplain(T, sol);
+      return;
+    }
+    $('.mk').value = sol.sched.makespan; $('.opt').value = sol.optimal ? 'y' : 'n';
     check();
     $('.cpfig').style.display = ''; $('.cpfig').innerHTML = cpDraw(T, sol);
     $('.cps').innerHTML = cpExplain(T, sol);
   }
   root.addEventListener('click', e => { if (e.target.closest('.new')) make(); if (e.target.closest('.chk')) check(); if (e.target.closest('.sol')) solve(); });
-  root.addEventListener('change', e => { if (e.target.matches('.n')) make(); if (e.target.matches('.hide')) $('.cpfig').style.display = $('.hide').checked ? 'none' : ''; if (e.target.matches('.p')) { $('.cps').innerHTML = ''; $('.fb').hidden = true; clearMarks(root); } });
+  if (fx && fx.fig) root.addEventListener('change', e => { if (e.target.matches('.hide')) $('.cpfig').style.display = $('.hide').checked ? 'none' : ''; });
+  if (!fx) root.addEventListener('change', e => { if (e.target.matches('.n')) make(); if (e.target.matches('.hide')) $('.cpfig').style.display = $('.hide').checked ? 'none' : ''; if (e.target.matches('.p')) { $('.cps').innerHTML = ''; $('.fb').hidden = true; clearMarks(root); } });
   make();
 }
 
@@ -1001,5 +1048,7 @@ function init() {
   [['genDij', genDij], ['genKr', genKr], ['genTsp', e => genTsp(e)], ['genCp', genCp], ['genEu', genEu], ['genSearch', genSearch]].forEach(([id, f]) => { const e = $id(id); if (e) f(e); });
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-window.TG = { dijRun, mstRun, tspSolve, cpSolve, eulerSolve, searchRun, GRAPHS };
+window.TG = { dijRun, mstRun, tspSolve, cpSolve, eulerSolve, searchRun, GRAPHS,
+  G, wspec, stepper, randGraph, mkAdj, eIdx, fbShow, clearMarks, L2, UK, num, rnd, shuffle, INF, BTN,
+  dijDemo, dijPath, evalBlock, dijTable, genDij, mstDemo, genKr, kgraph, cpDraw, gantt, cpExplain, cpExample, cpTable, genCp, ganttFill, matrixHTML };
 })();

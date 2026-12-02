@@ -37,4 +37,4 @@
 </div>
 {% endblock %}
 {% block scripts %}{% include "_math_scripts.html" %}
-{% if has_graphs %}<script src="{{ url_for('static', filename='graphs.js') }}"></script>{% endif %}{% endblock %}
+{% if has_graphs %}<script src="{{ url_for('static', filename='graphs.js') }}"></script><script src="{{ url_for('static', filename='graphs2.js') }}"></script>{% endif %}{% endblock %}

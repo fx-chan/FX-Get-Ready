@@ -1,0 +1,26 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "Môže mať perfektné párovanie?",
+   "kind": "choice",
+   "options": [
+    "nie, perfektné párovanie saturuje všetky vrcholy, teda potrebuje |X| = |Y|",
+    "áno, ak má dosť hrán"
+   ],
+   "answer": 0,
+   "example": {
+    "value": "0"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "Najviac koľko hrán môže mať párovanie?",
+   "kind": "number",
+   "answer": "4",
+   "example": {
+    "value": "4"
+   }
+  }
+ ]
+}

@@ -1,0 +1,42 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "Augmentujúca cesta z vrcholu e (končí v nesaturovanom vrchole)",
+   "kind": "sequence",
+   "answer": [
+    "e",
+    "j",
+    "d",
+    "k",
+    "f",
+    "m"
+   ],
+   "example": {
+    "value": "e-j-d-k-f-m"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "Veľkosť maximálneho párovania",
+   "kind": "number",
+   "answer": "6",
+   "example": {
+    "value": "6"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "Existuje X-matching?",
+   "kind": "choice",
+   "options": [
+    "áno",
+    "nie, napr. S = {a, c} má N(S) = {h}"
+   ],
+   "answer": 1,
+   "example": {
+    "value": "1"
+   }
+  }
+ ]
+}
