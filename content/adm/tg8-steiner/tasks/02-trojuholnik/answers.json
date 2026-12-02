@@ -1,0 +1,44 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "1: obsah $S$",
+   "kind": "number",
+   "answer": "15",
+   "example": {
+    "value": "15"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "1: dĺžka siete cez Fermatov bod",
+   "kind": "number",
+   "answer": "sqrt(53+30*sqrt(3))",
+   "example": {
+    "value": "10.25"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "2: uhol pri $C$ je",
+   "kind": "choice",
+   "options": [
+    "menší ako 120°",
+    "aspoň 120°, Fermatov bod je C"
+   ],
+   "answer": 1,
+   "example": {
+    "value": "1"
+   }
+  },
+  {
+   "id": "d",
+   "prompt": "2: dĺžka najkratšej siete",
+   "kind": "number",
+   "answer": "sqrt(5)+sqrt(37)",
+   "example": {
+    "value": "8.32"
+   }
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "Platí Hallova podmienka |S| ≤ |N(S)| pre všetky S ⊆ X?",
+   "kind": "choice",
+   "options": [
+    "áno",
+    "nie, S = {b, c} má N(S) = {w}",
+    "nie, S = {a, d} má N(S) = {x}"
+   ],
+   "answer": 1,
+   "example": {
+    "value": "1"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "Veľkosť maximálneho párovania",
+   "kind": "number",
+   "answer": "3",
+   "example": {
+    "value": "3"
+   }
+  }
+ ]
+}

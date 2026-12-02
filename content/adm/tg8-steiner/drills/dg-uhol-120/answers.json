@@ -1,0 +1,19 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "Kde leží Fermatov bod (bod s najmenším súčtom vzdialeností od A, B, C)?",
+   "kind": "choice",
+   "options": [
+    "vo vrchole C",
+    "v priesečníku ťažníc",
+    "v strede kružnice opísanej",
+    "mimo trojuholníka"
+   ],
+   "answer": 0,
+   "example": {
+    "value": "0"
+   }
+  }
+ ]
+}

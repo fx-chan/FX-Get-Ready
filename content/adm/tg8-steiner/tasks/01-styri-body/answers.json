@@ -1,0 +1,51 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "Dĺžka minimálnej kostry",
+   "kind": "number",
+   "answer": "sqrt(37)+sqrt(29)+sqrt(32)",
+   "example": {
+    "value": "17.12"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "Vrchol, v ktorom sa stretajú nahradené hrany",
+   "kind": "choice",
+   "options": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "answer": 1,
+   "example": {
+    "value": "1"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "Ktoré dve hrany kostry nahradíme?",
+   "kind": "choice",
+   "options": [
+    "BA a BC",
+    "BC a BD",
+    "BA a BD"
+   ],
+   "answer": 1,
+   "example": {
+    "value": "1"
+   }
+  },
+  {
+   "id": "d",
+   "prompt": "Dĺžka Steinerovej siete po 1. iterácii",
+   "kind": "number",
+   "answer": "15.95684085",
+   "example": {
+    "value": "15.96"
+   }
+  }
+ ]
+}

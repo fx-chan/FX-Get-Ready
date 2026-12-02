@@ -117,3 +117,60 @@
 .tgw.trainer { border: 2px solid var(--tg-c4); border-radius: 14px; padding: 14px 16px; background: var(--surface); }
 .tgw.trainer > h3 { margin: 0 0 6px; font-size: 17px; }
 .tgw.trainer > .hint { font-size: 14px; color: var(--muted); margin: 0 0 8px; }
+
+/* ---- graphs2.js: pen colours (one per iteration on the exam sheet) ---- */
+.tgw { --pen1: #e53935; --pen2: #1e88e5; --pen3: #2e9d4f; --pen4: #f08c00; --pen5: #8e24aa; --pen6: #795548; --pen7: #d81b60; --pen8: #00897b; }
+.tgw .ed.p1 { stroke: var(--pen1); } .tgw .ed.p2 { stroke: var(--pen2); } .tgw .ed.p3 { stroke: var(--pen3); } .tgw .ed.p4 { stroke: var(--pen4); }
+.tgw .ed.p5 { stroke: var(--pen5); } .tgw .ed.p6 { stroke: var(--pen6); } .tgw .ed.p7 { stroke: var(--pen7); } .tgw .ed.p8 { stroke: var(--pen8); }
+.tgw .ed[class*=" p"] { stroke-width: 3.2; }
+.tgw .ed.now { stroke-width: 5; }
+.tgw .ed.del { stroke: var(--muted); stroke-dasharray: 3 4; opacity: .7; }
+.tgw .ed.xx { opacity: .35; }
+.tgw .xmk { font: 700 15px Inter, system-ui, sans-serif; fill: var(--tg-bad); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; pointer-events: none; }
+.tgw .pen { display: inline-block; width: 18px; height: 5px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+.tgw .pen.p1 { background: var(--pen1); } .tgw .pen.p2 { background: var(--pen2); } .tgw .pen.p3 { background: var(--pen3); } .tgw .pen.p4 { background: var(--pen4); }
+.tgw .pen.p5 { background: var(--pen5); } .tgw .pen.p6 { background: var(--pen6); } .tgw .pen.p7 { background: var(--pen7); } .tgw .pen.p8 { background: var(--pen8); }
+.tgw .hs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.tgw .hs > * { min-width: 0; }
+.tgw .hs-col h4 { margin: 4px 0 6px; font-size: 15px; text-align: center; }
+.tgw .hs-cp { border: 1.5px solid var(--tg-line); border-radius: 10px; padding: 4px 6px 2px; margin: 0 0 8px; background: var(--surface); }
+.tgw .hs-cp.ok { border-color: var(--tg-good); background: var(--ok-soft); }
+.tgw .hs-cp.bad { border-color: var(--tg-bad); background: var(--bad-soft); }
+.tgw .hs-lbl { font-size: 13px; font-weight: 600; color: var(--muted); }
+.tgw .hs-svg { max-width: 520px; margin: 0 auto; }
+.tgw .hs-svg .el.wt { font-size: 15px; font-weight: 600; stroke-width: 6px; }
+.tgw .hs-col .ctl input.tx { width: 150px; }
+@media (max-width: 560px) { .tgw .hs { grid-template-columns: 1fr; } }
+/* Steiner drawing */
+.tgw svg.st .grid { stroke: var(--tg-line); stroke-width: 1; }
+.tgw svg.st .grid.ax { stroke: var(--muted); stroke-width: 1.4; }
+.tgw svg.st .gl { font: 10px Inter, system-ui, sans-serif; fill: var(--muted); }
+.tgw svg.st .sp { fill: var(--tg-ink); }
+.tgw svg.st .sp.fp { fill: var(--tg-c1); }
+.tgw svg.st .sp.cons { fill: var(--tg-c4); }
+.tgw svg.st .sn { font: 700 13px Inter, system-ui, sans-serif; fill: var(--tg-ink); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
+.tgw svg.st .sn.fp { fill: var(--tg-c1); } .tgw svg.st .sn.cons { fill: var(--tg-c4); }
+.tgw svg.st .sg { stroke-width: 2.4; }
+.tgw svg.st .sg.mst { stroke: var(--tg-c2); }
+.tgw svg.st .sg.new { stroke: var(--tg-c1); stroke-width: 3; }
+.tgw svg.st .sg.cons { stroke: var(--tg-c4); stroke-dasharray: 6 4; stroke-width: 1.8; }
+.tgw svg.st .sg.cons2 { stroke: var(--tg-c3); stroke-dasharray: 3 3; stroke-width: 1.8; }
+.tgw svg.st .sg.dim { opacity: .35; }
+.tgw svg.st polygon.tri { fill: color-mix(in srgb, var(--tg-c5) 14%, transparent); stroke: none; }
+.tgw svg.st .sl { font: 700 11px Inter, system-ui, sans-serif; fill: var(--tg-c2); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
+.tgw svg.st .sl.new { fill: var(--tg-c1); }
+.tgw .pl-svg:empty { display: none; }
+/* generated exam */
+.tgw .ex-bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; background: var(--surface); border: 2px solid var(--tg-c4); border-radius: 12px; padding: 8px 14px; margin-bottom: 12px; }
+.tgw .ex-time { font-variant-numeric: tabular-nums; font-weight: 700; }
+.tgw .ex-pb { border: 1px solid var(--tg-line); border-radius: 12px; padding: 10px 14px; margin: 14px 0; background: var(--surface-2); }
+.tgw .ex-pb h3 { display: flex; justify-content: space-between; margin: 0 0 6px; }
+.tgw .ex-pb .pts { color: var(--muted); font-size: 14px; }
+.tgw .ex-ans input.tx { width: 200px; }
+.tgw table.gantt input.gc { width: 28px; padding: 2px; text-align: center; border-radius: 5px; }
+.tgw .hint { font-size: 13px; color: var(--muted); margin: 6px 0; }
+
+.tgw .cp-row { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: flex-start; }
+.tgw .cp-row > .scroll { flex: 0 0 auto; }
+.tgw .cp-row > .cpfig { flex: 0 1 380px; margin: 0; }
+.tgw .cp-row > .cpfig svg { max-height: 640px; }

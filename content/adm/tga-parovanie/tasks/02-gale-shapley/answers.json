@@ -1,0 +1,58 @@
+{
+ "parts": [
+  {
+   "id": "a",
+   "prompt": "Ponuky dávajú muži. Partner Anne:",
+   "kind": "choice",
+   "options": [
+    "R",
+    "S",
+    "T",
+    "W"
+   ],
+   "answer": 0,
+   "example": {
+    "value": "0"
+   }
+  },
+  {
+   "id": "b",
+   "prompt": "Ponuky dávajú muži. Partner Diany:",
+   "kind": "choice",
+   "options": [
+    "R",
+    "S",
+    "T",
+    "W"
+   ],
+   "answer": 2,
+   "example": {
+    "value": "2"
+   }
+  },
+  {
+   "id": "c",
+   "prompt": "Koľko kôl má algoritmus, keď ponuky dávajú muži?",
+   "kind": "number",
+   "answer": "3",
+   "example": {
+    "value": "3"
+   }
+  },
+  {
+   "id": "d",
+   "prompt": "Ponuky dávajú ženy. Partner Diany:",
+   "kind": "choice",
+   "options": [
+    "R",
+    "S",
+    "T",
+    "W"
+   ],
+   "answer": 0,
+   "example": {
+    "value": "0"
+   }
+  }
+ ]
+}

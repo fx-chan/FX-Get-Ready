@@ -2,7 +2,8 @@
 {% from "_macros.html" import answer_widget with context %}
 {% block title %}{{ task.title }}{% endblock %}
 {% block body_class %}{{ 'wide' if running }}{% endblock %}
-{% block head %}{% include "_math_head.html" %}{% endblock %}
+{% block head %}{% include "_math_head.html" %}
+{% if has_graphs %}<link rel="stylesheet" href="{{ url_for('static', filename='graphs.css') }}">{% endif %}{% endblock %}
 {% block crumbs %}
 <nav class="crumbs">
   <a href="{{ url_for('main.index') }}">{{ _('Predmety') }}</a><span>›</span>
@@ -58,7 +59,7 @@
     <li>{{ _('Zadanie uvidíte až po spustení.') }}</li>
     <li>{{ _('Výsledky ani správne odpovede sa počas písomky nezobrazujú.') }}</li>
     <li>{{ _('Keď čas vyprší, písomka sa odovzdá automaticky.') }}</li>
-    <li>{{ _('Pripravte si papier a pero, kalkulačka nie je potrebná.') }}</li>
+    <li>{% if has_graphs %}{{ _('Pripravte si papier, pero, farebné perá, pravítko a kalkulačku.') }}{% else %}{{ _('Pripravte si papier a pero, kalkulačka nie je potrebná.') }}{% endif %}</li>
   </ul>
   {% if g.user %}
   <button type="button" class="btn primary" id="exam-start" data-url="{{ start_url }}">{{ _('Spustiť písomku') }}</button>
@@ -68,4 +69,5 @@
 </div>
 {% endif %}
 {% endblock %}
-{% block scripts %}{% include "_math_scripts.html" %}{% endblock %}
+{% block scripts %}{% include "_math_scripts.html" %}
+{% if has_graphs %}<script src="{{ url_for('static', filename='graphs.js') }}"></script><script src="{{ url_for('static', filename='graphs2.js') }}"></script>{% endif %}{% endblock %}
