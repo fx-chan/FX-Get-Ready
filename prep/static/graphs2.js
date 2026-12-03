@@ -76,20 +76,30 @@ function hamSteps(V, W, alg, start) {
 /* the sheet: two columns, one copy of the graph per iteration, a new pen colour in every copy */
 const PENS = 8;
 const cycTxt = c => c.concat(c[0]).join('-');
-/* K_n on a large circle; every weight is placed along its edge where it is farthest from the other weights and the vertices */
+/* K_n on a large circle. Every weight sits on its own edge at the point that is farthest from the other
+ * edges, the other weights and the vertices, so it is clear which edge it belongs to. Vertices alternate
+ * slightly in radius, so that for even n the long diagonals do not all cross in the centre. */
+const segD = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1]; let t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy); t = Math.max(0, Math.min(1, t)); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); };
 function hamGraph(V, W) {
   const n = V.length, R = 150 + Math.max(0, n - 6) * 16, M = 30, S = 2 * (R + M), nodes = {};
-  V.forEach((v, i) => { const a = (-90 + 360 * i / n) * Math.PI / 180; nodes[v] = [S / 2 + R * Math.cos(a), S / 2 + R * Math.sin(a)]; });
+  V.forEach((v, i) => { const a = (-90 + 360 * i / n) * Math.PI / 180, r = R * (n > 4 && i % 2 ? .9 : 1); nodes[v] = [S / 2 + r * Math.cos(a), S / 2 + r * Math.sin(a)]; });
   const pairs = []; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) pairs.push([V[i], V[j]]);
-  const plen = p => dist(nodes[p[0]], nodes[p[1]]), order = pairs.map((_, k) => k).sort((a, b) => plen(pairs[b]) - plen(pairs[a]));
-  const T = [.5, .43, .57, .36, .64, .3, .7, .25, .75, .21, .79], placed = [], lt = [];
+  const seg = pairs.map(([a, b]) => [nodes[a], nodes[b]]), T = []; for (let t = .14; t <= .861; t += .02) T.push(t);
+  const cand = seg.map(([A, B], k) => T.map(t => {
+    const p = [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t];
+    let de = Infinity; seg.forEach((s2, j) => { if (j !== k) de = Math.min(de, segD(p, s2[0], s2[1])); });
+    let dv = Infinity; V.forEach(v => { dv = Math.min(dv, dist(p, nodes[v]) - 17); });
+    return { t, p, de, dv };
+  }));
+  // the most crowded edges choose first
+  const room = k => Math.max(...cand[k].map(c => Math.min(c.de, c.dv)));
+  const order = pairs.map((_, k) => k).sort((a, b) => room(a) - room(b)), placed = [], lt = [];
   order.forEach(k => {
-    const [A, B] = pairs[k].map(v => nodes[v]); let best = null;
-    T.forEach(t => {
-      const p = [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t];
-      let d = Infinity; placed.forEach(q => { d = Math.min(d, dist(p, q)); }); V.forEach(v => { d = Math.min(d, dist(p, nodes[v]) - 12); });
-      const sc = Math.min(d, 44) - Math.abs(t - .5) * 10;
-      if (!best || sc > best.sc) best = { sc, t, p };
+    let best = null;
+    cand[k].forEach(c => {
+      let dl = Infinity; placed.forEach(q => { dl = Math.min(dl, dist(c.p, q)); });
+      const sc = Math.min(c.de * 1.5, 30) + Math.min(dl, 40) * .8 + Math.min(c.dv, 30) * .5 - Math.abs(c.t - .5) * 6;
+      if (!best || sc > best.sc) best = Object.assign({ sc }, c);
     });
     lt[k] = best.t; placed.push(best.p);
   });
@@ -108,7 +118,8 @@ function hamSheet(el, cfg) {
   const btns = mode === 'demo' ? '' : `<div class="ctl"><button type="button" class="btn xm">✗ ${L2('režim prečiarknutia', 'режим закреслення')}</button><button type="button" class="btn clr">${L2('Vymazať', 'Очистити')}</button>` +
     (mode === 'practice' ? `<button type="button" class="btn pri chk">${BTN.chk}</button><button type="button" class="btn sol">${BTN.sol}</button>` : '') + '</div>';
   const ansRow = ci => mode !== 'practice' ? '' : `<div class="ctl"><label>${L2('kružnica', 'цикл')}: <input class="tx cyc" data-c="${ci}" placeholder="A-…-A" autocomplete="off"></label><label>${L2('váha', 'вага')}: <input class="ci cw" data-c="${ci}" autocomplete="off"></label></div>`;
-  el.innerHTML = btns + `<div class="hs">${cols.map((c, ci) => `<div class="hs-col"><h4>${HAMA[c.alg]}${c.alg === 'nn' ? ` · ${L2('štart', 'старт')} <b>${c.start}</b>` : ''}</h4>
+  const mx = `<details class="hs-mx" open><summary>${L2('Tabuľka váh (prejdite myšou po hrane, váhe alebo bunke)', 'Таблиця ваг (наведіть мишу на ребро, вагу чи клітинку)')}</summary><div class="scroll">${TG.matrixHTML(g)}</div></details>`;
+  el.innerHTML = btns + mx + `<div class="hs">${cols.map((c, ci) => `<div class="hs-col"><h4>${HAMA[c.alg]}${c.alg === 'nn' ? ` · ${L2('štart', 'старт')} <b>${c.start}</b>` : ''}</h4>
     ${c.steps.map((_, k) => `<div class="hs-cp" data-c="${ci}" data-k="${k}"><div class="hs-lbl"><span class="pen p${k % PENS + 1}"></span>${k + 1}. ${L2('krok', 'крок')}<span class="hs-sum"></span></div><div class="hs-svg"></div></div>`).join('')}
     ${ansRow(ci)}<ol class="log hs-log"></ol></div>`).join('')}</div><div class="fb" hidden></div>`;
   const $ = q => el.querySelector(q);
@@ -155,6 +166,22 @@ function hamSheet(el, cfg) {
     });
     fbShow($('.fb'), !errs.length, errs);
   }
+  // hover: the edge, its weight and its table cells light up in every copy
+  let hovI = -1;
+  const setHov = i => {
+    if (i === hovI) return; hovI = i;
+    el.querySelectorAll('.hov').forEach(x => x.classList.remove('hov'));
+    if (i < 0) return;
+    el.querySelectorAll('.hs-svg svg').forEach(sv => { const pe = sv.querySelectorAll('path.ed')[i], te = sv.querySelectorAll('text.el')[i]; if (pe) pe.classList.add('hov'); if (te) te.classList.add('hov'); });
+    el.querySelectorAll(`td.mc[data-e="${i}"]`).forEach(td => td.classList.add('hov'));
+  };
+  el.addEventListener('mouseover', e => {
+    const h = e.target.closest('.hit, td.mc'), t = e.target.closest('text.el');
+    if (h) setHov(+h.dataset.e);
+    else if (t) setHov([...t.ownerSVGElement.querySelectorAll('text.el')].indexOf(t));
+    else setHov(-1);
+  });
+  el.addEventListener('mouseleave', () => setHov(-1));
   el.addEventListener('click', e => {
     const h = e.target.closest('.hit');
     if (h && edit) {

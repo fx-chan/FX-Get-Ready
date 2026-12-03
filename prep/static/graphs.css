@@ -174,3 +174,9 @@
 .tgw .cp-row > .scroll { flex: 0 0 auto; }
 .tgw .cp-row > .cpfig { flex: 0 1 380px; margin: 0; }
 .tgw .cp-row > .cpfig svg { max-height: 640px; }
+
+.tgw .hs-svg path.ed.hov { stroke: var(--tg-c4) !important; stroke-width: 5px !important; opacity: 1 !important; }
+.tgw .hs-svg text.el.hov { fill: var(--tg-c4) !important; font-size: 18px; }
+.tgw .hs-mx { margin: 6px 0 10px; }
+.tgw .hs-mx summary { cursor: pointer; font-weight: 600; color: var(--muted); font-size: 14px; }
+.tgw .hs-mx td.hov { background: color-mix(in srgb, var(--tg-c4) 35%, transparent); font-weight: 700; }
