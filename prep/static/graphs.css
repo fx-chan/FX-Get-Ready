@@ -180,3 +180,6 @@
 .tgw .hs-mx { margin: 6px 0 10px; }
 .tgw .hs-mx summary { cursor: pointer; font-weight: 600; color: var(--muted); font-size: 14px; }
 .tgw .hs-mx td.hov { background: color-mix(in srgb, var(--tg-c4) 35%, transparent); font-weight: 700; }
+
+.tgw .gfig.kfig { max-width: 540px; }
+.tgw .gfig.kfig .el.wt { font-size: 15px; font-weight: 600; stroke-width: 6px; }
