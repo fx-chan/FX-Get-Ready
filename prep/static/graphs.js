@@ -332,7 +332,7 @@ function genDij(root, fx) {
 }
 
 /* ---------- Minimum spanning tree: Kruskal / Prim / Borůvka ---------- */
-const eName = (g, i) => `${g.edges[i][0]}${g.edges[i][1]}`;
+const eName = (g, i) => { const [a, b] = g.edges[i]; return /\d/.test(a + b) || a.length > 1 ? `${a}–${b}` : a + b; };
 function mstRun(g, alg, root) {
   const V = Object.keys(g.nodes).sort(), n = V.length, steps = [], tree = [], log = [];
   const ew = i => g.edges[i][2], byW = (a, b) => ew(a) - ew(b) || a - b;
@@ -874,8 +874,8 @@ function genCp(root, fx) {
   let gf = null;
   function make() {
     T = fx ? (fx.gen ? fx.gen() : fx.T) : cpGen(+$('.n').value); sol = cpSolve(T, P());
-    if (fx) { gf = ganttFill($('.gfill'), T, P(), sol); if (fx.fig) { $('.cpfig').innerHTML = cpDraw(T, null, true); $('.cpfig').style.display = $('.hide').checked ? 'none' : ''; } }
-    else { $('.cpfig').innerHTML = cpDraw(T, null); $('.cpfig').style.display = $('.hide').checked ? 'none' : ''; }
+    if (fx) { gf = ganttFill($('.gfill'), T, P(), sol); if (fx.fig) { $('.cpfig').innerHTML = cpDraw(T, null, true); $('.cpfig').style.display = $('.hide')?.checked ? 'none' : ''; } }
+    else { $('.cpfig').innerHTML = cpDraw(T, null); $('.cpfig').style.display = $('.hide')?.checked ? 'none' : ''; }
     $('.cpt').innerHTML = `<tr><th>${L2('Úloha', 'Задача')}</th><th>${L2('Čas', 'Час')}</th><th>${L2('Predchodcovia', 'Попередники')}</th><th>${L2('Krit. čas', 'Крит. час')}</th></tr>` +
       T.slice().sort((a, b) => a.id.localeCompare(b.id)).map(t => `<tr><td><b>${t.id}</b></td><td>${t.dur}</td><td>${t.pre.join(', ') || '–'}</td><td><input class="ci cr" data-id="${t.id}" autocomplete="off"></td></tr>`).join('');
     root.querySelectorAll('.ctl input.ci').forEach(i => i.value = ''); if ($('.opt')) $('.opt').value = '';
@@ -916,8 +916,8 @@ function genCp(root, fx) {
     $('.cps').innerHTML = cpExplain(T, sol);
   }
   root.addEventListener('click', e => { if (e.target.closest('.new')) make(); if (e.target.closest('.chk')) check(); if (e.target.closest('.sol')) solve(); });
-  if (fx && fx.fig) root.addEventListener('change', e => { if (e.target.matches('.hide')) $('.cpfig').style.display = $('.hide').checked ? 'none' : ''; });
-  if (!fx) root.addEventListener('change', e => { if (e.target.matches('.n')) make(); if (e.target.matches('.hide')) $('.cpfig').style.display = $('.hide').checked ? 'none' : ''; if (e.target.matches('.p')) { $('.cps').innerHTML = ''; $('.fb').hidden = true; clearMarks(root); } });
+  if (fx && fx.fig) root.addEventListener('change', e => { if (e.target.matches('.hide')) $('.cpfig').style.display = $('.hide')?.checked ? 'none' : ''; });
+  if (!fx) root.addEventListener('change', e => { if (e.target.matches('.n')) make(); if (e.target.matches('.hide')) $('.cpfig').style.display = $('.hide')?.checked ? 'none' : ''; if (e.target.matches('.p')) { $('.cps').innerHTML = ''; $('.fb').hidden = true; clearMarks(root); } });
   make();
 }
 
@@ -1126,7 +1126,7 @@ function init() {
     put('pgTxt', `<ol class="log"><li>${L2(`Nepárne vrcholy: <b>${ps.odd.join(', ')}</b> (${ps.odd.length})`, `Непарні вершини: <b>${ps.odd.join(', ')}</b> (${ps.odd.length})`)}</li>
       <li>${L2('Eulerizácia (najlepšie spárovanie)', 'Ейлеризація (найкраще розбиття на пари)')}: ${pairs} → <b>+${ps.eu.c}</b></li>
       <li>${L2(`Dĺžka pochôdzky = váha grafu ${total} + ${ps.eu.c} = <b>${total + ps.eu.c}</b>`, `Довжина обходу = вага графа ${total} + ${ps.eu.c} = <b>${total + ps.eu.c}</b>`)}</li>
-      <li>${L2('Trasa poštára z j (Hierholzer na eulerizovanom grafe)', 'Маршрут листоноші з j (Гірхольцер на ейлеризованому графі)')}: <span class="m">${circ.join('–')}</span></li>
+      <li>${L2('Trasa poštára z j (Hierholzer na eulerizovanom grafe)', 'Маршрут листоноші з j (Хірхольцер на ейлеризованому графі)')}: <span class="m">${circ.join('–')}</span></li>
       <li>${L2(`Semieulerizácia: necháme ${ps.semi.ends.join(' a ')} nepárne`, `Напівейлеризація: залишаємо ${ps.semi.ends.join(' і ')} непарними`)}; ${spairs} → <b>+${ps.semi.c}</b></li></ol>`);
   }
   if ($id('hamC6')) {

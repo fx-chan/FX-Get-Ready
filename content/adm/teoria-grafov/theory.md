@@ -233,6 +233,14 @@ Koľko hrán má eulerovský okruh grafu $K_7$?
 > Eulerovský okruh prejde každú hranu raz: $\frac{7\cdot6}{2} = 21$. $K_7$ je eulerovský, všetky stupne sú 6.
 :::
 
+## Trenažér: Fleury a Hierholzer
+
+<div class="tgw trainer">
+<h3>✎ Trenažér: eulerovský ťah a okruh</h3>
+<p class="hint">Klikajte na vrcholy v poradí ťahu, prvý klik je štart. Pri Fleurym kontrola označí krok, v ktorom ste zbytočne prešli po moste. Pri Hierholzerovi choďte, kým sa nezaseknete, potom kliknite na vrchol okruhu s nepoužitými hranami a začnite ďalší okruh. Na konci uvidíte vložené okruhy a poradie hrán. Grafy z písomky 2023/24 sú v <a href="/adm/tg9-pisomka/">bloku 16</a>.</p>
+<div class="gen" id="genFH"></div>
+</div>
+
 ## Slovník
 
 | slovensky | anglicky |

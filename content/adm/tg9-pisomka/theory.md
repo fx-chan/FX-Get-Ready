@@ -88,6 +88,22 @@ Trenažér je v [bloku 13](/adm/tg5-kostra/).
 
 Jedna iterácia Steinerovej siete: kostra, výber uhla menšieho ako $120^\circ$, Torricelliho konštrukcia a nová dĺžka. Celý postup a trenažér sú v [bloku 15](/adm/tg8-steiner/).
 
+## Písomky z minulých rokov
+
+Zadania druhej písomky z rokov **2023/24** (tri skupiny) a **2025/26** s pôvodnými grafmi a číslami. Každú úlohu riešite v trenažéri s kontrolou a riešením krok za krokom.
+
+| písomka | úlohy |
+|---|---|
+| 2025/26 | LU rozklad (je v [bloku Písomka](/adm/pisomka/)), hamiltonovská cesta a kružnica: nearest insertion + cheapest link, Dijkstra z $M$ do $D$, kritická cesta pre dvoch pracovníkov |
+| 2023/24 A, B, C | eulerovský ťah a okruh (Fleury, Hierholzer), hamiltonovská cesta a kružnica: nearest neighbor + cheapest link, Dijkstra na 20 vrcholoch, kritická cesta pre 3 procesory, kostra Kruskalom a Primom |
+
+Hamiltonovská **cesta**: pri nearest neighbor je to postup bez poslednej hrany späť do štartu, pri cheapest link prvých $n-1$ prijatých hrán, pri nearest insertion z kružnice vynecháme najdrahšiu hranu. Kontrola chce kružnicu aj cestu s ich váhami.
+
+<div class="tgw trainer">
+<h3>✎ Úlohy z písomiek 2023/24 a 2025/26</h3>
+<div class="gen" id="genPast"></div>
+</div>
+
 ## Zadaná písomka s riešením
 
 Úloha **Písomka 2 z grafov (zadaná)** v zozname úloh tohto bloku má pevné zadanie a meria čas na serveri (90 minút). Pomocné hárky (dva stĺpce kópií grafu, tabuľka Dijkstru, rozvrh, kostra) sú priamo v zadaní. Po odovzdaní uvidíte body a riešenie krok za krokom s animáciami.
