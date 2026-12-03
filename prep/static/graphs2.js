@@ -91,7 +91,8 @@ function hamSheet(el, cfg) {
   const stateAt = (c, k) => { const m = new Map(); for (let j = 0; j <= k; j++) { c.del[j].forEach(e => m.delete(e)); c.add[j].forEach(e => { if (!m.has(e)) m.set(e, j); }); } return m; };
   const btns = mode === 'demo' ? '' : `<div class="ctl"><button type="button" class="btn xm">✗ ${L2('režim prečiarknutia', 'режим закреслення')}</button><button type="button" class="btn clr">${L2('Vymazať', 'Очистити')}</button>` +
     (mode === 'practice' ? `<button type="button" class="btn pri chk">${BTN.chk}</button><button type="button" class="btn sol">${BTN.sol}</button>` : '') + '</div>';
-  const ansRow = ci => mode !== 'practice' ? '' : `<div class="ctl"><label>${L2('kružnica', 'цикл')}: <input class="tx cyc" data-c="${ci}" placeholder="A-…-A" autocomplete="off"></label><label>${L2('váha', 'вага')}: <input class="ci cw" data-c="${ci}" autocomplete="off"></label></div>`;
+  const ansRow = ci => mode !== 'practice' ? '' : `<div class="ctl"><label>${L2('kružnica', 'цикл')}: <input class="tx cyc" data-c="${ci}" placeholder="A-…-A" autocomplete="off"></label><label>${L2('váha', 'вага')}: <input class="ci cw" data-c="${ci}" autocomplete="off"></label></div>` +
+    (cfg.path ? `<div class="ctl"><label>${L2('cesta', 'шлях')}: <input class="tx pth" data-c="${ci}" placeholder="A-…" autocomplete="off"></label><label>${L2('váha', 'вага')}: <input class="ci pw" data-c="${ci}" autocomplete="off"></label></div>` : '');
   const mx = `<details class="hs-mx" open><summary>${L2('Tabuľka váh (prejdite myšou po hrane, váhe alebo bunke)', 'Таблиця ваг (наведіть мишу на ребро, вагу чи клітинку)')}</summary><div class="scroll">${TG.matrixHTML(g)}</div></details>`;
   el.innerHTML = btns + mx + `<div class="hs">${cols.map((c, ci) => `<div class="hs-col"><h4>${HAMA[c.alg]}${c.alg === 'nn' ? ` · ${L2('štart', 'старт')} <b>${c.start}</b>` : ''}</h4>
     ${c.steps.map((_, k) => `<div class="hs-cp" data-c="${ci}" data-k="${k}"><div class="hs-lbl"><span class="pen p${k % PENS + 1}"></span>${k + 1}. ${L2('krok', 'крок')}<span class="hs-sum"></span></div><div class="hs-svg"></div></div>`).join('')}
@@ -120,6 +121,7 @@ function hamSheet(el, cfg) {
       `<li>${L2('Kružnica', 'Цикл')} <b>${cycTxt(sol.cyc)}</b>, ${L2('váha', 'вага')} = ${sol.cyc.map((v, i) => cfg.W[v][sol.cyc[(i + 1) % sol.cyc.length]]).join(' + ')} = <b>${sol.weight}</b></li>` +
       `<li>${L2('Cesta', 'Шлях')} <b>${path.join('-')}</b> = ${sol.pweight}</li>`;
     const cy = el.querySelector(`.cyc[data-c="${ci}"]`); if (cy) { cy.value = cycTxt(sol.cyc); el.querySelector(`.cw[data-c="${ci}"]`).value = sol.weight; }
+    const pt = el.querySelector(`.pth[data-c="${ci}"]`); if (pt) { pt.value = path.join('-'); el.querySelector(`.pw[data-c="${ci}"]`).value = sol.pweight; }
   }
   function check() {
     clearMarks(el); const errs = [];
@@ -137,6 +139,13 @@ function hamSheet(el, cfg) {
       cy.classList.add(okC ? 'ok-c' : 'bad-c'); cw.classList.add(okW ? 'ok-c' : 'bad-c');
       if (!okC) errs.push(L2(`${HAMA[c.alg]}: kružnica nesedí`, `${HAMA[c.alg]}: цикл неправильний`));
       if (!okW) errs.push(L2(`${HAMA[c.alg]}: váha kružnice nesedí`, `${HAMA[c.alg]}: вага циклу неправильна`));
+      const pt = el.querySelector(`.pth[data-c="${ci}"]`), pw = el.querySelector(`.pw[data-c="${ci}"]`);
+      if (pt) {
+        const P = pt.value.toUpperCase().match(/[A-Z]/g) || [], sp = c.sol.path.join(''), okP = P.join('') === sp || P.slice().reverse().join('') === sp, okPW = num(pw.value) === c.sol.pweight;
+        pt.classList.add(okP ? 'ok-c' : 'bad-c'); pw.classList.add(okPW ? 'ok-c' : 'bad-c');
+        if (!okP) errs.push(L2(`${HAMA[c.alg]}: cesta nesedí`, `${HAMA[c.alg]}: шлях неправильний`));
+        if (!okPW) errs.push(L2(`${HAMA[c.alg]}: váha cesty nesedí`, `${HAMA[c.alg]}: вага шляху неправильна`));
+      }
     });
     fbShow($('.fb'), !errs.length, errs);
   }
@@ -704,6 +713,249 @@ function genExam(root) {
   intro();
 }
 
+/* ================= Euler trail / circuit: Fleury and Hierholzer (click the vertices in order) ================= */
+const vcmp = (a, b) => /^\d+$/.test(a) && /^\d+$/.test(b) ? a - b : a.localeCompare(b);
+const FHA = { fleury: L2('Fleuryho algoritmus', 'Алгоритм Флері'), hierholzer: L2('Hierholzerov algoritmus', 'Алгоритм Хірхольцера') };
+const WCOL = ['c1', 'c2', 'c3', 'c4', 'c5'];
+function euConnected(g, es) {
+  const V = Object.keys(g.nodes), live = V.filter(v => es.some(i => g.edges[i][0] === v || g.edges[i][1] === v));
+  if (!live.length) return true;
+  const seen = new Set([live[0]]), st = [live[0]];
+  while (st.length) { const u = st.pop(); es.forEach(i => { const [a, b] = g.edges[i], o = a === u ? b : b === u ? a : null; if (o && !seen.has(o)) { seen.add(o); st.push(o); } }); }
+  return live.every(v => seen.has(v));
+}
+function euGen(n, semi) {
+  for (let tr = 0; tr < 400; tr++) {
+    const g = TG.randGraph(n, { extra: rnd(4, 8), wmin: 1, wmax: 1 }); if (!g) continue;
+    const V = Object.keys(g.nodes), deg = v => g.edges.filter(e => e[0] === v || e[1] === v).length, all = () => g.edges.map((_, i) => i);
+    for (let changed = true; changed;) {
+      changed = false;
+      const odd = new Set(V.filter(v => deg(v) % 2));
+      if (odd.size <= (semi ? 2 : 0)) break;
+      for (const i of shuffle(all().filter(i => odd.has(g.edges[i][0]) && odd.has(g.edges[i][1])))) {
+        const e = g.edges.splice(i, 1)[0];
+        if (V.every(v => deg(v) > 0) && euConnected(g, all())) { changed = true; break; }
+        g.edges.splice(i, 0, e);
+      }
+    }
+    if (V.filter(v => deg(v) % 2).length === (semi ? 2 : 0) && g.edges.length >= n + 2) return g;
+  }
+  return null;
+}
+/* model run used by "Riešenie": the smallest neighbour first (Fleury skips bridges unless forced) */
+function euModel(g, alg, start) {
+  const rem = new Set(g.edges.map((_, i) => i)), inc = (i, u) => g.edges[i][0] === u || g.edges[i][1] === u, oth = (i, u) => g.edges[i][0] === u ? g.edges[i][1] : g.edges[i][0];
+  const opts = u => [...rem].filter(i => inc(i, u)).sort((x, y) => vcmp(oth(x, u), oth(y, u)));
+  const walk = s => { const w = { vs: [s], es: [] }; for (let u = s, o; (o = opts(u)).length;) {
+    let i = o[0];
+    if (alg === 'fleury' && o.length > 1) i = o.find(j => !euBridge(g, rem, j, u)) ?? o[0];
+    rem.delete(i); w.es.push(i); u = oth(i, u); w.vs.push(u);
+  } return w; };
+  const walks = [walk(start)];
+  while (alg === 'hierholzer' && rem.size) { const tour = euMerge(walks).vs, v = tour.find(x => opts(x).length); walks.push(walk(v)); }
+  return walks;
+}
+function euBridge(g, rem, i, u) {
+  const [a, b] = g.edges[i], v = a === u ? b : a, es = [...rem].filter(j => j !== i), seen = new Set([u]), st = [u];
+  while (st.length) { const x = st.pop(); es.forEach(j => { const [p, q] = g.edges[j], o = p === x ? q : q === x ? p : null; if (o && !seen.has(o)) { seen.add(o); st.push(o); } }); }
+  return !seen.has(v);
+}
+/* splice every sub-circuit into the tour at the first occurrence of its start */
+function euMerge(walks) {
+  let vs = walks[0].vs.slice(), es = walks[0].es.slice();
+  walks.slice(1).forEach(w => { const k = vs.indexOf(w.vs[0]); vs = vs.slice(0, k).concat(w.vs, vs.slice(k + 1)); es = es.slice(0, k).concat(w.es, es.slice(k)); });
+  return { vs, es };
+}
+function genFH(root, fx) {
+  fx = fx || {};
+  let g, walks = [], odd = [], solved = false;
+  root.classList.add('fhw');
+  root.innerHTML = `<div class="ctl">${fx.g ? '' : `<label>${L2('Vrcholov', 'Вершин')}: <select class="n">${[6, 7, 8, 9, 10].map(k => `<option ${k === 8 ? 'selected' : ''}>${k}</option>`).join('')}</select></label>
+     <label>${L2('Graf', 'Граф')}: <select class="ty"><option value="e">${L2('eulerovský (okruh)', 'ейлерів (цикл)')}</option><option value="s">${L2('semieulerovský (ťah)', 'напівейлерів (ланцюг)')}</option></select></label>`}
+    ${fx.alg ? '' : `<label>${L2('Algoritmus', 'Алгоритм')}: <select class="alg"><option value="fleury">${FHA.fleury}</option><option value="hierholzer">${FHA.hierholzer}</option></select></label>`}
+    ${fx.g ? '' : `<button type="button" class="btn new">${BTN.newG}</button>`}</div>
+    <p class="tq"></p><div class="gfig wide fhfig"></div><div class="stat"></div>
+    <div class="ctl"><button type="button" class="btn undo">↶ ${L2('Späť', 'Назад')}</button><button type="button" class="btn clr">${L2('Znova', 'Заново')}</button>
+    <button type="button" class="btn pri chk">${BTN.chk}</button><button type="button" class="btn sol">${BTN.sol}</button></div>
+    <div class="fb" hidden></div><ol class="log"></ol>`;
+  const $ = q => root.querySelector(q), alg = () => fx.alg || $('.alg').value;
+  const used = () => new Set(walks.flatMap(w => w.es)), cur = () => walks.length ? walks[walks.length - 1].vs.slice(-1)[0] : null;
+  const free = (u, U = used()) => g.edges.map((e, i) => i).filter(i => !U.has(i) && (g.edges[i][0] === u || g.edges[i][1] === u));
+  const seqTxt = vs => vs.join(' – ');
+  function task() {
+    const h = alg() === 'hierholzer', e = !odd.length;
+    $('.tq').innerHTML = (fx.g ? '' : L2(`Nepárne vrcholy: ${odd.length ? odd.join(', ') : 'žiadne'}. `, `Непарні вершини: ${odd.length ? odd.join(', ') : 'немає'}. `)) +
+      (h ? L2(`<b>${FHA.hierholzer}</b>: klikaj na vrcholy v poradí, prvý klik je štart${e ? '' : ' (musí to byť nepárny vrchol)'}. Choď, kým sa nezasekneš${e ? ' (v eulerovskom grafe len v štarte)' : ''}. Potom klikni na vrchol, ktorý už je na okruhu a má nepoužité hrany: začne ďalší okruh novou farbou. Na konci sa okruhy vložia do seba.`,
+        `<b>${FHA.hierholzer}</b>: натискай на вершини по черзі, перше натискання – старт${e ? '' : ' (це має бути непарна вершина)'}. Іди, доки не застрягнеш${e ? ' (в ейлеровому графі лише у старті)' : ''}. Потім натисни на вершину, яка вже є на циклі й має невикористані ребра: почнеться наступний цикл новим кольором. Наприкінці цикли вставляються один в одного.`)
+        : L2(`<b>${FHA.fleury}</b>: klikaj na vrcholy v poradí ťahu, prvý klik je štart${e ? '' : ' (musí to byť nepárny vrchol)'}. Po moste zvyšku grafu choď len vtedy, keď z vrchola nevedie iná hrana.`,
+          `<b>${FHA.fleury}</b>: натискай на вершини в порядку ланцюга, перше натискання – старт${e ? '' : ' (це має бути непарна вершина)'}. Мостом решти графа йди лише тоді, коли з вершини не веде інше ребро.`)) +
+      (fx.g && e ? L2(' Všetky stupne sú párne, preto eulerovský ťah je zároveň okruh.', ' Усі степені парні, тому ейлерів ланцюг є водночас циклом.') : '');
+  }
+  function draw(note) {
+    const ec = {}; let k = 0;
+    walks.forEach((w, wi) => w.es.forEach(i => { ec[i] = { c: alg() === 'hierholzer' ? WCOL[wi % WCOL.length] : 'c1', label: String(++k) }; }));
+    const c = cur();
+    $('.fhfig').innerHTML = G(wspec(g, { nolabel: true, ec, hl: c ? [c] : [] }));
+    const keys = Object.keys(g.nodes); root.querySelectorAll('.fhfig g.nd').forEach((el, i) => el.dataset.v = keys[i]);
+    const U = used(), m = g.edges.length;
+    $('.stat').innerHTML = L2(`Použité hrany: <b>${U.size}</b> / ${m}`, `Використано ребер: <b>${U.size}</b> / ${m}`) + (c ? L2(` · aktuálny vrchol <b>${c}</b>`, ` · поточна вершина <b>${c}</b>`) : '') +
+      walks.map((w, wi) => `<br><span class="mk-${alg() === 'hierholzer' ? WCOL[wi % WCOL.length] : 'c1'}">${alg() === 'hierholzer' ? L2(`${wi + 1}. ${wi || odd.length !== 2 ? 'okruh' : 'ťah'}`, `${wi + 1}-й ${wi || odd.length !== 2 ? 'цикл' : 'ланцюг'}`) : L2('Ťah', 'Ланцюг')}:</span> ${seqTxt(w.vs)}`).join('') +
+      (note ? `<br><span class="warn">${note}</span>` : '');
+  }
+  function make() {
+    if (fx.g) g = fx.g; else { g = euGen(+$('.n').value, $('.ty').value === 's'); }
+    const deg = v => g.edges.filter(e => e[0] === v || e[1] === v).length;
+    odd = Object.keys(g.nodes).filter(v => deg(v) % 2).sort(vcmp);
+    walks = []; solved = false; $('.fb').hidden = true; $('.log').innerHTML = ''; task(); draw();
+  }
+  function click(v) {
+    if (solved) return;
+    const c = cur(), U = used();
+    if (!walks.length) { walks.push({ vs: [v], es: [] }); return draw(); }
+    const e = free(c, U).find(i => g.edges[i][0] === v && g.edges[i][1] === c || g.edges[i][1] === v && g.edges[i][0] === c);
+    if (e !== undefined) { const w = walks[walks.length - 1]; w.es.push(e); w.vs.push(v); $('.fb').hidden = true; return draw(); }
+    if (free(c, U).length) return draw(L2(`Z ${c} do ${v} nevedie nepoužitá hrana.`, `З ${c} у ${v} не веде невикористане ребро.`));
+    if (U.size === g.edges.length) return draw(L2('Všetky hrany sú použité.', 'Усі ребра використано.'));
+    if (alg() === 'fleury') return draw(L2(`Ťah sa zasekol v ${c}, ale niektoré hrany ostali nepoužité: niekde ste prešli po moste priskoro. Vráťte sa tlačidlom Späť.`, `Ланцюг застряг у ${c}, але деякі ребра лишилися невикористаними: десь ви пройшли мостом зарано. Поверніться кнопкою Назад.`));
+    const tour = new Set(walks.flatMap(w => w.vs));
+    if (!tour.has(v) || !free(v, U).length) return draw(L2(`Nový okruh musí začať vo vrchole, ktorý už je na okruhu a má nepoužité hrany.`, `Новий цикл має починатися у вершині, яка вже є на циклі й має невикористані ребра.`));
+    walks.push({ vs: [v], es: [] }); draw();
+  }
+  function undo() {
+    if (solved || !walks.length) return;
+    const w = walks[walks.length - 1];
+    if (w.es.length) { w.es.pop(); w.vs.pop(); } else walks.pop();
+    $('.fb').hidden = true; $('.log').innerHTML = ''; draw();
+  }
+  function check() {
+    const errs = [], rows = [], m = g.edges.length, U = used();
+    if (!walks.length) { fbShow($('.fb'), false, [L2('Začnite kliknutím na štartový vrchol.', 'Почніть натисканням на стартову вершину.')]); return; }
+    const s0 = walks[0].vs[0];
+    if (odd.length === 2 && !odd.includes(s0)) errs.push(L2(`Graf má nepárne vrcholy ${odd.join(' a ')}: ťah musí začať v jednom z nich, nie v ${s0}.`, `Граф має непарні вершини ${odd.join(' і ')}: ланцюг має починатися в одній із них, а не в ${s0}.`));
+    if (alg() === 'fleury') {
+      const rem = new Set(g.edges.map((_, i) => i)); let bad = false, k = 0;
+      walks[0].es.forEach((i, j) => {
+        const u = walks[0].vs[j], v = walks[0].vs[j + 1], oth = [...rem].filter(x => x !== i && (g.edges[x][0] === u || g.edges[x][1] === u));
+        let st = '✓', why = '';
+        if (bad) st = '–';
+        else if (oth.length && euBridge(g, rem, i, u)) {
+          st = '✗'; bad = true;
+          why = L2(`${u}–${v} je most zvyšku grafu, z ${u} vedie aj ${oth.map(x => g.edges[x][0] === u ? g.edges[x][1] : g.edges[x][0]).sort(vcmp).map(o => `${u}–${o}`).join(', ')}`, `${u}–${v} – міст решти графа, з ${u} веде також ${oth.map(x => g.edges[x][0] === u ? g.edges[x][1] : g.edges[x][0]).sort(vcmp).map(o => `${u}–${o}`).join(', ')}`);
+          errs.push(L2(`${j + 1}. hrana: `, `${j + 1}-е ребро: `) + why);
+        }
+        rows.push(`<li>${++k}. ${u} – ${v} <b>${st}</b>${why ? ' – ' + why : st === '–' ? ' ' + L2('(nehodnotené, chyba je skôr)', '(не оцінено, помилка раніше)') : ''}</li>`);
+        rem.delete(i);
+      });
+    } else {
+      walks.forEach((w, wi) => {
+        const closed = w.vs[0] === w.vs[w.vs.length - 1], kind = wi === 0 && odd.length === 2 ? 'trail' : 'circ';
+        const ok = kind === 'circ' ? closed : !closed;
+        rows.push(`<li><span class="mk-${WCOL[wi % WCOL.length]}">${wi + 1}. ${kind === 'circ' ? L2('okruh', 'цикл') : L2('ťah', 'ланцюг')} ${L2('z', 'з')} ${w.vs[0]}</span>: ${seqTxt(w.vs)} (${w.es.length} ${L2('hrán', 'ребер')}) <b>${ok ? '✓' : '…'}</b></li>`);
+      });
+    }
+    if (U.size < m) errs.push(L2(`Použitých ${U.size} z ${m} hrán, ťah ešte nie je hotový.`, `Використано ${U.size} з ${m} ребер, ланцюг ще не завершено.`));
+    fbShow($('.fb'), !errs.length, errs);
+    const res = euMerge(walks), circ = res.vs[0] === res.vs[res.vs.length - 1];
+    if (!errs.length) $('.fb').innerHTML += ' ' + L2(`Eulerovský ${circ ? 'okruh' : 'ťah'} má ${m} hrán.`, `Ейлерів ${circ ? 'цикл' : 'ланцюг'} має ${m} ребер.`);
+    let tail = '';
+    if (alg() === 'hierholzer' && walks.length > 1) {
+      let acc = walks[0].vs.slice();
+      const steps = walks.slice(1).map(w => { const k = acc.indexOf(w.vs[0]); acc = acc.slice(0, k).concat(w.vs, acc.slice(k + 1)); return L2(`vložíme okruh ${seqTxt(w.vs)} na miesto ${w.vs[0]}`, `вставляємо цикл ${seqTxt(w.vs)} на місце ${w.vs[0]}`) + `: ${seqTxt(acc)}`; });
+      tail = steps.map(x => `<li>${x}</li>`).join('');
+    }
+    if (U.size === m) tail += `<li><b>${L2('Poradie hrán', 'Порядок ребер')}</b>: ${res.es.map((i, k) => `${k + 1}. ${res.vs[k]}–${res.vs[k + 1]}`).join(', ')}</li>`;
+    $('.log').innerHTML = `<li class="hd"><b>${L2('Váš postup', 'Ваш хід розв’язку')}</b></li>` + rows.join('') + tail;
+  }
+  function solve() {
+    const s = fx.start || (odd.length ? odd[0] : Object.keys(g.nodes).sort(vcmp)[0]);
+    walks = euModel(g, alg(), s); solved = true; draw(); check();
+  }
+  root.addEventListener('click', e => {
+    const nd = e.target.closest('.fhfig g.nd'); if (nd) return click(nd.dataset.v);
+    if (e.target.closest('.new')) make(); if (e.target.closest('.undo')) undo(); if (e.target.closest('.chk')) check(); if (e.target.closest('.sol')) solve();
+    if (e.target.closest('.clr')) { walks = []; solved = false; $('.fb').hidden = true; $('.log').innerHTML = ''; draw(); }
+  });
+  root.addEventListener('change', e => { if (e.target.matches('.n,.ty')) make(); if (e.target.matches('.alg')) { walks = []; solved = false; $('.fb').hidden = true; $('.log').innerHTML = ''; task(); draw(); } });
+  make();
+}
+
+/* ================= tasks of the písomky 2023/24 (three groups) and 2025/26 ================= */
+const scaleP = (P, k, pad = 28) => {
+  const xs = Object.values(P).map(p => p[0]), ys = Object.values(P).map(p => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), nodes = {};
+  Object.entries(P).forEach(([v, [x, y]]) => nodes[v] = [Math.round(pad + (x - x0) * k), Math.round(pad + (y - y0) * k)]);
+  return { nodes, w: Math.round(2 * pad + (Math.max(...xs) - x0) * k), h: Math.round(2 * pad + (Math.max(...ys) - y0) * k) };
+};
+const gr = (P, es, k) => Object.assign(scaleP(P, k), { edges: es.split(' ').map(t => { const [a, b, w] = t.split(/[-:]/); return [a, b, w === undefined ? 1 : +w]; }) });
+const P_PENT = { E: [672, 213], D: [673, 350], A: [286, 490], C: [557, 458], H: [790, 457], F: [1062, 486], B: [418, 530], G: [930, 527], J: [623, 545], K: [723, 545], M: [594, 636], N: [755, 635], L: [487, 671], O: [860, 668], P: [675, 692], Q: [517, 822], R: [675, 800], S: [832, 822], T: [437, 930], U: [913, 927] };
+const PENT = gr(P_PENT, 'E-A:11 E-D:3 E-F:15 D-C:4 D-H:5 C-B:2 C-J:2 H-G:4 H-K:5 A-B:1 A-T:10 F-G:2 F-U:14 B-L:7 J-K:4 J-M:2 K-N:5 G-O:6 L-M:2 L-Q:5 M-P:3 N-P:4 N-O:8 P-R:5 O-S:9 Q-R:7 R-S:5 Q-T:3 S-U:9 T-U:17', 0.58);
+const GRID = gr({ A: [0, 0], E: [180, 0], I: [360, 0], M: [540, 0], B: [0, 160], F: [180, 160], J: [360, 160], N: [540, 160], C: [0, 320], G: [180, 320], K: [360, 320], O: [540, 320], D: [0, 480], H: [180, 480], L: [360, 480], P: [540, 480] },
+  'A-E:1 E-I:13 I-M:2 A-B:7 B-E:4 I-J:9 I-N:6 M-N:4 B-F:8 F-J:1 B-C:11 F-G:10 J-K:1 N-O:3 G-K:3 K-O:5 C-H:7 C-D:4 G-H:8 O-L:4 O-P:12 D-H:14 H-L:3 L-P:6', 0.6);
+const P_KG1 = { 5: [541, 117], 6: [545, 260], 8: [181, 332], 2: [914, 324], 4: [303, 402], 1: [545, 400], 16: [792, 396], 9: [426, 470], 3: [670, 468], 7: [430, 610], 13: [672, 606], 12: [308, 683], 15: [550, 680], 18: [797, 676], 11: [188, 752], 17: [920, 742], 10: [556, 818], 14: [558, 958] };
+const KG1 = gr(P_KG1, '5-8:17 5-2:12 8-11:16 2-17:5 11-14:7 17-14:8 5-6:15 8-4:12 2-16:8 11-12:7 17-18:24 14-10:4 6-3:4 3-18:7 6-9:5 9-12:17 4-1:7 1-16:9 4-7:14 7-10:5 16-13:12 13-10:24 12-15:19 15-18:15 1-15:7 9-13:5 7-3:15', 0.46);
+const P_KG = { A: [552, 0], B: [360, 227], C: [755, 220], D: [95, 346], E: [1028, 332], F: [453, 347], G: [666, 345], H: [395, 548], I: [736, 543], J: [252, 598], K: [882, 588], L: [567, 668], M: [570, 820], N: [287, 888], O: [858, 877] };
+const KG_E = 'A-D A-B A-C A-E D-B B-G C-F C-E B-H C-I D-J D-N F-J F-I F-L G-H G-L G-K H-I E-K E-O J-L L-K J-N H-M I-M K-O N-M M-O N-O'.split(' ');
+const kgW = ws => KG_E.map((e, i) => `${e}:${ws[i]}`).join(' ');
+const KG2 = gr(P_KG, kgW([8, 12, 19, 8, 13, 5, 11, 4, 11, 3, 9, 15, 7, 7, 13, 5, 9, 8, 2, 2, 4, 17, 8, 12, 12, 7, 5, 15, 7, 17]), 0.43);
+const KG3 = gr(P_KG, kgW([11, 4, 15, 11, 9, 4, 11, 3, 13, 2, 15, 16, 8, 8, 16, 3, 9, 9, 1, 12, 15, 6, 3, 4, 9, 2, 7, 8, 11, 12]), 0.43);
+const EU1 = gr({ 7: [520, 58], 5: [322, 167], 11: [722, 167], 4: [398, 243], 10: [645, 243], 1: [217, 368], 12: [826, 370], 2: [398, 493], 8: [645, 493], 3: [321, 570], 9: [720, 571], 6: [520, 677] },
+  '7-5 7-11 7-4 7-10 5-11 5-1 5-3 11-12 11-9 4-10 4-1 4-2 10-12 10-8 1-2 1-3 12-8 12-9 2-8 2-6 3-9 3-6 8-6 9-6', 0.55);
+const EU2 = gr({ 4: [423, 113], 1: [758, 110], 2: [590, 229], 7: [437, 317], 5: [741, 315], 10: [253, 404], 3: [926, 398], 8: [437, 490], 6: [741, 488], 11: [587, 575], 12: [420, 690], 9: [756, 689] },
+  '4-1 4-2 4-7 4-10 1-2 1-5 1-3 2-8 2-6 7-5 7-10 7-11 5-3 5-11 10-8 10-12 3-6 3-9 8-6 8-12 11-12 11-9 6-9 12-9', 0.55);
+const EU3 = gr({ 5: [258, 57], 11: [848, 60], 7: [553, 141], 4: [487, 286], 10: [616, 286], 1: [340, 347], 12: [763, 349], 2: [486, 410], 8: [614, 410], 6: [548, 554], 3: [253, 636], 9: [845, 638] },
+  '5-11 5-7 5-1 5-3 11-7 11-12 11-9 7-4 7-10 4-10 4-1 4-2 10-12 10-8 1-2 1-3 2-8 2-6 8-12 8-6 12-9 6-3 6-9 3-9', 0.55);
+const K6 = 'ABCDEF'.split('');
+const kWs = s => kW(K6, s);
+const cpT = s => s.split(' ').map(t => { const [id, dur, pre] = t.split(':'); return { id, dur: +dur, pre: pre ? pre.split(',') : [] }; });
+const CP_NET = 'a b c d e:a f:a,b g:a,b,c h:d i:e,f j:f,g k:g,h l:j,k'.split(' ');
+const cpNet = durs => cpT(CP_NET.map((t, i) => { const [id, pre] = t.split(':'); return `${id}:${durs[i]}${pre ? ':' + pre : ''}`; }).join(' '));
+const PAST = {
+  y26: { name: L2('2025/26', '2025/26'), ham: { W: kWs('AF9 AE5 AB3 AC6 AD7 FB11 FC8 FD13 FE14 BE16 BC15 BD10 EC12 ED2 CD4'), algs: ['ni', 'cl'], start: 'A' },
+    dij: { g: GRID, s: 'M', t: 'D' }, cp: { T: cpT('A:2 B:3 C:4 D:5 F:1:A,B G:3:B,C H:2:C I:2:D,H J:1:F,G K:3:H L:1:I M:4:L N:1:O O:2:J,K P:2:K,M'), P: 2 } },
+  a24: { name: L2('2023/24 – skupina A', '2023/24 – група A'), eu: EU1, ham: { W: kWs('AF7 AE5 AB9 AC6 AD2 FB8 FD13 FC11 FE4 BE16 BC12 BD10 EC3 ED15 CD14'), algs: ['nn', 'cl'], start: 'D' },
+    dij: { g: PENT, s: 'T', t: 'H' }, cp: { T: cpNet([7, 1, 3, 5, 3, 2, 7, 1, 2, 3, 5, 2]), P: 3, fig: true }, kr: { g: KG1, root: '1' } },
+  b24: { name: L2('2023/24 – skupina B', '2023/24 – група B'), eu: EU2, ham: { W: kWs('AF8 AE9 AB5 AC12 AD13 FB3 FD7 FC11 FE14 BE2 BC15 BD10 EC6 ED16 CD4'), algs: ['nn', 'cl'], start: 'E' },
+    dij: { g: PENT, s: 'U', t: 'D' }, cp: { T: cpNet([4, 2, 6, 4, 4, 6, 1, 5, 6, 2, 2, 4]), P: 3, fig: true }, kr: { g: KG2, root: 'A' } },
+  c24: { name: L2('2023/24 – skupina C', '2023/24 – група C'), eu: EU3, ham: { W: kWs('AF3 AE5 AB9 AC12 AD7 FB8 FD13 FC11 FE4 BE16 BC15 BD10 EC6 ED2 CD14'), algs: ['nn', 'cl'], start: 'B' },
+    dij: { g: PENT, s: 'A', t: 'O' }, cp: { T: cpNet([3, 6, 2, 4, 5, 2, 4, 2, 5, 2, 2, 7]), P: 3, fig: true }, kr: { g: KG3, root: 'A' } }
+};
+const PAST_TASKS = {
+  eu: { t: L2('Eulerovský ťah a okruh (Fleury, Hierholzer)', 'Ейлерів ланцюг і цикл (Флері, Хірхольцер)'),
+    q: L2('Vypíšte zoznam vrcholov a zoznam hrán grafu. Fleuryho a Hierholzerovým algoritmom nájdite eulerovský ťah (trail) a okruh (circuit). Poradie hrán vyznačte farebne, pre ťah aj okruh iné farby.', 'Випишіть список вершин і список ребер графа. Алгоритмами Флері та Хірхольцера знайдіть ейлерів ланцюг (trail) і цикл (circuit). Порядок ребер позначте кольорами, для ланцюга й циклу різні кольори.'),
+    mount: (el, p) => { el.innerHTML = `<h4>${FHA.fleury}</h4><div class="m1"></div><h4>${FHA.hierholzer}</h4><div class="m2"></div>`; genFH(el.querySelector('.m1'), { g: p.eu, alg: 'fleury', start: '1' }); genFH(el.querySelector('.m2'), { g: p.eu, alg: 'hierholzer', start: '1' }); } },
+  ham: { t: L2('Hamiltonovská cesta a kružnica v K₆', 'Гамільтонів шлях і цикл у K₆'),
+    q: p => p.ham.algs[0] === 'ni' ? L2('Nájdite hamiltonovskú cestu (path) a kružnicu (cycle) pre úplný ohodnotený graf metódou nearest insertion a metódou cheapest link. Kružnicu a cestu vyznačte rôznymi farbami, napíšte dĺžku najkratšej cesty a kružnice.', 'Знайдіть гамільтонів шлях (path) і цикл (cycle) для повного зваженого графа методом nearest insertion і методом cheapest link. Цикл і шлях позначте різними кольорами, напишіть довжину найкоротшого шляху й циклу.')
+      : L2(`Nájdite hamiltonovskú cestu (path) a kružnicu (cycle) metódou nearest neighbor (štart vo vyznačenom vrchole <b>${p.ham.start}</b>) a metódou cheapest link. Kružnicu a cestu vyznačte rôznymi farbami.`, `Знайдіть гамільтонів шлях (path) і цикл (cycle) методом nearest neighbor (старт у позначеній вершині <b>${p.ham.start}</b>) і методом cheapest link. Цикл і шлях позначте різними кольорами.`),
+    mount: (el, p) => hamSheet(el, { V: K6, W: p.ham.W, cols: p.ham.algs.map(a => ({ alg: a, start: p.ham.start })), mode: 'practice', path: true }) },
+  dij: { t: L2('Dijkstrov algoritmus', 'Алгоритм Дейкстри'),
+    q: L2('Graf je neorientovaný. Na písomke treba všetky fázy riadne popísať hodnotiacimi funkciami (pod tabuľku).', 'Граф неорієнтований. На контрольній усі фази треба описати оцінювальними функціями (під таблицею).'),
+    mount: (el, p) => TG.genDij(el, { g: p.dij.g, s: p.dij.s, t: p.dij.t }) },
+  cp: { t: L2('Kritická cesta a rozvrh', 'Критичний шлях і розклад'),
+    q: p => p.cp.P === 2 ? L2('Navrhnite realizáciu projektu daného tabuľkou pre dvoch pracovníkov hľadaním kritickej cesty. Nakreslite graf projektu so vzťahmi a vyznačte kritickú cestu (bonus: optimalizujte projekt a uveďte hodnotu OPT).', 'Сплануйте виконання проєкту з таблиці для двох працівників методом критичного шляху. Намалюйте граф проєкту зі зв’язками й позначте критичний шлях (бонус: оптимізуйте проєкт і вкажіть значення OPT).')
+      : L2('Nájdite kritickú cestu a navrhnite workflow pre 3 procesory. Vyhodnoťte, či je zároveň optimálna. Výsledok zakreslite s popisom hodnotiacich funkcií.', 'Знайдіть критичний шлях і сплануйте роботу для 3 процесорів. Оцініть, чи є розклад оптимальним. Результат позначте з описом оцінювальних функцій.'),
+    mount: (el, p) => TG.genCp(el, { T: p.cp.T, P: p.cp.P, fig: !!p.cp.fig }) },
+  kr: { t: L2('Kostra: Kruskal a Prim', 'Остов: Крускал і Прим'),
+    q: p => L2(`Nájdite kostru (spanning tree) grafu Kruskalovým a Primovým algoritmom${p.kr.root ? ` (Prim začína v <b>${p.kr.root}</b>)` : ''}.`, `Знайдіть остов (spanning tree) графа алгоритмами Крускала та Прима${p.kr.root ? ` (Прим починає з <b>${p.kr.root}</b>)` : ''}.`),
+    mount: (el, p) => { el.innerHTML = `<h4>${L2('Kruskalov algoritmus', 'Алгоритм Крускала')}</h4><div class="m1"></div><h4>${L2('Primov algoritmus', 'Алгоритм Прима')}</h4><div class="m2"></div>`; TG.genKr(el.querySelector('.m1'), { g: p.kr.g, alg: 'kruskal' }); TG.genKr(el.querySelector('.m2'), { g: p.kr.g, alg: 'prim', root: p.kr.root }); } }
+};
+function genPast(root) {
+  root.innerHTML = `<div class="ctl"><label>${L2('Písomka', 'Контрольна')}: <select class="ex">${Object.entries(PAST).map(([k, p]) => `<option value="${k}">${p.name}</option>`).join('')}</select></label>
+    <label>${L2('Úloha', 'Завдання')}: <select class="tk"></select></label></div><p class="tq pq"></p><div class="past"></div>`;
+  const $ = q => root.querySelector(q);
+  const fill = () => {
+    const p = PAST[$('.ex').value], ks = Object.keys(PAST_TASKS).filter(k => p[k]);
+    $('.tk').innerHTML = ks.map((k, i) => `<option value="${k}">${i + 1}. ${PAST_TASKS[k].t}</option>`).join('');
+    mount();
+  };
+  const mount = () => {
+    const p = PAST[$('.ex').value], T = PAST_TASKS[$('.tk').value], q = typeof T.q === 'function' ? T.q(p) : T.q;
+    $('.pq').innerHTML = q;
+    const box = document.createElement('div'); box.className = 'past'; $('.past').replaceWith(box);   // a fresh element drops the old listeners
+    T.mount(box, p);
+  };
+  $('.ex').addEventListener('change', fill); $('.tk').addEventListener('change', mount);
+  fill();
+}
+
 /* ================= mount ================= */
 function init() {
   document.querySelectorAll('.tgw [data-ham]').forEach(el => {
@@ -727,7 +979,7 @@ function init() {
     const ex = GS_EX, flip = el.dataset.gs === 'women';
     gsDemo(el, flip ? ex.women : ex.men, flip ? ex.men : ex.women);
   });
-  [['genHam', genHam], ['genSteiner', genSteiner], ['genMatch', genMatch], ['genGS', genGS], ['genExam', genExam]].forEach(([id, f]) => { const e = $id(id); if (e) f(e); });
+  [['genHam', genHam], ['genSteiner', genSteiner], ['genMatch', genMatch], ['genGS', genGS], ['genExam', genExam], ['genFH', genFH], ['genPast', genPast]].forEach(([id, f]) => { const e = $id(id); if (e) f(e); });
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 window.TG2 = { hamSteps, steinerRun, augRun, gsRun, examData, examKey, judge, SETS, primOrder, kruskalSkips, hallViolation };

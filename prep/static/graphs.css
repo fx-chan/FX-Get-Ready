@@ -187,3 +187,11 @@
 .tgw .ex-btns { display: inline-flex; gap: 8px; align-items: center; }
 .tgw .ex-paused { border: 2px dashed var(--tg-c4); border-radius: 12px; padding: 18px; text-align: center; margin: 12px 0; }
 .tgw .log:has(li.hd) { list-style: none; padding-left: 4px; }
+
+/* Euler trainer (Fleury / Hierholzer) and past exams */
+.tgw .fhw .fhfig g.nd { cursor: pointer; }
+.tgw .fhw .fhfig g.nd:hover circle { stroke-width: 3; }
+.tgw .fhw .warn { color: var(--tg-c1); font-weight: 600; }
+.tgw .mk-c1 { color: var(--tg-c1); font-weight: 600; } .tgw .mk-c2 { color: var(--tg-c2); font-weight: 600; } .tgw .mk-c3 { color: var(--tg-c3); font-weight: 600; }
+.tgw .mk-c4 { color: var(--tg-c4); font-weight: 600; } .tgw .mk-c5 { color: var(--tg-c5); font-weight: 600; }
+.tgw .past h4 { margin: 18px 0 6px; }
