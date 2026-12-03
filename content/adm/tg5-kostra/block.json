@@ -1,5 +1,5 @@
 {
- "title": "13 — Stromy a minimálna kostra",
- "summary": "Vlastnosti stromov, podgraf a kostra, Kruskalov, Primov a Borůvkov algoritmus, graf zadaný tabuľkou, Steinerov strom.",
- "lecture": "Prednáška 11 · cvičenie 10 · písomka 2023/24, úloha 6"
+ "title": "13 — Stromy, kostra a prehľadávanie grafu",
+ "summary": "Vlastnosti stromov, podgraf a kostra, Kruskalov, Primov a Borůvkov algoritmus, graf zadaný tabuľkou, Steinerov strom, prehľadávanie do hĺbky (DFS) a do šírky (BFS).",
+ "lecture": "Prednáška 11 · cvičenie 10 · písomka 2023/24, úlohy 6 a 7"
 }

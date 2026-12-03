@@ -1,4 +1,4 @@
-> Látka 12. prednášky. **Na písomke 2 nebude**, na písomku sa pripravte v [bloku 17](/adm/tg9-pisomka/).
+> Látka 12. prednášky. **Na písomke 2 nebude**, na písomku sa pripravte v [bloku 16](/adm/tg9-pisomka/).
 
 ## Párovanie
 

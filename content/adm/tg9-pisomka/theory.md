@@ -8,7 +8,7 @@
 | 2 | Dijkstrov algoritmus, 12 vrcholov | tabuľka s 12 riadkami, hodnotiace funkcie, cesta a dĺžka | [blok 12](/adm/tg4-dijkstra/) |
 | 3 | kritická cesta (CPM) | kritické časy, kritická cesta, rozvrh pre 2 pracovníkov | [blok 14](/adm/tg6-kriticka-cesta/) |
 | 4 | kostra grafu | postup algoritmu po krokoch, váha | [blok 13](/adm/tg5-kostra/) |
-| 5 | Fermatov bod, Steinerova sieť (1. iterácia) | konštrukcia, nová dĺžka siete | [blok 16](/adm/tg8-steiner/) |
+| 5 | Fermatov bod, Steinerova sieť (1. iterácia) | konštrukcia, nová dĺžka siete | [blok 15](/adm/tg8-steiner/) |
 
 Na písomku si prineste **farebné perá alebo pastelky** (aspoň 5 farieb), pravítko, kružidlo a kalkulačku.
 
@@ -86,7 +86,7 @@ Trenažér je v [bloku 13](/adm/tg5-kostra/).
 
 ## 5. Fermatov bod
 
-Jedna iterácia Steinerovej siete: kostra, výber uhla menšieho ako $120^\circ$, Torricelliho konštrukcia a nová dĺžka. Celý postup a trenažér sú v [bloku 16](/adm/tg8-steiner/).
+Jedna iterácia Steinerovej siete: kostra, výber uhla menšieho ako $120^\circ$, Torricelliho konštrukcia a nová dĺžka. Celý postup a trenažér sú v [bloku 15](/adm/tg8-steiner/).
 
 ## Zadaná písomka s riešením
 
