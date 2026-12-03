@@ -14,10 +14,20 @@
 {% endblock %}
 {% block content %}
 {% set start_url = url_for('main.exam_start', subject_slug=subject.slug, block_slug=block.slug, task_slug=task.slug) %}
-{% if running %}
+{% set pause_url = url_for('main.exam_pause', subject_slug=subject.slug, block_slug=block.slug, task_slug=task.slug) %}
+{% set resume_url = url_for('main.exam_resume', subject_slug=subject.slug, block_slug=block.slug, task_slug=task.slug) %}
+{% if running and paused %}
+<div class="exam-card exam-paused">
+  <h2>⏸ {{ task.title }}</h2>
+  <p><strong>{{ _('Písomka je pozastavená.') }}</strong> {{ _('Čas stojí a zadanie je skryté. Odpovede, ktoré ste už napísali, ostávajú uložené v tomto prehliadači.') }}</p>
+  <p class="meta">{{ _('Zostáva') }} <span class="exam-time">{{ '%d:%02d:%02d'|format(remaining // 3600, remaining // 60 % 60, remaining % 60) }}</span></p>
+  <button type="button" class="btn primary" id="exam-resume" data-url="{{ resume_url }}">▶ {{ _('Pokračovať') }}</button>
+</div>
+{% elif running %}
 <div class="exam-bar">
   <strong>{{ task.title }}</strong>
-  <span>{{ _('Zostáva') }} <span class="exam-time" id="exam-timer" data-remaining="{{ remaining }}">--:--:--</span></span>
+  <span class="exam-bar-right">{{ _('Zostáva') }} <span class="exam-time" id="exam-timer" data-remaining="{{ remaining }}">--:--:--</span>
+    <button type="button" class="btn sm" id="exam-pause" data-url="{{ pause_url }}">⏸ {{ _('Pauza') }}</button></span>
 </div>
 <div class="ide answer-page">
   <section class="statement"><div class="prose">{{ description }}</div></section>
@@ -59,6 +69,7 @@
     <li>{{ _('Zadanie uvidíte až po spustení.') }}</li>
     <li>{{ _('Výsledky ani správne odpovede sa počas písomky nezobrazujú.') }}</li>
     <li>{{ _('Keď čas vyprší, písomka sa odovzdá automaticky.') }}</li>
+    <li>{{ _('Písomku môžete pozastaviť (⏸): čas sa zastaví a zadanie sa skryje, kým nebudete pokračovať.') }}</li>
     <li>{% if has_graphs %}{{ _('Pripravte si papier, pero, farebné perá, pravítko a kalkulačku.') }}{% else %}{{ _('Pripravte si papier a pero, kalkulačka nie je potrebná.') }}{% endif %}</li>
   </ul>
   {% if g.user %}

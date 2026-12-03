@@ -628,31 +628,45 @@ function examSolution(el, ex) {
 function genExam(root) {
   const load = () => { try { return JSON.parse(localStorage.getItem(LSK)) || null; } catch (e) { return null; } };
   const save = st => localStorage.setItem(LSK, JSON.stringify(st));
-  let st = load(), timer = null;
+  let st = load(), timer = null, pauseCtl = null;
+  // pause: st.paused = when it was paused (0 = running), st.held = ms spent paused before
+  const held = () => (st.held || 0) + (st.paused ? Date.now() - st.paused : 0);
   const fmtT = s => { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
   function intro() {
     clearInterval(timer);
-    const run = st && !st.done && Date.now() < st.start + EXAM_MIN * 60000 + 60000;
+    const run = st && !st.done && (st.paused || Date.now() < st.start + EXAM_MIN * 60000 + held() + 60000);
     root.innerHTML = `<h3>⏱ ${L2('Generovaná písomka – 90 minút', 'Згенерована контрольна – 90 хвилин')}</h3>
       <ul><li>${L2('5 úloh po 20 bodov, rovnaký typ ako na skutočnej písomke; každá nová písomka má iné grafy a čísla, ale rovnakú náročnosť.', '5 завдань по 20 балів, той самий тип, що на справжній контрольній; кожна нова контрольна має інші графи й числа, але ту саму складність.')}</li>
       <li>${L2('Čas beží v prehliadači, obnovenie stránky ho nezastaví. Odpovede sa ukladajú priebežne; kreslenie v úlohe 1 sa pri obnovení stratí.', 'Час іде в браузері, оновлення сторінки його не зупиняє. Відповіді зберігаються постійно; малюнки в завданні 1 після оновлення зникнуть.')}</li>
+      <li>${L2('Písomku môžete pozastaviť (⏸): čas sa zastaví a zadanie sa skryje, kým nebudete pokračovať.', 'Контрольну можна поставити на паузу (⏸): час зупиняється, а умова ховається, доки не продовжите.')}</li>
       <li>${L2('Výsledky a správne riešenia uvidíte až po odovzdaní.', 'Результати і правильні розв’язки побачите лише після здачі.')}</li>
       <li>${L2('Pripravte si papier, pero, farebné perá, pravítko a kalkulačku (Steinerova sieť).', 'Підготуйте папір, ручку, кольорові ручки, лінійку й калькулятор (мережа Штейнера).')}</li></ul>
-      <div class="ctl">${run ? `<button type="button" class="btn pri go-on">${L2('Pokračovať v rozpísanej písomke', 'Продовжити розпочату контрольну')}</button>` : ''}
+      <div class="ctl">${run ? `<button type="button" class="btn pri go-on">${st.paused ? '▶ ' + L2('Pokračovať v pozastavenej písomke', 'Продовжити контрольну з паузи') : L2('Pokračovať v rozpísanej písomke', 'Продовжити розпочату контрольну')}</button>` : ''}
       ${st && st.done ? `<button type="button" class="btn go-res">${L2('Výsledok poslednej písomky', 'Результат останньої контрольної')}</button>` : ''}
       <button type="button" class="btn ${run ? '' : 'pri'} go-new">${L2('Spustiť novú písomku', 'Почати нову контрольну')}</button></div>`;
   }
   function startNew() { st = { seed: (Math.random() * 2 ** 31) | 0, start: Date.now(), ans: {}, done: false }; save(st); exam(); }
   function exam() {
-    const ex = examData(st.seed), left = () => (st.start + EXAM_MIN * 60000 - Date.now()) / 1000;
-    root.innerHTML = `<div class="ex-bar"><b>${L2('Písomka z teórie grafov', 'Контрольна з теорії графів')}</b><span>${L2('Zostáva', 'Залишилось')} <span class="ex-time"></span></span><button type="button" class="btn pri go-sub">${L2('Odovzdať', 'Здати')}</button></div><div class="ex-body">${examHTML(ex)}</div>`;
+    const ex = examData(st.seed), left = () => (st.start + EXAM_MIN * 60000 + held() - Date.now()) / 1000;
+    root.innerHTML = `<div class="ex-bar"><b>${L2('Písomka z teórie grafov', 'Контрольна з теорії графів')}</b><span>${L2('Zostáva', 'Залишилось')} <span class="ex-time"></span></span>
+      <span class="ex-btns"><button type="button" class="btn go-pause">⏸ ${L2('Pauza', 'Пауза')}</button><button type="button" class="btn pri go-sub">${L2('Odovzdať', 'Здати')}</button></span></div>
+      <div class="ex-paused" hidden><p><b>⏸ ${L2('Písomka je pozastavená.', 'Контрольну поставлено на паузу.')}</b> ${L2('Čas stojí a zadanie je skryté. Odpovede ostávajú uložené.', 'Час стоїть, умову сховано. Відповіді збережено.')}</p>
+      <button type="button" class="btn pri go-resume">▶ ${L2('Pokračovať', 'Продовжити')}</button></div><div class="ex-body">${examHTML(ex)}</div>`;
     examMount(root, ex);
     const fields = () => [...root.querySelectorAll('.ex-body input, .ex-body select')];
     fields().forEach((f, i) => { if (st.ans['f' + i] !== undefined) { f.value = st.ans['f' + i]; f.dispatchEvent(new Event('change', { bubbles: true })); } });
     root.querySelector('.ex-body').addEventListener('input', () => { fields().forEach((f, i) => st.ans['f' + i] = f.value); save(st); });
     root.querySelector('.ex-body').addEventListener('change', () => { fields().forEach((f, i) => st.ans['f' + i] = f.value); save(st); });
-    const tick = () => { const s = left(); const t = root.querySelector('.ex-time'); if (t) t.textContent = fmtT(s); if (s <= 0) submit(ex); };
-    clearInterval(timer); timer = setInterval(tick, 1000); tick();
+    const tick = () => { const s = left(); const t = root.querySelector('.ex-time'); if (t) t.textContent = fmtT(s); if (s <= 0 && !st.paused) submit(ex); };
+    const view = () => {
+      const p = !!st.paused; root.querySelector('.ex-body').hidden = p; root.querySelector('.ex-paused').hidden = !p;
+      root.querySelector('.go-pause').hidden = p; root.querySelector('.go-sub').hidden = p; tick();
+    };
+    pauseCtl = {
+      pause() { if (st.paused) return; st.paused = Date.now(); save(st); view(); },
+      resume() { if (!st.paused) return; st.held = (st.held || 0) + Date.now() - st.paused; st.paused = 0; save(st); view(); }
+    };
+    clearInterval(timer); timer = setInterval(tick, 1000); view();
   }
   function submit(ex) {
     clearInterval(timer);
@@ -671,7 +685,7 @@ function genExam(root) {
         return `<div class="exam-row"><span class="mark ${r.ok ? 'ok' : 'bad'}">${r.ok ? '✓' : '✗'}</span><div>${p.id}) ${L2('vaša odpoveď', 'ваша відповідь')}: <b>${r.v ? String(r.v).replace(/</g, '&lt;') : '—'}</b>${r.ok ? '' : ` · ${L2('správne', 'правильно')}: <b>${shown(p)}</b>`}</div></div>`;
       }).join('') + '</section>';
     }).join('');
-    const mins = Math.round((st.end - st.start) / 60000);
+    const mins = Math.round((st.end - st.start - (st.held || 0)) / 60000);
     root.innerHTML = `<div class="exam-score">${Math.round(total)} / 100 ${L2('bodov', 'балів')}</div><p class="meta">${L2('Čas riešenia', 'Час розв’язування')}: ${mins} min</p>
       <div class="ctl"><button type="button" class="btn pri go-new">${L2('Nová písomka', 'Нова контрольна')}</button><button type="button" class="btn go-back">${L2('Späť', 'Назад')}</button></div>${rows}
       <h3>${L2('Riešenie krok za krokom', 'Розв’язок крок за кроком')}</h3><div class="ex-sol"></div>`;
@@ -683,6 +697,8 @@ function genExam(root) {
     if (b('.go-on')) exam();
     if (b('.go-res')) result();
     if (b('.go-back')) intro();
+    if (b('.go-pause') && pauseCtl) pauseCtl.pause();
+    if (b('.go-resume') && pauseCtl) pauseCtl.resume();
     if (b('.go-sub')) ask(b('.go-sub'), L2('Odovzdať písomku?', 'Здати контрольну?'), () => submit(examData(st.seed)));
   });
   intro();

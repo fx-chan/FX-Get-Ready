@@ -183,3 +183,7 @@
 
 .tgw .gfig.kfig { max-width: 540px; }
 .tgw .gfig.kfig .el.wt { font-size: 15px; font-weight: 600; stroke-width: 6px; }
+
+.tgw .ex-btns { display: inline-flex; gap: 8px; align-items: center; }
+.tgw .ex-paused { border: 2px dashed var(--tg-c4); border-radius: 12px; padding: 18px; text-align: center; margin: 12px 0; }
+.tgw .log:has(li.hd) { list-style: none; padding-left: 4px; }

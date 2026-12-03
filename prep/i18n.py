@@ -154,6 +154,13 @@ UK = {
     "Odovzdať písomku": "Здати контрольну",
     "Naozaj odovzdať písomku?": "Справді здати контрольну?",
     "Áno": "Так",
+    "Pauza": "Пауза",
+    "Pokračovať": "Продовжити",
+    "Písomka je pozastavená.": "Контрольну поставлено на паузу.",
+    "Čas stojí a zadanie je skryté. Odpovede, ktoré ste už napísali, ostávajú uložené v tomto prehliadači.":
+        "Час стоїть, умову сховано. Відповіді, які ви вже написали, збережено в цьому браузері.",
+    "Písomku môžete pozastaviť (⏸): čas sa zastaví a zadanie sa skryje, kým nebudete pokračovať.":
+        "Контрольну можна поставити на паузу (⏸): час зупиняється, а умова ховається, доки не продовжите.",
     "Nie": "Ні",
     "Spustiť písomku? Čas sa začne odpočítavať a nedá sa zastaviť.": "Почати контрольну? Час почне спливати, і зупинити його не можна.",
     "Písomka nebeží.": "Контрольна не триває.",

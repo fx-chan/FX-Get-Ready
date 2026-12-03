@@ -292,6 +292,16 @@
     });
   }
 
+  // pause / resume a running exam: the server stops the clock, the page reloads
+  ["exam-pause", "exam-resume"].forEach(function (id) {
+    var b = document.getElementById(id);
+    if (!b) return;
+    b.addEventListener("click", function () {
+      b.disabled = true;
+      fetch(b.dataset.url, { method: "POST", headers: { "X-CSRF-Token": CSRF } }).then(function () { location.reload(); });
+    });
+  });
+
   var startBtn = document.getElementById("exam-start");
   if (startBtn) {
     startBtn.addEventListener("click", function () {
