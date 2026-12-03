@@ -76,36 +76,10 @@ function hamSteps(V, W, alg, start) {
 /* the sheet: two columns, one copy of the graph per iteration, a new pen colour in every copy */
 const PENS = 8;
 const cycTxt = c => c.concat(c[0]).join('-');
-/* K_n on a large circle. Every weight sits on its own edge at the point that is farthest from the other
- * edges, the other weights and the vertices, so it is clear which edge it belongs to. Vertices alternate
- * slightly in radius, so that for even n the long diagonals do not all cross in the centre. */
-const segD = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1]; let t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy); t = Math.max(0, Math.min(1, t)); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); };
-function hamGraph(V, W) {
-  const n = V.length, R = 150 + Math.max(0, n - 6) * 16, M = 30, S = 2 * (R + M), nodes = {};
-  V.forEach((v, i) => { const a = (-90 + 360 * i / n) * Math.PI / 180, r = R * (n > 4 && i % 2 ? .9 : 1); nodes[v] = [S / 2 + r * Math.cos(a), S / 2 + r * Math.sin(a)]; });
-  const pairs = []; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) pairs.push([V[i], V[j]]);
-  const seg = pairs.map(([a, b]) => [nodes[a], nodes[b]]), T = []; for (let t = .14; t <= .861; t += .02) T.push(t);
-  const cand = seg.map(([A, B], k) => T.map(t => {
-    const p = [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t];
-    let de = Infinity; seg.forEach((s2, j) => { if (j !== k) de = Math.min(de, segD(p, s2[0], s2[1])); });
-    let dv = Infinity; V.forEach(v => { dv = Math.min(dv, dist(p, nodes[v]) - 17); });
-    return { t, p, de, dv };
-  }));
-  // the most crowded edges choose first
-  const room = k => Math.max(...cand[k].map(c => Math.min(c.de, c.dv)));
-  const order = pairs.map((_, k) => k).sort((a, b) => room(a) - room(b)), placed = [], lt = [];
-  order.forEach(k => {
-    let best = null;
-    cand[k].forEach(c => {
-      let dl = Infinity; placed.forEach(q => { dl = Math.min(dl, dist(c.p, q)); });
-      const sc = Math.min(c.de * 1.5, 30) + Math.min(dl, 40) * .8 + Math.min(c.dv, 30) * .5 - Math.abs(c.t - .5) * 6;
-      if (!best || sc > best.sc) best = Object.assign({ sc }, c);
-    });
-    lt[k] = best.t; placed.push(best.p);
-  });
-  return { w: S, h: S, nodes, edges: pairs.map(([a, b]) => [a, b, W[a][b]]), lt, r: 17, fs: 15 };
-}
+const hamGraph = (V, W) => TG.kgraph(V, W, false);   // the weight layout lives in graphs.js
 function hamSheet(el, cfg) {
+  // a redraw into the same element must not keep the listeners of the previous sheet (they would redraw old graphs)
+  const fresh = el.cloneNode(false); el.replaceWith(fresh); el = fresh;
   const g = hamGraph(cfg.V, cfg.W), mode = cfg.mode || 'practice', edit = mode !== 'demo';
   const keyOf = i => ek(g.edges[i][0], g.edges[i][1]), wOf = k => cfg.W[k[0]][k[1]];
   const idxOf = {}; g.edges.forEach((e, i) => idxOf[keyOf(i)] = i);

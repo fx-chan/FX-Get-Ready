@@ -455,7 +455,37 @@ const ALGN = {
 };
 const ALGO = [['nn', L2('Nearest neighbor (najbližší sused)', 'Nearest neighbor (найближчий сусід)')], ['rnn', L2('Repetitive NN (opakovaný)', 'Repetitive NN (повторний)')],
   ['cl', L2('Cheapest link (najlacnejšia hrana)', 'Cheapest link (найдешевше ребро)')], ['ni', L2('Nearest insertion (najbližšie vloženie)', 'Nearest insertion (найближча вставка)')], ['bf', L2('Hrubá sila', 'Повний перебір')]];
+/* K_n on a large circle. Every weight sits on its own edge at the point that is farthest from the other
+ * edges, the other weights and the vertices, so it is clear which edge it belongs to. Vertices alternate
+ * slightly in radius, so that for even n the long diagonals do not all cross in the centre. */
+const segDist = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1]; let t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy); t = Math.max(0, Math.min(1, t)); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); };
+function kLayout(V, W) {
+  const n = V.length, R = 150 + Math.max(0, n - 6) * 16, M = 30, S = 2 * (R + M), nodes = {};
+  V.forEach((v, i) => { const a = (-90 + 360 * i / n) * Math.PI / 180, r = R * (n > 4 && i % 2 ? .9 : 1); nodes[v] = [S / 2 + r * Math.cos(a), S / 2 + r * Math.sin(a)]; });
+  const pairs = []; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) pairs.push([V[i], V[j]]);
+  const seg = pairs.map(([a, b]) => [nodes[a], nodes[b]]), T = []; for (let t = .14; t <= .861; t += .02) T.push(t);
+  const cand = seg.map(([A, B], k) => T.map(t => {
+    const p = [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t];
+    let de = Infinity; seg.forEach((s2, j) => { if (j !== k) de = Math.min(de, segDist(p, s2[0], s2[1])); });
+    let dv = Infinity; V.forEach(v => { dv = Math.min(dv, Math.hypot(p[0] - nodes[v][0], p[1] - nodes[v][1]) - 17); });
+    return { t, p, de, dv };
+  }));
+  // the most crowded edges choose first
+  const room = k => Math.max(...cand[k].map(c => Math.min(c.de, c.dv)));
+  const order = pairs.map((_, k) => k).sort((a, b) => room(a) - room(b)), placed = [], lt = [];
+  order.forEach(k => {
+    let best = null;
+    cand[k].forEach(c => {
+      let dl = Infinity; placed.forEach(q => { dl = Math.min(dl, Math.hypot(c.p[0] - q[0], c.p[1] - q[1])); });
+      const sc = Math.min(c.de * 1.5, 30) + Math.min(dl, 40) * .8 + Math.min(c.dv, 30) * .5 - Math.abs(c.t - .5) * 6;
+      if (!best || sc > best.sc) best = Object.assign({ sc }, c);
+    });
+    lt[k] = best.t; placed.push(best.p);
+  });
+  return { w: S, h: S, nodes, edges: pairs.map(([a, b]) => [a, b, W[a][b]]), lt, r: 17, fs: 15 };
+}
 function kgraph(V, W, directed) {
+  if (!directed) return kLayout(V, W);
   const n = V.length, nodes = {}, R = n === 4 ? 100 : 112;
   V.forEach((v, i) => { const a = (-90 + 360 * i / n + (n === 4 ? -45 : 0)) * Math.PI / 180; nodes[v] = [150 + R * Math.cos(a), 140 + R * Math.sin(a)]; });
   const edges = [], lt = [], bend = [];
@@ -560,12 +590,12 @@ function tspSolve(V, W, alg, start, directed) {
 }
 function genTsp(root, fixed) {
   let V, W, g, sol, directed = false;
-  root.innerHTML = `<div class="ctl">${fixed ? '' : `<label>K<sub>n</sub>: <select class="n"><option>4</option><option selected>5</option><option>6</option></select></label>
+  root.innerHTML = `<div class="ctl">${fixed ? '' : `<label>K<sub>n</sub>: <select class="n">${[4, 5, 6, 7, 8, 9, 10].map(k => `<option ${k === 5 ? 'selected' : ''}>${k}</option>`).join('')}</select></label>
    <label><input type="checkbox" class="dir"> ${L2('digraf (orientovaný)', 'орграф (орієнтований)')}</label>`}
    <label><select class="alg">${ALGO.map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select></label>
    <label class="stw">${L2('štart', 'старт')}: <select class="st"></select></label>
    ${fixed ? '' : `<button type="button" class="btn new">${L2('Nové váhy', 'Нові ваги')}</button>`}</div>
-   <div class="gfig"></div>
+   <div class="gfig kfig"></div>
    ${fixed ? '' : `<p class="tq"></p>
    <div class="ctl"><label>${L2('kružnica (cycle)', 'цикл (cycle)')}: <input class="tx rt" placeholder="A-B-C-…-A" autocomplete="off"></label><label>${L2('váha', 'вага')}: <input class="ci cwt" autocomplete="off"></label></div>
    <div class="ctl"><label>${L2('cesta (path)', 'шлях (path)')}: <input class="tx pt" placeholder="A-B-…" autocomplete="off"></label><label>${L2('váha', 'вага')}: <input class="ci pwt" autocomplete="off"></label>
@@ -581,8 +611,9 @@ function genTsp(root, fixed) {
   function setup() {
     if (fixed) { V = fixed.V; W = fixed.W; directed = false; }
     else { directed = $('.dir').checked; if (directed && +$('.n').value > 5) $('.n').value = '5'; V = LET.slice(0, +$('.n').value).split(''); W = randW(V, directed); }
-    [...$('.alg').options].forEach(o => o.disabled = directed && o.value === 'ni');
-    if (directed && alg() === 'ni') $('.alg').value = 'nn';
+    const off = o => (directed && o === 'ni') || (V.length > 8 && o === 'bf');   // brute force: at most 7!/2 cycles
+    [...$('.alg').options].forEach(o => o.disabled = off(o.value));
+    if (off(alg())) $('.alg').value = 'nn';
     g = kgraph(V, W, directed);
     $('.st').innerHTML = V.map(v => `<option>${v}</option>`).join('');
     $('.st').value = fixed ? V[0] : V[rnd(0, V.length - 1)];
