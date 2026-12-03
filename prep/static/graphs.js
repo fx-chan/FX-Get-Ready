@@ -28,6 +28,18 @@ function G(s) {
       const f = q => q.map(v => v.toFixed(1)).join(',');
       d = `M${f(p(-0.45, r))} C${f(p(-0.75, R * 1.5))} ${f(p(0.75, R * 1.5))} ${f(p(0.45, r))}`;
       [lx, ly] = p(0, R * 1.25 + 7);
+    } else if (o.via && o.via.length) {
+      const B = pt(b), P = [[A.x, A.y], ...o.via, [B.x, B.y]];
+      const un = (p, q) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [(q[0] - p[0]) / l, (q[1] - p[1]) / l]; };
+      const u0 = un(P[0], P[1]), u1 = un(P[P.length - 1], P[P.length - 2]);
+      P[0] = [A.x + u0[0] * r, A.y + u0[1] * r]; P[P.length - 1] = [B.x + u1[0] * (r + 1), B.y + u1[1] * (r + 1)];
+      const f = q => q.map(v => v.toFixed(1)).join(',');
+      d = `M${f(P[0])}`;
+      for (let i = 0; i < P.length - 1; i++) {
+        const p0 = P[i - 1] || P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] || p2;
+        d += ` C${f([p1[0] + (p2[0] - p0[0]) / 8, p1[1] + (p2[1] - p0[1]) / 8])} ${f([p2[0] - (p3[0] - p1[0]) / 8, p2[1] - (p3[1] - p1[1]) / 8])} ${f(p2)}`;
+      }
+      const m = P[Math.floor(P.length / 2)]; lx = m[0]; ly = m[1];
     } else {
       const B = pt(b), dx = B.x - A.x, dy = B.y - A.y, len = Math.hypot(dx, dy), nx = -dy / len, ny = dx / len, bend = o.bend || 0;
       const cx = (A.x + B.x) / 2 + nx * bend * 2, cy = (A.y + B.y) / 2 + ny * bend * 2;
@@ -733,27 +745,65 @@ function cpSched(T, crit, P = 2) {
   return { slots, makespan: t, order: order.map(x => x.id) };
 }
 function cpDraw(T, sol, vert) {
+  /* layered drawing: long edges get waypoints in the layers they skip, layer order minimises crossings */
   const by = {}; T.forEach(t => by[t.id] = t);
-  const lvl = {}, lf = id => lvl[id] ?? (lvl[id] = 1 + Math.max(0, ...by[id].pre.map(lf)));
+  const lvl = { _s: 0 }, lf = id => lvl[id] ?? (lvl[id] = 1 + Math.max(0, ...by[id].pre.map(lf)));
   T.forEach(t => lf(t.id));
-  const L = Math.max(...T.map(t => lvl[t.id])), groups = [];
-  for (let l = 1; l <= L; l++) groups[l] = T.filter(t => lvl[t.id] === l).map(t => t.id);
-  const gap = vert ? 92 : 64, cw = vert ? 78 : 92, maxc = Math.max(...groups.slice(1).map(x => x.length)), h = Math.max(150, gap * (maxc - 1) + 70), w = 70 + (L + 1) * cw;
-  const nodes = {}, ypos = {};
-  for (let l = 1; l <= L; l++) {
-    let gr = groups[l].slice().sort();
-    if (l > 1) gr = gr.map(id => [id, by[id].pre.reduce((s, p) => s + ypos[p], 0) / by[id].pre.length]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
-    const top = (h - (gr.length - 1) * gap) / 2 + 10;
-    gr.forEach((id, i) => { ypos[id] = top + i * gap; nodes[id] = [35 + l * cw, ypos[id]]; });
-  }
-  nodes._s = [24, h / 2 + 10]; nodes._e = [35 + (L + 1) * cw, h / 2 + 10];
-  if (vert) Object.keys(nodes).forEach(k => { const [x, y] = nodes[k]; nodes[k] = [y + 20, x]; });
+  const L = Math.max(...T.map(t => lvl[t.id])); lvl._e = L + 1;
   const succ = {}; T.forEach(t => succ[t.id] = []); T.forEach(t => t.pre.forEach(p => succ[p].push(t.id)));
   const P = sol ? sol.path : [], onP = (a, b) => { const i = P.indexOf(a); return i >= 0 && P[i + 1] === b; };
   const edges = [];
   T.filter(t => !t.pre.length).forEach(t => edges.push(['_s', t.id, { dir: 1, c: P[0] === t.id ? 'c1' : '' }]));
-  T.forEach(t => t.pre.forEach(p => edges.push([p, t.id, { dir: 1, c: onP(p, t.id) ? 'c1' : '' }])));
+  T.forEach(t => t.pre.slice().sort().forEach(p => edges.push([p, t.id, { dir: 1, c: onP(p, t.id) ? 'c1' : '' }])));
   T.filter(t => !succ[t.id].length).forEach(t => edges.push([t.id, '_e', { dir: 1, c: P[P.length - 1] === t.id ? 'c1' : '' }]));
+  const layers = [...Array(L + 2)].map(() => []), up = {}, dn = {}, chain = [];
+  const add = id => { layers[lvl[id]].push(id); up[id] = []; dn[id] = []; };
+  add('_s'); T.map(t => t.id).sort().forEach(add); add('_e');
+  edges.forEach(([a, b], ei) => {
+    const ids = [a];
+    for (let l = lvl[a] + 1; l < lvl[b]; l++) { const d = `~${ei}.${l}`; lvl[d] = l; add(d); ids.push(d); }
+    ids.push(b); chain[ei] = ids;
+    for (let i = 0; i + 1 < ids.length; i++) { dn[ids[i]].push(ids[i + 1]); up[ids[i + 1]].push(ids[i]); }
+  });
+  const cross = ord => { let c = 0; for (let l = 0; l + 1 < ord.length; l++) {
+    const ix = {}; ord[l + 1].forEach((v, i) => ix[v] = i);
+    const seg = []; ord[l].forEach((v, i) => dn[v].forEach(w => seg.push([i, ix[w]])));
+    for (let i = 0; i < seg.length; i++) for (let j = i + 1; j < seg.length; j++) if ((seg[i][0] - seg[j][0]) * (seg[i][1] - seg[j][1]) < 0) c++;
+  } return c; };
+  let ord = layers.map(x => x.slice()), best = ord.map(x => x.slice()), bc = cross(ord);
+  const sweep = (l, nb, ref) => { const ix = {}; ord[ref].forEach((v, i) => ix[v] = i);
+    const bc = ord[l].map((v, i) => [v, nb[v].length ? nb[v].reduce((s, w) => s + ix[w], 0) / nb[v].length : i]);
+    ord[l] = bc.sort((a, b) => a[1] - b[1]).map(x => x[0]); };
+  for (let it = 0; it < 12 && bc; it++) {
+    if (it % 2 === 0) for (let l = 1; l < ord.length; l++) sweep(l, up, l - 1); else for (let l = ord.length - 2; l >= 0; l--) sweep(l, dn, l + 1);
+    const c = cross(ord); if (c < bc) { bc = c; best = ord.map(x => x.slice()); }
+  }
+  ord = best;
+  for (let imp = 1; imp && bc;) { imp = 0;   // swap neighbours while it removes crossings
+    for (let l = 1; l < ord.length; l++) for (let i = 0; i + 1 < ord[l].length; i++) {
+      [ord[l][i], ord[l][i + 1]] = [ord[l][i + 1], ord[l][i]]; const c = cross(ord);
+      if (c < bc) { bc = c; imp = 1; } else [ord[l][i], ord[l][i + 1]] = [ord[l][i + 1], ord[l][i]];
+    } }
+  const gap = vert ? 92 : 64, cw = vert ? 78 : 92, dum = v => v[0] === '~', sz = v => dum(v) ? gap * (vert ? 0.4 : 0.8) : gap;
+  const Y = {}, sep = (a, b) => (sz(a) + sz(b)) / 2;
+  ord.forEach(l => { let y = 0; l.forEach((v, i) => { if (i) y += sep(l[i - 1], v); Y[v] = y - 0; }); const m = y / 2; l.forEach(v => Y[v] -= m); });
+  const place = (l, tg) => {   // closest positions to targets keeping order and spacing (isotonic regression)
+    const off = [0]; for (let i = 1; i < l.length; i++) off[i] = off[i - 1] + sep(l[i - 1], l[i]);
+    const bl = []; l.forEach((v, i) => { bl.push({ s: tg[i] - off[i], n: 1 });
+      while (bl.length > 1 && bl[bl.length - 2].s / bl[bl.length - 2].n > bl[bl.length - 1].s / bl[bl.length - 1].n) { const b = bl.pop(); bl[bl.length - 1].s += b.s; bl[bl.length - 1].n += b.n; } });
+    let i = 0; bl.forEach(b => { for (let k = 0; k < b.n; k++, i++) Y[l[i]] = b.s / b.n + off[i]; });
+  };
+  for (let it = 0; it < 16; it++) {
+    const seqL = it % 2 ? ord.map((_, k) => ord.length - 1 - k) : ord.map((_, k) => k);
+    seqL.forEach(k => { const l = ord[k]; place(l, l.map(v => { const nb = up[v].concat(dn[v]); return nb.length ? nb.reduce((s, w) => s + Y[w], 0) / nb.length : Y[v]; })); });
+  }
+  const lo = Math.min(...Object.values(Y)), hi = Math.max(...Object.values(Y));
+  const h = Math.max(150, hi - lo + 70), w = 70 + (L + 1) * cw, pos = {}, sh = (h - (hi - lo)) / 2 + 10 - lo;
+  ord.forEach((l, k) => l.forEach(v => pos[v] = [35 + k * cw, Y[v] + sh]));
+  pos._s[0] = 24;
+  if (vert) Object.keys(pos).forEach(k => { const [x, y] = pos[k]; pos[k] = [y + 20, x]; });
+  const nodes = {}; Object.keys(pos).forEach(k => { if (!dum(k)) nodes[k] = pos[k]; });
+  edges.forEach((e, ei) => { const v = chain[ei].slice(1, -1).map(d => pos[d]); if (v.length) e[2].via = v; });
   const deg = {}, degOff = {};
   const off = vert ? (sol ? [44, 0] : [30, 0]) : [0, -26];
   T.forEach(t => { deg[t.id] = sol ? `${t.dur} · [${sol.crit[t.id]}]` : `(${t.dur})`; degOff[t.id] = off; });
