@@ -401,9 +401,10 @@ function matrixHTML(g, sel) {
   }).join('') + '</tr>').join('') + '</table>';
 }
 function genKr(root, fx) {
-  let g, sel = new Set(), solved = false, rt;
+  let g, sel = new Set(), seq = [], solved = false, rt;
   root.innerHTML = fx ? `<div class="ctl" hidden><select class="alg"><option value="${fx.alg || 'kruskal'}"></option></select><select class="view"><option value="g"></option></select></div><p class="tq"></p><div class="gfig wide"></div><div class="mxw"></div><div class="stat"></div>${fxCtl(fx)}<div class="fb" hidden></div><ol class="log"></ol>` : ctlHTML([6, 7, 8, 9, 10, 11, 12], 9, L2('Vrcholov', 'Вершин'), '', `<label>${L2('Algoritmus', 'Алгоритм')}: <select class="alg"><option value="kruskal">${MSTA.kruskal}</option><option value="prim">${MSTA.prim}</option><option value="boruvka">${MSTA.boruvka}</option></select></label>
-    <label>${L2('Zadanie', 'Завдання')}: <select class="view"><option value="g">${L2('graf', 'граф')}</option><option value="t">${L2('tabuľka', 'таблиця')}</option></select></label>`) +
+    <label>${L2('Zadanie', 'Завдання')}: <select class="view"><option value="g">${L2('graf', 'граф')}</option><option value="t">${L2('tabuľka', 'таблиця')}</option></select></label>
+    <button type="button" class="btn undo">↶ ${L2('Späť', 'Назад')}</button>`) +
     `<p class="tq"></p><div class="gfig wide"></div><div class="scroll mxw"></div><div class="stat"></div><div class="fb" hidden></div><ol class="log"></ol>`;
   const $ = q => root.querySelector(q), n = () => Object.keys(g.nodes).length;
   function draw() {
@@ -412,36 +413,79 @@ function genKr(root, fx) {
     $('.gfig').innerHTML = G(wspec(g, { ec, click: !solved && !tab, hl: $('.alg').value === 'prim' ? [rt] : [] }));
     $('.mxw').innerHTML = tab ? matrixHTML(g, sel) : '';
     let w = 0; sel.forEach(i => w += g.edges[i][2]);
-    $('.stat').innerHTML = L2(`Vybraté hrany: <b>${sel.size}</b> (treba ${n() - 1}) · váha: <b>${w}</b>`, `Вибрано ребер: <b>${sel.size}</b> (потрібно ${n() - 1}) · вага: <b>${w}</b>`);
+    const order = seq.length ? '<br>' + L2('Poradie', 'Порядок') + ': ' + seq.map((i, k) => `${k + 1}. ${eName(g, i)} (${g.edges[i][2]})`).join(' → ') : '';
+    $('.stat').innerHTML = L2(`Vybraté hrany: <b>${sel.size}</b> (treba ${n() - 1}) · váha: <b>${w}</b>`, `Вибрано ребер: <b>${sel.size}</b> (потрібно ${n() - 1}) · вага: <b>${w}</b>`) + order;
   }
   function task() {
     const a = $('.alg').value, tab = $('.view').value === 't';
-    $('.tq').innerHTML = L2(`Nájdite minimálnu kostru ${a === 'prim' ? `Primovým algoritmom s koreňom <b>${rt}</b>` : a === 'kruskal' ? 'Kruskalovým algoritmom' : 'Borůvkovým algoritmom'}. ${tab ? 'Graf je zadaný tabuľkou – klikaj na bunky s váhami.' : 'Klikaj na hrany.'}`,
-      `Знайдіть мінімальний остов ${a === 'prim' ? `алгоритмом Прима з коренем <b>${rt}</b>` : a === 'kruskal' ? 'алгоритмом Крускала' : 'алгоритмом Борувки'}. ${tab ? 'Граф задано таблицею – натискай на клітинки з вагами.' : 'Натискай на ребра.'}`);
+    $('.tq').innerHTML = L2(`Nájdite minimálnu kostru ${a === 'prim' ? `Primovým algoritmom s koreňom <b>${rt}</b>` : a === 'kruskal' ? 'Kruskalovým algoritmom' : 'Borůvkovým algoritmom'}. ${tab ? 'Graf je zadaný tabuľkou – klikaj na bunky s váhami' : 'Klikaj na hrany'} <b>v poradí, v akom ich algoritmus pridáva</b>; kontrola overí každý krok.`,
+      `Знайдіть мінімальний остов ${a === 'prim' ? `алгоритмом Прима з коренем <b>${rt}</b>` : a === 'kruskal' ? 'алгоритмом Крускала' : 'алгоритмом Борувки'}. ${tab ? 'Граф задано таблицею – натискай на клітинки з вагами' : 'Натискай на ребра'} <b>у тому порядку, в якому їх додає алгоритм</b>; перевірка оцінить кожен крок.`);
   }
-  function make() { if (fx) { g = fx.g; rt = fx.root || Object.keys(g.nodes).sort()[0]; } else { g = randGraph(+$('.n').value, { extra: rnd(4, 7), wmin: 1, wmax: 12 }); rt = Object.keys(g.nodes)[rnd(0, n() - 1)]; } sel = new Set(); solved = false; $('.fb').hidden = true; $('.log').innerHTML = ''; task(); draw(); }
-  function check() {
+  function make() { if (fx) { g = fx.g; rt = fx.root || Object.keys(g.nodes).sort()[0]; } else { g = randGraph(+$('.n').value, { extra: rnd(4, 7), wmin: 1, wmax: 12 }); rt = Object.keys(g.nodes)[rnd(0, n() - 1)]; } sel = new Set(); seq = []; solved = false; $('.fb').hidden = true; $('.log').innerHTML = ''; task(); draw(); }
+  /* replay the clicked order and judge every step by the rules of the chosen algorithm (equal weights in any order) */
+  function replay(alg) {
     const V = Object.keys(g.nodes), par = {}; V.forEach(v => par[v] = v);
-    const f = x => par[x] === x ? x : (par[x] = f(par[x])); let cyc = false, w = 0;
-    sel.forEach(i => { const [a, b, x] = g.edges[i]; w += x; if (f(a) === f(b)) cyc = true; else par[f(a)] = f(b); });
-    const best = mstRun(g, 'kruskal').total, errs = [];
-    if (cyc) errs.push(L2('vybraté hrany obsahujú cyklus – kostra je strom', 'вибрані ребра містять цикл – остов має бути деревом'));
-    else if (sel.size < V.length - 1) errs.push(L2(`ešte nie sú pospájané všetky vrcholy (kostra má n − 1 = ${V.length - 1} hrán)`, `ще не всі вершини з’єднані (в остові n − 1 = ${V.length - 1} ребер)`));
-    else if (w !== best) errs.push(L2(`je to kostra, ale nie minimálna: váha ${w}, minimum je menšie`, `це остов, але не мінімальний: вага ${w}, мінімум менший`));
+    const f = x => par[x] === x ? x : (par[x] = f(par[x])), ew = i => g.edges[i][2], E = g.edges.map((_, i) => i);
+    const nm = i => `${eName(g, i)} (${ew(i)})`, ex = l => l.slice(0, 3).map(nm).join(', ') + (l.length > 3 ? ', …' : '');
+    const T = new Set([rt]), taken = new Set();
+    let rc = null, left = null, round = 0, bad = -1;
+    const minOut = c => { const o = E.filter(i => (rc[g.edges[i][0]] === c) !== (rc[g.edges[i][1]] === c)); const m = Math.min(...o.map(ew)); return o.filter(i => ew(i) === m); };
+    const newRound = () => { round++; rc = {}; V.forEach(v => rc[v] = f(v)); left = new Set(Object.values(rc)); };
+    const rows = seq.map((i, k) => {
+      if (bad >= 0) return { i, st: '–' };
+      const [a, b] = g.edges[i]; let why = '';
+      if (f(a) === f(b)) why = L2('vytvorí cyklus', 'утворює цикл');
+      else if (alg === 'kruskal') {
+        const c = E.filter(j => !taken.has(j) && f(g.edges[j][0]) !== f(g.edges[j][1])), m = Math.min(...c.map(ew));
+        if (ew(i) > m) why = L2(`Kruskal berie najlacnejšiu hranu, ktorá nevytvorí cyklus; teraz má váhu ${m}: ${ex(c.filter(j => ew(j) === m))}`, `Крускал бере найдешевше ребро, що не утворює циклу; зараз це вага ${m}: ${ex(c.filter(j => ew(j) === m))}`);
+      } else if (alg === 'prim') {
+        const Tl = [...T].sort().join(', ');
+        if (T.has(a) === T.has(b)) why = L2(`hrana nevychádza zo stromu T = {${Tl}}`, `ребро не виходить з дерева T = {${Tl}}`);
+        else {
+          const S = E.filter(j => T.has(g.edges[j][0]) !== T.has(g.edges[j][1])), m = Math.min(...S.map(ew));
+          if (ew(i) > m) why = L2(`T = {${Tl}}; najlacnejšia hrana z T von má váhu ${m}: ${ex(S.filter(j => ew(j) === m))}`, `T = {${Tl}}; найдешевше ребро з T назовні має вагу ${m}: ${ex(S.filter(j => ew(j) === m))}`);
+        }
+      } else {
+        if (!rc || !left.size) newRound();
+        const own = [rc[a], rc[b]].filter(c => left.has(c) && minOut(c).includes(i));
+        if (!own.length) {
+          const want = [...left].flatMap(minOut).filter(j => f(g.edges[j][0]) !== f(g.edges[j][1]));
+          why = L2(`v ${round}. kole berie každý komponent svoju najlacnejšiu hranu von; ${eName(g, i)} nie je najlacnejšia pre žiadny komponent, ktorý ešte nemá hranu (napr. ${ex([...new Set(want)])})`, `у ${round}-му раунді кожна компонента бере своє найдешевше ребро назовні; ${eName(g, i)} не найдешевше для жодної компоненти, яка ще не має ребра (напр. ${ex([...new Set(want)])})`);
+        } else own.forEach(c => left.delete(c));
+      }
+      if (why) { bad = k; return { i, st: '✗', why }; }
+      par[f(a)] = f(b); taken.add(i); T.add(a); T.add(b);
+      if (alg === 'boruvka') [...left].forEach(c => { if (minOut(c).every(j => f(g.edges[j][0]) === f(g.edges[j][1]))) left.delete(c); });
+      return { i, st: '✓', round };
+    });
+    return { rows, bad };
+  }
+  function check() {
+    const alg = $('.alg').value, V = Object.keys(g.nodes), { rows, bad } = replay(alg), errs = [];
+    const w = seq.reduce((s, i) => s + g.edges[i][2], 0), best = mstRun(g, 'kruskal').total;
+    if (bad >= 0) errs.push(L2(`${bad + 1}. krok (${eName(g, seq[bad])}) nezodpovedá algoritmu ${MSTA[alg]}: ${rows[bad].why}`, `${bad + 1}-й крок (${eName(g, seq[bad])}) не відповідає алгоритму ${MSTA[alg]}: ${rows[bad].why}`));
+    else if (seq.length < V.length - 1) errs.push(L2(`zatiaľ všetky kroky sedia, ale kostra ešte nie je hotová (treba n − 1 = ${V.length - 1} hrán)`, `поки всі кроки правильні, але остов ще не готовий (потрібно n − 1 = ${V.length - 1} ребер)`));
+    const par = {}; V.forEach(v => par[v] = v); const f = x => par[x] === x ? x : (par[x] = f(par[x]));
+    const tree = seq.every(i => { const [x, y] = g.edges[i]; if (f(x) === f(y)) return false; par[f(x)] = f(y); return true; });
+    if (bad >= 0 && tree && seq.length === V.length - 1 && w === best)
+      errs.push(L2(`výsledok je minimálna kostra (váha ${w}), ale poradie krokov nie je ${MSTA[alg]}`, `результат – мінімальний остов (вага ${w}), але порядок кроків не відповідає алгоритму ${MSTA[alg]}`));
     fbShow($('.fb'), !errs.length, errs);
-    if (!errs.length) $('.fb').innerHTML += ' ' + L2(`Váha ${w}.`, `Вага ${w}.`);
+    if (!errs.length) $('.fb').innerHTML += ' ' + L2(`Postup je ${MSTA[alg]}, váha ${w}.`, `Хід відповідає алгоритму ${MSTA[alg]}, вага ${w}.`);
+    $('.log').innerHTML = `<li class="hd"><b>${L2('Váš postup', 'Ваш хід розв’язку')}</b></li>` + rows.map((r, k) =>
+      `<li>${k + 1}. ${eName(g, r.i)} (${g.edges[r.i][2]})${alg === 'boruvka' && r.round ? ` · ${L2(r.round + '. kolo', r.round + '-й раунд')}` : ''} <b>${r.st}</b>${r.why ? ' – ' + r.why : r.st === '–' ? ' ' + L2('(nehodnotené, chyba je skôr)', '(не оцінено, помилка раніше)') : ''}</li>`).join('');
   }
   function solve() {
     const r = mstRun(g, $('.alg').value, rt);
-    sel = new Set(r.tree); solved = true; draw();
+    sel = new Set(r.tree); seq = r.tree.slice(); solved = true; draw();
     $('.log').innerHTML = r.log.map(x => `<li>${x}</li>`).join(''); $('.fb').hidden = true;
   }
   root.addEventListener('click', e => {
     const h = e.target.closest('.hit,.mc');
-    if (h && !solved) { const i = +h.dataset.e; sel.has(i) ? sel.delete(i) : sel.add(i); draw(); return; }
+    if (h && !solved) { const i = +h.dataset.e; if (sel.has(i)) { sel.delete(i); seq = seq.filter(j => j !== i); } else { sel.add(i); seq.push(i); } draw(); return; }
+    if (e.target.closest('.undo') && !solved && seq.length) { sel.delete(seq.pop()); draw(); $('.fb').hidden = true; return; }
     if (e.target.closest('.new')) make(); if (e.target.closest('.chk')) check(); if (e.target.closest('.sol')) solve();
   });
-  root.addEventListener('change', e => { if (e.target.matches('.n')) make(); if (e.target.matches('.alg,.view')) { solved = false; sel = new Set(); $('.log').innerHTML = ''; $('.fb').hidden = true; task(); draw(); } });
+  root.addEventListener('change', e => { if (e.target.matches('.n')) make(); if (e.target.matches('.alg,.view')) { solved = false; sel = new Set(); seq = []; $('.log').innerHTML = ''; $('.fb').hidden = true; task(); draw(); } });
   make();
 }
 

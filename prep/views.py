@@ -160,16 +160,27 @@ def task(subject_slug, block_slug, task_slug):
                            next_task=blk.tasks[idx + 1] if 0 <= idx < len(blk.tasks) - 1 else None)
 
 
+def exam_held(attempt, now):
+    """Seconds the attempt has spent paused (including a pause that is still on)."""
+    held = attempt["paused_total"] or 0
+    if attempt["paused_at"] is not None:
+        held += now - attempt["paused_at"]
+    return held
+
+
 def _exam_page(subj, blk, tsk, key):
     attempt = db.exam_attempt(g.user["id"], key) if g.user else None
     running = attempt is not None and attempt["finished_at"] is None
     finished = attempt is not None and not running
     args = {"subject": subj, "block": blk, "task": tsk, "key": key, "running": running, "attempt": attempt,
-            "remaining": 0, "description": "", "result": None, "solution": "",
+            "remaining": 0, "description": "", "result": None, "solution": "", "paused": False,
             "has_graphs": 'class="tgw' in tsk.description_md + tsk.solution_md}
     if running:
-        args["remaining"] = max(0, round(attempt["started_at"] + tsk.exam_minutes * 60 - time.time()))
-        args["description"] = render_md(tsk.description_md, subj.math)
+        now = time.time()
+        args["remaining"] = max(0, round(attempt["started_at"] + tsk.exam_minutes * 60 + exam_held(attempt, now) - now))
+        args["paused"] = attempt["paused_at"] is not None
+        if not args["paused"]:   # while paused the task stays hidden
+            args["description"] = render_md(tsk.description_md, subj.math)
     elif finished:
         args["result"] = exam_result(tsk, attempt)
         args["solution"] = render_md(tsk.solution_md, subj.math)
@@ -197,7 +208,7 @@ def exam_result(tsk, attempt):
     points = sum(r["points"] for r in rows)
     return {"problems": rows, "points": round(points, 1) if total < 100 else round(points), "max": round(total),
             "late": bool(attempt["late"]),
-            "minutes": round((attempt["finished_at"] - attempt["started_at"]) / 60)}
+            "minutes": round((attempt["finished_at"] - attempt["started_at"] - (attempt["paused_total"] or 0)) / 60)}
 
 
 def last_answers(source):
@@ -312,6 +323,29 @@ def exam_start(subject_slug, block_slug, task_slug):
     return jsonify(ok=True)
 
 
+@bp.post("/api/<subject_slug>/<block_slug>/<task_slug>/exam/pause")
+@api_login_required
+def exam_pause(subject_slug, block_slug, task_slug):
+    """Stop the clock; the task is hidden until the exam is resumed."""
+    _, key = _exam_or_404(subject_slug, block_slug, task_slug)
+    attempt = db.exam_attempt(g.user["id"], key)
+    if attempt is None or attempt["finished_at"] is not None:
+        _fail(t("Písomka nebeží."), 409)
+    db.pause_exam(attempt["id"], time.time())
+    return jsonify(ok=True)
+
+
+@bp.post("/api/<subject_slug>/<block_slug>/<task_slug>/exam/resume")
+@api_login_required
+def exam_resume(subject_slug, block_slug, task_slug):
+    _, key = _exam_or_404(subject_slug, block_slug, task_slug)
+    attempt = db.exam_attempt(g.user["id"], key)
+    if attempt is None or attempt["finished_at"] is not None:
+        _fail(t("Písomka nebeží."), 409)
+    db.resume_exam(attempt["id"], time.time())
+    return jsonify(ok=True)
+
+
 @bp.post("/api/<subject_slug>/<block_slug>/<task_slug>/exam/finish")
 @api_login_required
 def exam_finish(subject_slug, block_slug, task_slug):
@@ -322,7 +356,10 @@ def exam_finish(subject_slug, block_slug, task_slug):
     answers, raw = _read_answers()
     report = mathcheck.check_task(tsk.parts, answers)
     now = time.time()
-    late = now > attempt["started_at"] + tsk.exam_minutes * 60 + EXAM_GRACE_SECONDS
+    if attempt["paused_at"] is not None:
+        db.resume_exam(attempt["id"], now)
+        attempt = db.exam_attempt(g.user["id"], key)
+    late = now > attempt["started_at"] + tsk.exam_minutes * 60 + exam_held(attempt, now) + EXAM_GRACE_SECONDS
     db.finish_exam(attempt["id"], now, late, raw, json.dumps(report.to_dict()["parts"], ensure_ascii=False))
     db.record_submission(g.user["id"], key, report, raw)
     current_app.logger.info("exam %s by %s -> %d/%d late=%s", key, g.user["username"], report.passed, report.total, late)

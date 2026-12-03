@@ -29,7 +29,9 @@ CREATE TABLE IF NOT EXISTS exam_attempts (
     finished_at REAL,
     late INTEGER NOT NULL DEFAULT 0,
     answers TEXT,
-    results TEXT
+    results TEXT,
+    paused_at REAL,
+    paused_total REAL NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS exam_attempts_user_task ON exam_attempts(user_id, task_key);
 """
@@ -53,7 +55,17 @@ def init_app(app):
     app.config["DATABASE"].parent.mkdir(parents=True, exist_ok=True)
     with sqlite3.connect(app.config["DATABASE"]) as conn:
         conn.executescript(SCHEMA)
+        _migrate(conn)
     app.teardown_appcontext(close_db)
+
+
+def _migrate(conn):
+    """Columns added after the first release; CREATE TABLE IF NOT EXISTS does not add them to old databases."""
+    cols = {row[1] for row in conn.execute("PRAGMA table_info(exam_attempts)")}
+    if "paused_at" not in cols:
+        conn.execute("ALTER TABLE exam_attempts ADD COLUMN paused_at REAL")
+    if "paused_total" not in cols:
+        conn.execute("ALTER TABLE exam_attempts ADD COLUMN paused_total REAL NOT NULL DEFAULT 0")
 
 
 def record_submission(user_id, task_key, report, source):
@@ -79,6 +91,20 @@ def finish_exam(attempt_id, now, late, answers, results):
     db = get_db()
     db.execute("UPDATE exam_attempts SET finished_at = ?, late = ?, answers = ?, results = ? WHERE id = ?",
                (now, int(late), answers, results, attempt_id))
+    db.commit()
+
+
+def pause_exam(attempt_id, now):
+    db = get_db()
+    db.execute("UPDATE exam_attempts SET paused_at = ? WHERE id = ? AND paused_at IS NULL AND finished_at IS NULL",
+               (now, attempt_id))
+    db.commit()
+
+
+def resume_exam(attempt_id, now):
+    db = get_db()
+    db.execute("UPDATE exam_attempts SET paused_total = paused_total + (? - paused_at), paused_at = NULL "
+               "WHERE id = ? AND paused_at IS NOT NULL", (now, attempt_id))
     db.commit()
 
 
